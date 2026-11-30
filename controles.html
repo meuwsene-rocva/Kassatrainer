@@ -910,6 +910,32 @@ table.hs { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.hs th { font-size: 11px; text-transform: uppercase; color: var(--ink-soft); padding: 7px 6px; text-align: left; }
 table.hs td { padding: 8px 6px; border-top: 1px solid var(--surface-alt); text-align: left; font-weight: 700; }
 table.hs tr.me td { background: #fef9c3; font-weight: 900; }
+    
+/* Canvas LMS iframe optimalisatie */
+.pos-layout { grid-template-columns: minmax(245px, 335px) 1fr; }
+@media (max-width: 720px) { .pos-layout { grid-template-columns: 1fr; } }
+@media (max-height: 760px) {
+    .hud-bar { padding: 6px 12px; }
+    #stage { padding: 8px 12px; }
+    .work-panel { padding: 12px 14px; gap: 10px; }
+    .customer-card { padding: 10px 12px; }
+    .euro-bill { height: 54px; }
+    .euro-coin { height: 56px; }
+    .modal { padding: 20px 22px; max-height: 95vh; }
+}
+    
+/* Canvas LMS iframe optimalisatie */
+.pos-layout { grid-template-columns: minmax(245px, 335px) 1fr; }
+@media (max-width: 720px) { .pos-layout { grid-template-columns: 1fr; } }
+@media (max-height: 760px) {
+    .hud-bar { padding: 6px 12px; }
+    #stage { padding: 8px 12px; }
+    .work-panel { padding: 12px 14px; gap: 10px; }
+    .customer-card { padding: 10px 12px; }
+    .euro-bill { height: 54px; }
+    .euro-coin { height: 56px; }
+    .modal { padding: 20px 22px; max-height: 95vh; }
+}
     </style>
 </head>
 <body>
@@ -1594,6 +1620,13 @@ function showModal(html, kind = '') {
 }
 function hideModal() { $('modal-backdrop').style.display = 'none'; G.modalKind = ''; }
 function resumeGame() { hideModal(); G.paused = false; G.lastFrame = 0; Sound.click(); }
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        (document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{}));
+    } else {
+        (document.exitFullscreen && document.exitFullscreen().catch(()=>{}));
+    }
+}
 function toggleSound() { settings.sound = !settings.sound; saveSettings(); Sound.init(); Sound.click(); renderHud(); }
 
 function showMenu() {
