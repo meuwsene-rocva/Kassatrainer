@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Winkel Rush PRO – Hectische top-view winkel-actiegame van ROC van Amsterdam. Help klanten, neem goederen aan, vul schappen, dweil en reken razendsnel af!">
+    <title>Winkel Rush PRO – Run de Winkel! · ROC van Amsterdam</title>
+    <link rel="icon" href="assets/favicon-rocva.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="assets/logo-rocva.svg">
+    <link rel="apple-touch-icon" href="assets/logo-rocva.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --roc-red: #ED1A3B;
+            --roc-red-dark: #C10D1A;
+            --roc-ink: #36404D;
+            --roc-muted: #52677F;
+            --roc-soft: #617993;
+            --roc-bg: #EAEDF1;
+            --roc-light: #F4F5F7;
+            --green: #059669;
+            --amber: #D97706;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Figtree', Helvetica, Arial, sans-serif;
+            background: var(--roc-bg);
+            color: var(--roc-ink);
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            max-width: 1680px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: #dfe5ec;
+            border-top: 5px solid var(--roc-red);
+            overflow: hidden;
+        }
+        /* Top HUD */
+        .hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 14px;
+            background: rgba(255,255,255,0.95);
+            border-bottom: 2px solid var(--roc-bg);
+            z-index: 30;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+        .hud-grp { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .roc-logo-sm { height: 34px; width: auto; border-radius: 6px; border: 1px solid var(--roc-bg); background: #fff; }
+        .roc-logo-lg { height: 68px; width: auto; border-radius: 10px; border: 1px solid var(--roc-bg); box-shadow: 0 8px 20px rgba(54,64,77,0.12); background: #fff; margin-bottom: 10px; }
+        .pill {
+            background: #fff;
+            border: 1px solid #d5dce4;
+            border-radius: 12px;
+            padding: 4px 11px;
+            text-align: center;
+            min-width: 68px;
+            box-shadow: 0 2px 5px rgba(54,64,77,0.06);
+        }
+        .pill .l { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; }
+        .pill .v { font-size: 19px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .pill.red { background: var(--roc-red); color: #fff; border-color: var(--roc-red-dark); }
+        .pill.dark { background: var(--roc-ink); color: #fff; border-color: #1f2933; }
+        .pill.green { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+        .pill.rush-ready { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: #f59e0b; animation: pulsePop 0.45s ease-in-out infinite alternate; }
+        @keyframes pulsePop { to { transform: scale(1.06); } }
+
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 11px; border: 1px solid #d5dce4;
+            background: #fff; font-size: 18px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: transform 0.1s;
+        }
+        .icon-btn:active { transform: scale(0.92); }
+
+        /* Canvas Stage */
+        #canvas-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #eef2f6 0%, #d8e0e9 100%);
+            overflow: hidden;
+        }
+        canvas#world { display: block; touch-action: none; cursor: pointer; }
+
+        /* Quick Mini-Check Popup above Register */
+        #mini-check {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffffff;
+            border: 3px solid var(--roc-red);
+            border-radius: 20px;
+            padding: 12px 16px;
+            box-shadow: 0 20px 40px rgba(15,23,42,0.28);
+            z-index: 60;
+            width: min(92vw, 480px);
+            display: none;
+            animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes popIn { from { transform: translateX(-50%) scale(0.85); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+
+        /* Damage flash & Toast */
+        #flash { position: absolute; inset: 0; background: rgba(237,26,59,0.26); pointer-events: none; opacity: 0; z-index: 50; transition: opacity 0.15s; }
+        .toast {
+            position: absolute; top: 16%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+            padding: 10px 22px; border-radius: 14px; font-weight: 900; font-size: 22px;
+            pointer-events: none; opacity: 0; z-index: 80; white-space: nowrap;
+            box-shadow: 0 14px 30px rgba(0,0,0,0.22); transition: all 0.28s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .toast.ok { background: #059669; color: #fff; }
+        .toast.err { background: var(--roc-red); color: #fff; }
+        .toast.rush { background: linear-gradient(135deg, #f59e0b, #ed1a3b); color: #fff; }
+
+        /* Modals */
+        #modal-backdrop {
+            position: absolute; inset: 0; z-index: 100;
+            background: rgba(30, 41, 59, 0.48); backdrop-filter: blur(3px);
+            display: flex; align-items: center; justify-content: center; padding: 14px;
+            touch-action: pan-y;
+        }
+        .modal {
+            background: #fff; border-radius: 26px; padding: 24px 26px;
+            width: 100%; max-width: 900px; max-height: 93vh; overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(15,23,42,0.35);
+            border: 1px solid var(--roc-bg); text-align: center;
+            touch-action: pan-y;
+        }
+        .mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .mode-card { border-radius: 18px; padding: 16px; text-align: left; color: #fff; cursor: pointer; box-shadow: 0 10px 22px -6px rgba(15,23,42,0.22); transition: transform 0.12s; }
+        .mode-card:hover { transform: translateY(-2px); }
+        .mode-card:active { transform: scale(0.96); }
+        .btn {
+            border: none; border-radius: 13px; padding: 11px 16px; font-weight: 800; font-size: 14.5px;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            transition: transform 0.1s, filter 0.12s; font-family: inherit;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-roc { background: var(--roc-red); color: #fff; }
+        .btn-dark { background: var(--roc-ink); color: #fff; }
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-light { background: var(--roc-light); color: var(--roc-ink); border: 1px solid #d5dce4; }
+        .info-card { background: var(--roc-light); border: 1px solid #d5dce4; border-radius: 15px; padding: 12px 15px; text-align: left; }
+        .upg-card {
+            background: #fff; border: 2px solid #d5dce4; border-radius: 18px; padding: 16px;
+            cursor: pointer; text-align: left; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+        }
+        .upg-card:hover { border-color: var(--roc-red); transform: translateY(-3px); box-shadow: 0 12px 24px -8px rgba(237,26,59,0.22); }
+        .chip-btn {
+            border: 2px solid #d5dce4; background: #fff; color: var(--roc-ink); font-weight: 800;
+            font-size: 13px; padding: 7px 13px; border-radius: 999px; cursor: pointer; font-family: inherit;
+        }
+        .chip-btn.active { background: var(--roc-red); color: #fff; border-color: var(--roc-red); }
+        table.hs { width: 100%; border-collapse: collapse; font-size: 14px; }
+        table.hs th { font-size: 11px; text-transform: uppercase; color: var(--roc-soft); padding: 6px; text-align: left; }
+        table.hs td { padding: 8px 6px; border-top: 1px solid var(--roc-light); text-align: left; font-weight: 700; }
+        table.hs tr.me td { background: #fef9c3; font-weight: 900; }
+    </style>
+</head>
+<body>
+
+<main id="app">
+    <div id="flash"></div>
+    <div id="toast" class="toast"></div>
+
+    <header id="hud" class="hud" style="display:none"></header>
+
+    <div id="canvas-wrap">
+        <canvas id="world"></canvas>
+        <div id="mini-check"></div>
+    </div>
+
+    <div id="modal-backdrop" style="display:none">
+        <div id="modal" class="modal" role="dialog" aria-modal="true"></div>
+    </div>
+</main>
+
+<script>
+// =====================================================================
+//  WINKEL RUSH PRO – Top-View Winkel Action Game (ROC van Amsterdam)
+// =====================================================================
+const $ = id => document.getElementById(id);
+const ROCVA_LOGO_URI = "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIg0KICB2aWV3Qm94PSIwIDAgMzQwLjE2IDE3MC4wOCINCj4NCiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjE3MC4wOCIgaGVpZ2h0PSIxNzAuMDgiIGZpbGw9IiNGRkYiIC8+DQogIDxyZWN0IHg9IjE3MC4wOCIgeT0iMCIgd2lkdGg9IjE3MC4wOCIgaGVpZ2h0PSIxNzAuMDgiIGZpbGw9IiNFRDFBM0IiIC8+DQogIDxnIGZpbGw9IiNGRkYiPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjA1Ljg0LDQ4LjQ1aDMuMTl2Mi4wMmguMDZjLjk4LTEuNjIsMi43NC0yLjM1LDQuNjItMi4zNSw0LjE0LDAsNi42MywzLjA4LDYuNjMsNy4wNnMtMi42Niw3LjA2LTYuNDksNy4wNmMtMi41MiwwLTMuODYtMS4xOC00LjU2LTIuMDRoLS4wOHY4LjA5aC0zLjM2di0xOS44MlpNMjEzLjA0LDUxLjE0Yy0yLjQ2LDAtMy45NSwxLjkzLTMuOTUsNC4wM3MxLjQ4LDQuMDMsMy45NSw0LjAzLDMuOTUtMS45MywzLjk1LTQuMDMtMS40OC00LjAzLTMuOTUtNC4wM1oiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTIzMC40NSw0OC4xMWM0LjA2LDAsNy4zLDIuODMsNy4zLDcuMDZzLTMuMjUsNy4wNi03LjMsNy4wNi03LjMtMi44My03LjMtNy4wNiwzLjI1LTcuMDYsNy4zLTcuMDZaTTIzMC40NSw1OS4yYzIuNDYsMCwzLjk1LTEuOTMsMy45NS00LjAzcy0xLjQ4LTQuMDMtMy45NS00LjAzLTMuOTUsMS45My0zLjk1LDQuMDMsMS40OCw0LjAzLDMuOTUsNC4wM1oiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI1MS43Miw1OS44N2gtLjA1Yy0uOTgsMS42Mi0yLjc0LDIuMzUtNC42MiwyLjM1LTQuMTQsMC02LjYzLTMuMDgtNi42My03LjA2czIuNjYtNy4wNiw2LjQ5LTcuMDZjMi41MiwwLDMuODYsMS4xOCw0LjU2LDIuMDRoLjA4di05LjQ0aDMuMzZ2MjEuMTdoLTMuMTl2LTIuMDJaTTI0Ny43Miw1OS4yYzIuNDYsMCwzLjk1LTEuOTMsMy45NS00LjAzcy0xLjQ4LTQuMDMtMy45NS00LjAzLTMuOTUsMS45My0zLjk1LDQuMDMsMS40OCw0LjAzLDMuOTUsNC4wM1oiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI2MS4wOCw0MS44N2MxLjIzLDAsMi4xOC44NywyLjE4LDIuMDJzLS45NSwyLjAyLTIuMTgsMi4wMi0yLjEzLS45NS0yLjEzLTIuMDIuOS0yLjAyLDIuMTMtMi4wMlpNMjU5LjQyLDQ4LjQ1aDMuMzZ2MTMuNDRoLTMuMzZ2LTEzLjQ0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjc5LjE2LDYxLjg5aC0zLjE5di0yLjE2aC0uMDVjLS42MiwxLjM0LTEuODcsMi40OS00LjEyLDIuNDktMy42MSwwLTQuOS0yLjU1LTQuOS01LjI5di04LjQ4aDMuMzZ2Ni44YzAsMS40OC4xMSwzLjk1LDIuNDYsMy45NSwyLjIxLDAsMy4wOC0xLjYyLDMuMDgtMy40MnYtNy4zNGgzLjM2djEzLjQ0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjgzLjI5LDQ4LjQ1aDMuMTl2Mi4xaC4wNWMuNTktMS4yNiwxLjg3LTIuNDQsNC4xMi0yLjQ0LDIuMDcsMCwzLjUuODEsNC4yLDIuNDkuOTgtMS43MSwyLjQxLTIuNDksNC40Mi0yLjQ5LDMuNTgsMCw0Ljg0LDIuNTUsNC44NCw1Ljc3djguMDFoLTMuMzZ2LTcuNjJjMC0xLjY4LS41LTMuMTQtMi40OS0zLjE0LTIuMSwwLTIuODgsMS43NC0yLjg4LDMuNDd2Ny4yOGgtMy4zNnYtOC4wMWMwLTEuNjUtLjY3LTIuNzQtMi4yOS0yLjc0LTIuMjEsMC0zLjA4LDEuNjItMy4wOCwzLjQydjcuMzRoLTMuMzZ2LTEzLjQ0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjI1LjAyLDc4LjQ1aDMuNjdsMy41OCw5LjQxaC4wNmwzLjYxLTkuNDFoMy40NGwtNS4yOSwxMy40NGgtMy41OGwtNS40OS0xMy40NFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI0Ny45MSw3OC4xMWM0LjA2LDAsNy4zLDIuODMsNy4zLDcuMDZzLTMuMjUsNy4wNi03LjMsNy4wNi03LjMtMi44My03LjMtNy4wNiwzLjI1LTcuMDYsNy4zLTcuMDZaTTI0Ny45MSw4OS4yMWMyLjQ2LDAsMy45NS0xLjkzLDMuOTUtNC4wNHMtMS40OC00LjAzLTMuOTUtNC4wMy0zLjk1LDEuOTMtMy45NSw0LjAzLDEuNDgsNC4wNCwzLjk1LDQuMDRaIg0KICAgIC8+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik0yNjUuMjYsNzguMTFjNC4wNiwwLDcuMywyLjgzLDcuMyw3LjA2cy0zLjI1LDcuMDYtNy4zLDcuMDYtNy4zLTIuODMtNy4zLTcuMDYsMy4yNS03LjA2LDcuMy03LjA2Wk0yNjUuMjYsODkuMjFjMi40NiwwLDMuOTUtMS45MywzLjk1LTQuMDRzLTEuNDgtNC4wMy0zLjk1LTQuMDMtMy45NSwxLjkzLTMuOTUsNC4wMywxLjQ4LDQuMDQsMy45NSw0LjA0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjc1LjksNzguNDVoMy4zNnYyLjEzaC4wNmMuNzMtMS41NCwyLjIxLTIuNDYsMy45Ny0yLjQ2LjQyLDAsLjgxLjA4LDEuMi4ydjMuMjVjLS41Ni0uMTQtMS4wOS0uMjUtMS42Mi0uMjUtMy4xNiwwLTMuNjEsMi42Ni0zLjYxLDMuMzl2Ny4yaC0zLjM2di0xMy40NFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTIxNi4xLDExMS4zMXYtMi44NmgyLjc3di0zLjg5aDMuMzZ2My44OWgzLjY5djIuODZoLTMuNjl2NS44OGMwLDEuMzQuMzksMi4xOSwxLjg3LDIuMTkuNTksMCwxLjQtLjExLDEuODItLjQydjIuODNjLS43LjM0LTEuODcuNDUtMi42Ni40NS0zLjU1LDAtNC4zOS0xLjYtNC4zOS00Ljc2di02LjE2aC0yLjc3WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjM4LjI3LDEyMC4wNWgtLjA4Yy0uOTUsMS41MS0yLjUyLDIuMTgtNC4zMSwyLjE4LTIuNDksMC00LjktMS4zNy00LjktNC4wMywwLTQuMzcsNS4wOS00LjY4LDguNDUtNC42OGguODR2LS4zNmMwLTEuNjUtMS4yOS0yLjUyLTMuMDgtMi41Mi0xLjQsMC0yLjY5LjU2LTMuNTgsMS40bC0xLjc2LTEuNzdjMS40OC0xLjUxLDMuNTgtMi4xNiw1LjcxLTIuMTYsNS43NCwwLDUuNzQsNC4xNCw1Ljc0LDYuMDV2Ny43M2gtMy4wMnYtMS44NVpNMjM4LjA3LDExNS44OGgtLjdjLTEuODUsMC01LjA0LjE0LTUuMDQsMi4wNywwLDEuMjMsMS4yNiwxLjc3LDIuMzUsMS43NywyLjI5LDAsMy4zOC0xLjIxLDMuMzgtMy4wOHYtLjc2WiINCiAgICAvPg0KICAgIDxwYXRoIGQ9Ik0yNDUuMjcsMTAwLjczaDMuMzZ2MjEuMTdoLTMuMzZ2LTIxLjE3WiIgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI1NS4zNCwxMTYuMzVjLjIyLDEuOTksMS43MywzLjE5LDMuNjEsMy4xOSwxLjY4LDAsMi43Ny0uNzksMy42MS0xLjgybDIuNDEsMS44MmMtMS41NywxLjkzLTMuNTUsMi42OS01LjY4LDIuNjktNC4wNiwwLTcuMy0yLjgzLTcuMy03LjA2czMuMjUtNy4wNiw3LjMtNy4wNmMzLjc1LDAsNi4zLDIuNjMsNi4zLDcuMzF2LjkyaC0xMC4yNFpNMjYyLjIzLDExMy44M2MtLjAzLTEuOTYtMS4zMi0zLjE5LTMuNDEtMy4xOS0xLjk5LDAtMy4yMiwxLjI2LTMuNDcsMy4xOWg2Ljg4WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjY5LDEwOC40NWgzLjE5djIuMTVoLjA2Yy42Mi0xLjM0LDEuODctMi40OSw0LjExLTIuNDksMy42MSwwLDQuOSwyLjU1LDQuOSw1LjI5djguNDhoLTMuMzZ2LTYuOGMwLTEuNDgtLjExLTMuOTUtMi40Ni0zLjk1LTIuMjEsMC0zLjA4LDEuNjItMy4wOCwzLjQydjcuMzRoLTMuMzZ2LTEzLjQ0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjgzLjUsMTExLjMxdi0yLjg2aDIuNzd2LTMuODloMy4zNnYzLjg5aDMuNjl2Mi44NmgtMy42OXY1Ljg4YzAsMS4zNC4zOSwyLjE5LDEuODcsMi4xOS41OSwwLDEuNC0uMTEsMS44Mi0uNDJ2Mi44M2MtLjcuMzQtMS44Ny40NS0yLjY2LjQ1LTMuNTUsMC00LjM5LTEuNi00LjM5LTQuNzZ2LTYuMTZoLTIuNzdaIg0KICAgIC8+DQogIDwvZz4NCiAgPGcgZmlsbD0iI0VEMUEzQiI+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik0yNy44NCwxMDguNzhoMi4xbDIuMDUsNS4zOGguMDNsMi4wNi01LjM4aDEuOTdsLTMuMDMsNy42OGgtMi4wNWwtMy4xNC03LjY4WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNNDIuMDQsMTE1LjRoLS4wNWMtLjU0Ljg2LTEuNDQsMS4yNS0yLjQ2LDEuMjUtMS40MiwwLTIuOC0uNzgtMi44LTIuMzEsMC0yLjUsMi45MS0yLjY3LDQuODMtMi42N2guNDh2LS4yMWMwLS45NC0uNzQtMS40NC0xLjc2LTEuNDQtLjgsMC0xLjU0LjMyLTIuMDUuOGwtMS4wMS0xLjAxYy44NS0uODYsMi4wNS0xLjIzLDMuMjctMS4yMywzLjI4LDAsMy4yOCwyLjM3LDMuMjgsMy40NnY0LjQyaC0xLjczdi0xLjA2Wk00MS45MywxMTMuMDJoLS40Yy0xLjA2LDAtMi44OC4wOC0yLjg4LDEuMTgsMCwuNy43MiwxLjAxLDEuMzQsMS4wMSwxLjMxLDAsMS45NC0uNjksMS45NC0xLjc2di0uNDNaIg0KICAgIC8+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik00Ni4xNiwxMDguNzhoMS44MnYxLjIzaC4wM2MuMzUtLjc3LDEuMDctMS40MiwyLjM1LTEuNDIsMi4wNiwwLDIuOCwxLjQ2LDIuOCwzLjAzdjQuODVoLTEuOTJ2LTMuODljMC0uODUtLjA2LTIuMjYtMS40MS0yLjI2LTEuMjYsMC0xLjc2LjkzLTEuNzYsMS45NXY0LjE5aC0xLjkydi03LjY4WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNNjQuMTIsMTE1LjRoLS4wNWMtLjU0Ljg2LTEuNDQsMS4yNS0yLjQ2LDEuMjUtMS40MiwwLTIuOC0uNzgtMi44LTIuMzEsMC0yLjUsMi45MS0yLjY3LDQuODMtMi42N2guNDh2LS4yMWMwLS45NC0uNzQtMS40NC0xLjc2LTEuNDQtLjgsMC0xLjU0LjMyLTIuMDUuOGwtMS4wMS0xLjAxYy44NS0uODYsMi4wNS0xLjIzLDMuMjctMS4yMywzLjI4LDAsMy4yOCwyLjM3LDMuMjgsMy40NnY0LjQyaC0xLjczdi0xLjA2Wk02NC4wMSwxMTMuMDJoLS40Yy0xLjA2LDAtMi44OC4wOC0yLjg4LDEuMTgsMCwuNy43MiwxLjAxLDEuMzQsMS4wMSwxLjMxLDAsMS45NC0uNjksMS45NC0xLjc2di0uNDNaIg0KICAgIC8+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik02OC4yMSwxMDguNzhoMS44MnYxLjJoLjAzYy4zNC0uNzIsMS4wNy0xLjM5LDIuMzUtMS4zOSwxLjE4LDAsMiwuNDYsMi40LDEuNDIuNTYtLjk4LDEuMzgtMS40MiwyLjUzLTEuNDIsMi4wNSwwLDIuNzcsMS40NiwyLjc3LDMuM3Y0LjU4aC0xLjkydi00LjM1YzAtLjk2LS4yOS0xLjc5LTEuNDItMS43OS0xLjIsMC0xLjY1Ljk5LTEuNjUsMS45OHY0LjE2aC0xLjkydi00LjU4YzAtLjk0LS4zOC0xLjU3LTEuMzEtMS41Ny0xLjI2LDAtMS43Ni45My0xLjc2LDEuOTV2NC4xOWgtMS45MnYtNy42OFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTg2LjUyLDExMC45Yy0uMzctLjUxLS44NS0uNzgtMS41LS43OC0uNTEsMC0xLjEyLjI0LTEuMTIuODIsMCwxLjM4LDQuMTUuMjYsNC4xNSwzLjI1LDAsMS44Mi0xLjc0LDIuNDYtMy4zMSwyLjQ2LTEuMTgsMC0yLjIxLS4zLTIuOTktMS4xOGwxLjI4LTEuMmMuNS41NCwxLjAxLjk1LDEuODIuOTUuNTYsMCwxLjI4LS4yNywxLjI4LS44OCwwLTEuNTgtNC4xNS0uMzQtNC4xNS0zLjI3LDAtMS43MSwxLjU0LTIuNDgsMy4wOS0yLjQ4LDEuMDIsMCwyLjExLjMyLDIuNzQsMS4xN2wtMS4yOCwxLjE1WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNODguOTcsMTEwLjQxdi0xLjYzaDEuNTh2LTIuMjJoMS45MnYyLjIyaDIuMTF2MS42M2gtMi4xMXYzLjM2YzAsLjc3LjIyLDEuMjUsMS4wNywxLjI1LjM0LDAsLjgtLjA2LDEuMDQtLjI0djEuNjJjLS40LjE5LTEuMDcuMjYtMS41Mi4yNi0yLjAzLDAtMi41MS0uOTEtMi41MS0yLjcydi0zLjUyaC0xLjU4WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNOTcuNzQsMTEzLjI5Yy4xMywxLjE0Ljk5LDEuODIsMi4wNiwxLjgyLjk2LDAsMS41OC0uNDUsMi4wNi0xLjA0bDEuMzgsMS4wNGMtLjksMS4xLTIuMDMsMS41NC0zLjI1LDEuNTQtMi4zMiwwLTQuMTgtMS42Mi00LjE4LTQuMDNzMS44Ni00LjAzLDQuMTgtNC4wM2MyLjE0LDAsMy42LDEuNSwzLjYsNC4xOHYuNTNoLTUuODZaTTEwMS42OCwxMTEuODVjLS4wMi0xLjEyLS43NS0xLjgzLTEuOTUtMS44My0xLjE0LDAtMS44NC43Mi0xLjk4LDEuODNoMy45NFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTEwNS41MywxMDguNzhoMS45MnYxLjIyaC4wM2MuNDItLjg4LDEuMjYtMS40MSwyLjI3LTEuNDEuMjQsMCwuNDYuMDUuNjkuMTF2MS44NmMtLjMyLS4wOC0uNjItLjE0LS45My0uMTQtMS44MSwwLTIuMDYsMS41Mi0yLjA2LDEuOTR2NC4xMWgtMS45MnYtNy42OFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTExNy42MiwxMTUuMzFoLS4wM2MtLjU2LjkzLTEuNTcsMS4zNC0yLjY0LDEuMzQtMi4zNywwLTMuNzktMS43Ni0zLjc5LTQuMDNzMS41Mi00LjAzLDMuNzEtNC4wM2MxLjQ0LDAsMi4yMS42NywyLjYxLDEuMTdoLjA1di01LjM5aDEuOTJ2MTIuMWgtMS44MnYtMS4xNVpNMTE1LjMzLDExNC45MmMxLjQxLDAsMi4yNi0xLjEsMi4yNi0yLjNzLS44NS0yLjMtMi4yNi0yLjMtMi4yNiwxLjEtMi4yNiwyLjMuODUsMi4zLDIuMjYsMi4zWiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMTI2LjU1LDExNS40aC0uMDVjLS41NC44Ni0xLjQ0LDEuMjUtMi40NiwxLjI1LTEuNDIsMC0yLjgtLjc4LTIuOC0yLjMxLDAtMi41LDIuOTEtMi42Nyw0LjgzLTIuNjdoLjQ4di0uMjFjMC0uOTQtLjc0LTEuNDQtMS43Ni0xLjQ0LS44LDAtMS41NC4zMi0yLjA1LjhsLTEuMDEtMS4wMWMuODUtLjg2LDIuMDUtMS4yMywzLjI3LTEuMjMsMy4yOCwwLDMuMjgsMi4zNywzLjI4LDMuNDZ2NC40MmgtMS43M3YtMS4wNlpNMTI2LjQzLDExMy4wMmgtLjRjLTEuMDYsMC0yLjg4LjA4LTIuODgsMS4xOCwwLC43LjcyLDEuMDEsMS4zNCwxLjAxLDEuMzEsMCwxLjk0LS42OSwxLjk0LTEuNzZ2LS40M1oiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTEzMC40NywxMDguNzhoMS44MnYxLjJoLjAzYy4zNC0uNzIsMS4wNy0xLjM5LDIuMzUtMS4zOSwxLjE4LDAsMiwuNDYsMi40LDEuNDIuNTYtLjk4LDEuMzgtMS40MiwyLjUzLTEuNDIsMi4wNSwwLDIuNzcsMS40NiwyLjc3LDMuM3Y0LjU4aC0xLjkydi00LjM1YzAtLjk2LS4yOS0xLjc5LTEuNDItMS43OS0xLjIsMC0xLjY1Ljk5LTEuNjUsMS45OHY0LjE2aC0xLjkydi00LjU4YzAtLjk0LS4zOC0xLjU3LTEuMzEtMS41Ny0xLjI2LDAtMS43Ni45My0xLjc2LDEuOTV2NC4xOWgtMS45MnYtNy42OFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI3Ljc0LDUzLjUyaDEzLjg1djcuMmguMThjMi45NS01LjQ1LDYuODMtOC4zMSwxMi45Mi04LjMxLDEuNTcsMCwzLjMyLjA5LDQuNjIuNDZ2MTIuNjVjLTEuOTQtLjU2LTMuODgtLjkzLTUuOTEtLjkzLTEwLjUyLDAtMTEuODEsNi4xLTExLjgxLDE1LjA2djE4Ljc1aC0xMy44NXYtNDQuODlaIg0KICAgIC8+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik0xMzUuNDQsNjguMDJjLTEuMzgtMS45NC0zLjk3LTMuNDItNi44My0zLjQyLTYuOTIsMC0xMS4wOCw0LjYyLTExLjA4LDExLjM2czQuMTUsMTEuMzYsMTEuMDgsMTEuMzZjMy4wNSwwLDUuMjYtMS41Nyw2LjgzLTMuNDJsOS4xNCw5LjYxYy00LjM0LDQuNDMtMTAuNzEsNi0xNS45Nyw2LTEzLjg1LDAtMjQuOTItOS4yNC0yNC45Mi0yMy41NnMxMS4wNy0yMy41NSwyNC45Mi0yMy41NWM1LjI2LDAsMTEuNjMsMS41NywxNS45Nyw2bC05LjE0LDkuNjFaIg0KICAgIC8+DQogIDwvZz4NCiAgPGltYWdlDQogICAgd2lkdGg9IjExNiINCiAgICBoZWlnaHQ9IjExNCINCiAgICB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MC40OCA0OC4wNSkgc2NhbGUoLjQ4KSINCiAgICB4bGluazpocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQUhRQUFBQnhDQU1BQUFBemlYZW1BQUFBR1hSRldIUlRiMlowZDJGeVpRQkJaRzlpWlNCSmJXRm5aVkpsWVdSNWNjbGxQQUFBQU1CUVRGUkY5NjZSK3NleHo4M1IvUHo5OEpWdVZDd2pyYTYyc21wTnluVlcwSTF0dExuR3I0ZHlqVTQzN3RMSEJRSUpqb21TYm14ejFOamc1dVhyenJpdCticWlOQ2NxVTBwTWNrRXhqblJ1clpPSWtaYW5jRkZJbUdaUnZjUFVqVmhFOWFOKzdacUdtcWUzejY2WTYrdnhjSWlaYzNlRHpZUmZMeE1Uc1hsZTJKcUU4dC9SMmVQc3U2T1Y4ZXJyNW9WanBsMUNYR2QyVmxaZEZSSWFOelU3eDhERGczNkc0TjNpSkI0bGZXTmM4dkgyUUVSTjNwNTFaRjVqbzZHbFRUdzZBQUFBYURhREdBQUFBRUIwVWs1VC8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vL0FNSjdzVVFBQUJYd1NVUkJWSGphMUZ1SmVxSkl1RVVDc2lvcXNna2lha1EwQm1WUlhNbjd2OVU5ZjZIcDlIVFNQVDA5Mzl4N3k0N3BHSlBEdjU5VFJiaTMvNFhGL2Y4SDlZS2o5aCtEYm56SGNRSnQ5bCtDQm83b0o1cWlYTFQvRHRSM1JORVJ3eVRSa3VSZkFYMTZlK096N0szL2s3ZG9RSFNjRVA2OUpNbm1Yd0R0V1ZXWHJmM3B5L2NjSGJaaXgwbVNwUDV6VUR2djNsZCtMcCsrOG02UXhIRWN4QkljbkRoL0RIcDl4d1NxZFR0OG5ybHdxekRCdWx3dWsxamIvQm5vb1AwT3lKNnE2LzdUMEliSlpjSU5oOFBXY01ncDhaOWFXcjhidWN4eituUTJYcis3cWdiVFVZRFpHclphK0xqOG9sWi9DYm9uUElBdG5XM29MT21MNVpWL2ZKTlgyKzMyalphdVJ3L1ExbEJSL3N4U3ZnbW9XRzlUSVUzMUpmdkt2aWZ4VFZWTGdtM2ZSbklTeGZHbHhUQmJmd2g2dTdKZ1NvSkFXU0trVzhKY1dpZVd3N2QyeWZOOHlhdGx1eTJ2SnJHcmNhMFdkeEdHaXZ4SG9FWkJLRlU2bVhBVGpvdjFtQ0pjblpsL2paSEtEdzc5UGdHclVjUnhxOVdrTlZ6MXVOWWwraVBRUlUzdXRWSWdEcm5BVDFJSkRxNXN2bTBlM3ZZM3ZqOWc2M0FZbUJla0xqZkJSOFMxSmpQK0QwRG5OV3RGb2h3a0syNGkrNEdRNmdDdHpOTHN2L1hhL2NQcmdCNVlzd2lnVkRPVVM1eko4LzhjdE5jMEl5dElIRW5nVWdDbk15cWIvV2JXUHhpai9tRCtPbjlsUzRrbVEwNkFPMWd1SGZpZm92NGNkSDl2dXFsK1RJUUpjb2xMTGNxc3dyZHZwMEc3UHdEbS9JU1B1YkxpaGhQZ0Vtcm5jRGowZjRiNlUxRER0cHJHc0VVUkluZVJUNExJTXV0cXV1cHBzS2VZem9FOEdIaEtOSlFBaVo0MDdMd2Uxb2ZEVDFCL0JucXk2M3ZiRFlRSmg2SVJoRlNvVUVIVjBTN0svZE5yMlR1d1BPcnpxdXRyWENSSGtZSlU2cnkrVW5JaHpmNEJhRm0vdDEyZklhYnlKSWFaM2NJNFZPMzlhYzVmYXlvYXZyMi8ydDFjNHpqS0pvNDdVWkFINU9MQjc0TmVxMi9qSlJGa0tZVi90OVFVNit1aDJPeFBBL1ZhM0hpK2ZSOTlGV3U4Szg1a29LOER1TGovdTZDZTdoZmRkOWdxbnFTcEVBbGJzYW9xdTNkMGpkZFRmM1MrN2R2bjl3dXJqcHFiYURNa0Z1b0lLWVo4T3Z3ZWFLRHJUdjFoa05yVTBUbThhTmVWZDJ5ZjF2QnFyOGdXSDRZdDNxVUhaT2VKRmRMcEZXVjgraDNRTFg2OStNRzkzYU9qYjJWNnRhNTdwZmw2S3N2bnhhNnl2c2ZNQzc2UDNFSU5EWnI2SGZ5T3BWdmRBYm16MkZCcmxxM3AyNjIwZGNTZSticCtYZk9lVVJYNWgvRk9QUU5yeEFNVWRZc25tUG82ZVByN29Oc3dNZHFlYTJmTGZOa1FocTV0Qm40WUpKcTc2ZkQ5enJydmZUUXd6NWRpVHArN1JkbjBSdXJIVkRsLzIxSlQxM3Q3bzIyTVNxTmFMcXRsbDVCcmQyTmltdHoydkRsNGRRM1QvdUJXQzA3UVJjTHVkdHRrS3JXa1B1WFI2OThBN2IxWmIwWFhjbXozZGh2ZDJtM1ZycXE3aS9PaWN0V2IwV3QzZUpNM3kyditZRTJZQjdvc3k3SHNrSWU3bzVMdlk5d2REb1o3VXcvclg0TytoN0JuRUIrQVhZYjFnUWoyanZ0ZVpwYThhZDRXUlk2UU51OTJkQlFUZFE2SC9hZ0sxTk9wdkltaUdLNStXYWRnZXU4QSt4dlpXYXI3M3NmczlJdXF0b3RyTDdPdC9KeGxqYVdPSlBuVWxBV1owWXJpdkJqeFRTRlp5Uy9iWU5XMXZ1V2l4WnhidG8zcmR5VmhIMTFQTzFyRXVyTmR4ZDRwU3JJdXc5S0pyRFBRYzFFVjd6OXcvUlhvby92a29naDI0TGlCQzNOSGRmZGI3THJJSm0vVDNyaEY5NXoxN3BtMGxOTWtJUGR1RzB0SGl3OFh1U3pLdDdmMTE2QzlSK1FjUFVTUjVxSG1IdDM5dnZvQWlXKzZtNDFwZWxtZTdYYlZuU2ZLQXJHMlZMN3FFbjI5ZUM0KytLYldreURVUXdqWDQyZWdmc011clZDV0pUbEY2MG1PcnV0bTl6SUVjazYxQTB0TjA3aFc1MTIyYkNvWW9Bam9KQlhrdEVtazZ3T1VTazJFRGZDY3Mxd3V4YzBuN21VUnpaMkVMandOMFhzQ29GNEJhVG0rWlZWaUxhTG51WWEzOGR6eitkcXo3YnVwY3NxU0Z6T2VmWmt0bWxoM0NRZUsxVUVGTDhVbExmOUhVTHJBdkpaVFVrR0NKS1c2NkI2UEdKTmliWVVCTFFmWDY3dXVnUkVUaEdIZ08wM2lPWmg1Tk4wYlE3dFZVZGhBWTRpaXBDaHBMSk90REpiL0t5aFBMTUdTaUFkeFhCQTY0SDJocXgzUjJFUkhWbElsRW1MSldWWkFQU1p1a2dTSmNra2NrUkk1QldHSVpTbXNXT2ZLS3d1QWFOeG9HUk5GaUdHQ3ZDWGxpbGN1UDFqcTVzdktDUVRHYytJa25naXlibmhlRFkvSEFxTStzRDhVcld1UE5oYVNpeEpMaWVhSElVeEZZMGhscXpoVDJKZGRnb1J0empZYWNvbTd3ZyttV3l4ZDE3Zk9ENkNsdGF6RVVBYmpJQTdHVFNKWlYyNmJhM2NwcGdJUlM1QnRKWFVzMy9hVEpGWXVsd0RHNm9FQ1c1TklrUFB1YnRjdEtwZ0t2K29oVUlnRXIxejg1RkJJSlZrbTNCOUIzMVN4V2pvb0FDNUprWTFwS2trYnowTlNMMlZZQ3RUZ0tFZGlYZHQrSUYwbUY1S2psMWk3QkdpSFlnYm9ZZ2ZmWWhndW5ZdXB6VllyR1l4cEZSRUxGdENZVWNVd2R2TURxT3RieXhwY0tIQUN4RlZJWlhualh2SGFNazRURFc1YXdWLysyYTRkSFpnVG92SWNQZ2ZYTER0YlZZNGVoWnEydXI2eWJzM1dMUzdha3J4aDFIc2l3VXdDZGJTL2dwcHU2V2FpdjRwalB3VlhqNkkwZFYzL1dPZkxNSW9DbDRoMGF5aDNlNzZ6VlFEWjZrQStUT0pMSEp5TDg3azZuM2RFbHBZMXYrNnMxendDeWZLQXdRb3NwTnV0by8vb1hxUGNHNTRmS3BUQWdoQU5vMG1DWHV2V3RSUnhGS0FKcmx3cE1sL1U0d2tUdndRYUtFbEJ3NmtxbWk3cW1qTnozVEpicllnd2g0b2J0VGlKcUkvajZKK0JRbkQyYjZVM2JLSHNZdlJ3amdPbTRibXVwMUE2Y0NUSVhIc1VPbzZDek9wMFdzaG5BUXpHM1gxcmxKYTMyV3htRzJYWUdhWUtQQlA1a0FhVXk0VHFiRDRCUGQzSzhsQjJPaDBUR2NCRnc0MnJhWjVwbXZ4R0FTS29kTXI1MWlKMFJGbmhWakRVYzVWSVZ1TE43V1k4V2wraGJUYmVNWXdWWEtVV01Sb2NDYlNWQmxUNTh5RitLeUZPekU3TDdLdzdwcm5SRE9xMGZLZFRhcmlHTkVKbUZJWGhvczFFaVJzUm40ZUtFMHp3aExGNm55MzUwWnpCLzNJY3c3MFJ2WVBqSkllMXd5K1l3Mmxjdmh3R0IzTTJuTTFtNWNvNHdsZUFYSGY0bFl6TXhhL1J6dXJZR0tFOVVlWlMxSVJrMVIrYzVvZCtlZTFtV1czWHR1YWl4MHR4b2lqYUNzbW9SQmVKVUpVdjZVcS8zWDhaRERxR09TeG5HODJsT2RicEFMWlRWdGwxQm9jQzg2YnlIbEtLeFJoMTcyeWVucDZBeXF1VlpSK3RIRjNRMTUxQVJ2K1FFVzlKbHRDSVJPZG54QXlvaDVlWC9zYVltWjdySFQyekxEc2xQRzI2NTd6cTJVVTFWc2VEUTF1VWFFZURzbE9RVElDdWViNDAzQ0E1TnRMU1BzNDBielh6YUVaaVpNbC94ZndMNkx4VXdSd0hmQjg2RENObUR6Z1RtZUVaWGkrcjhxcmE5Zm5UNmVscHBrWFVvVmZ4VUZISTBGbm9vdmRqL2xYTHdyZTZkWDMwTkg2MlNSQjlqSis2VzdWL3ludFZsVEhJVXQzMGFxczZlckRZY1AyNnNFREgwTkIzaHllMlRxdmhTb3VpNFVxWm5aNWVlVTEzS290NnZHTlY0TWwxN1dQWWU3UE5iSGE1ZEZ6azlFOHQ1VzhMdzdpcDdkRiszME1WRkVlVXFWOWJqRDBVVnp2UFRnM29Vd2R0RVI3V3ROUFQvQlRRM0VLZmR6QmxpU05ZUG5xS3R2Rk1OSWsxaG1QMzUyUzdiZXozeHQ2N0xXeWJoRXB1Kzc1ZDRCY0NFd3F4cU45Qm56b0srbUFDTytkekx4U2I1VGkrWHVQTlN3dHlBRUdabWEwT28yL0dXL3RyMEhKSzIzeUdiZDJaU0JlcUxMZnd5N29VVUF1dGJ2QUFmVHFaRy9PRU5VYzRuVHNvOVFBeUZhZys2MHdNc3JoZWV3dWovUVZvK3dhcU93YXZQNytMTlNhTi9EQXZ5RkxTUi8ybjA5M2EweE5CbXNmYXNoamtrbjB3bHJKYzFzZWpPOHNZNUc2eDM0OUd4cWo5S2VpWU1HbXZyN3hWYkdlWEhBdzBzWlljbjB4bFYyTHo0M1lEQzh5QjU0dmZGcU5HRFJ1cWJDMXJtdkYxc1RjTVl6U2RqajRGVmFGZXhoQm1RTDEyaThMeTZ5cGZHQ2dGMGJsYzdPcGhQUmlKZlpoRGdmS3E2dEVSUldPZFE0cVdIa1JZc082ZTJ1Mk5FUzNDL1F3VU9tSU03OUpxVjlXQmg0QXdOa2RmaHlybEFnTE5IN3c3bjZxSWZhOHV3cG93cWFHREFtRjRTVnNRZFJCaW1Oc3dXdGc1bWpKVW1NcC9DZ3FkeGpEUlgzTGIwelNhbGxLb0I1TUU5bElHbjVIVTFrTjIyNW5KZXpVQ0tvbjZWazlJenlpeEVtOFpzN1pJbXhTOS9mUG92cVl3NlVmUVBvRzJDUlZ4dmJsZ1Fub2krWlNaRHFaWlhoTW9PSWxkRUI4eTJ2dmJlbzFabElpNjZDU1NwTkFPa3BiRTZIb0JtSEx0MUNMRTVIbG53RUs0Rm9rMGJYOEN5bFB5dHB0Y01tOTdWNi9ocitYU0laV3QxNVZQb0VXMXl6SzdleTFCU2c3ckFXYkJUSGRDWlhPNWNJVHF1aXNNbnhXa1MxMURFSnp0YTQ4U2w5YW9yYXFmeExUMHRCdnRqWmQ4cHpRM3FEN1JkOEl0TkRicGhqUW9XSU93eitCaEN4WENmbzNoODhwM1RFMHJEeDN3Vll3N1VMY1doc0FsT1BxT0RkNElPYmt6UmdzRFBvYWhhbHY5SHJRTityVkVaQ1JOYTBOcWw1aitTRm8vcEcxMCtBdmpXemlDd08vT2l5TEw5aXBmZHNpM0dMVm0yZXAzNXFBbFF4cnFqSEFPNDlCYUZpSzZwNTMxakpHeHdLUFgyL1dNNlhmdTNkUHhSOFg4S0VtYWg2aDZybFA3b1IvS0V3eC94Y2Y0VDdsemxWdUx2TW9XdUt4T3g5TVViYjMyVEg1V3p1ZkRWdFFaZGdnUlQ4UEVGeTF5YjE3WUFMVEowZFJKUC9SOWp1bCthQU1SMHcrZzhLV2tsWjVmQnduNnVBSzRZWlRBQ0ZtSzdJeGF4ZUptbHFaRWJuZEFvRG9kalIrY09oMmFyV0NBREZUeFJlUlJ2dXpXMmRVU2RhcGs2bG5JNXZ3YktLdDc2RkpFemhjbDBFL0pjWDFIaWFIVFpEYXBJd3FxbkE2aEFuUEx1SlhKTnBiQVFaWlc0YTFMalQvTTE4VDdRQUI3RVRqaUtnbHR0RVpxUnFnbmxLOS83eDlrVy8wQVpWMDExK2tRSkt5aEZGTlpjcHp3SWllKzR3dU15TlBPUEJlMWpGNkZ6UEFDQlZjaHk3UXhzSFJuM3FiUHY5SmJnS2ZoVXlUWlRzMDZFdnlLcHJGRkZiQkJ3SGFudTk5QWFlYlhBZ2oxQktRR1drZUtIVDFPRWo4SVdhUlNPa0NMdU03K2ZOdmJsaU9CR0c2bGxBNHVxcTdXd3pqeERoM2E2VzFSN3VxaXhicGdUbHhYcE0xRW5WVEZkdHVBNWcvUXZFQ25GZGxSQTBjblBuR2F4cm9neFhxUVVKQWlGM0dWaDUyc2w1OTc2S3hTR3FHTXdENzFycnNFdlJoN29STWsyMjBRYXNOaFNQMmVUc2tzSklqRDlJUUVLWWIvMUUwVHpScFFOTGpDc2h3bVBlaThyRVY3OVJKVVNpaEpkSWdWdVhUYXNyS0tibVZUdjVkbEtBOWhDR0VuV2phdW53MFhTMndZTlcwMHNPMVFSOXBxRHVVSkZUcFNRQkx2ZFB6aDNoeis5VW1iU0NIcEpPaVl5VVc0Z0xDR0Y4YnM4YlN5cXN3d3psMnlWQllnYkNiSFdvSXFyZTdiQzhzbWJzdnUvVkU0Y29DcmxsT0lSTlNGSk1YTkJPaGFEMHNSVVN1RWQ3WFlCeWl4Nk10Rm1NUXhrblJMeDFsSmdDS0ZEZ1dGZ1JreXlVUmhHMGkrMUd5d0FJTUMyQXkwWnFwbDV4cEFPcFhoMXNGYkV5bG1NeHFQUjhsWWVWMEVjRzNDU2ZBdWxGTXNUeWFYV0VaY3Q4Mk9CUzZzMkZXTk1KTkpXK1BOd1ZaL2JONHd3c0pBRzh4cVorenFNS1EyaXBraCtXRVFTR3d3NWcvM3ZoVklYeXVBUUx3TUorUmtUcEFGa29GeFRCS2F0aXdjc2FvV2oxMXNuNXZZY3VRdksydjVBQ1hVaGpjMHUwdm4vWFI4cldBK1hJdHF4N1FOd3lYYmpMSWVIV2xoVlZZZHhKZEdkSklkNlFYNmVSTHJ5Q1pvZzIwb0ZrQTgzL2Z4bGx4d3RHbEhxM28zOU00ZWdKclRtVlYrZlo2cUwwYmxPRnVXdUQ1eDA0cjl5SWVHYjd3ZFhlL0NjZXhFRzkxQmVWcVR0cGUybDVpV0hHTEc3RWJWM2JJNG9UUzRjNlp1amZKb3hqYitGVDY5V0tEUmoxLzZxaTA2UjdZRkZZUyt5SWlIL1pmUk5rVDNXYSs1aWFBb0hjaVQxdkFDVTQvSjVaSmVKaElBcmtiM2pzcDZVZlc0OTZIQ3kwUTZ5ZEtxenFzcnZMc3dwdXA0M08rUERkY0Y4VDZHdGZYTnp1L29Tci8vK3VEU29KY3c5Uklmdy9CeU9RYVhBQUFGKy9lK04xbFY5KzNSNnN4MkFhMGxzeFQ5ZzBMNlBKcU8rMk8rRDQxaU9QQUNoTW41N2ZvSlIrTDdjN0JLQW1UODByeE1MdUJIOGJIeTQrQytwL2tOTmFjb1U1WG1kdStlU3hicGo2NkZ1anFEZFpLcDQ3R0tOVmFOWTd2TmYwRzJDWlRFNXB6eGFOTUxrQVJTQWliaTN6MTVQbjVBaGNjSnhONHYySzVpdnZ4MmlsTXNubzBSQXgwM3lPMHZRUTlnc3d4MThESWZ6RTk5STNEQ3hMZlA5ZnVKVDE1ZjN6ZFdhUXMvcC9CaEZSODNoZWw5UkxBWjZydTU2bGRhNW9YY1M3NmQ5M20rUDloRHpXZEZRZWNWUlhOSUFKbGRuSXQzeFVIUHUvMStzY2pPM2UvWGVkSHdvcW42c1BWTDBMdWxpT25nQUJwVkxMc3NiZ1dBenRXOTZxKzdhMk5pWTI3VzIrOHorcW9XUDRKYVpQOENaRXhWNzZEanIwQUhnMEZqNnVuMGNyZ3RLb1ozUHU5R3p4bEVoaFpZZE1oRXUzSUZqWDNMS25ibmU0ZW9NUkdENzB6ZDdSYWtKOTVOSFh3RmVocXdIR0kxTStnWHVRRkI4THpMbnArZno3N0N0VG96ZHZOS2tUSHQydDB0ZHNVanA0WVRqQk5KdDdQejR4d242OEZVeEpWTUplQ3Y5ZWtjVWIwWDZvdTZHNDNIaEpvdG5oTmhBaExLdGVxS1lObFJJcHJGQXpLdmFudzdvcEY5dkZLQW9haTcxWFczMnpNdHdkTHBaMHA4OE40ZDVxTVJPb282aGFrN0pZM0QxUXBzV205dTFQbHVRVHRrUjRES1JIUlN2OWozZXIxckx5dXlYVzhQVEJiVXR2clRqWTU1MHgxTzh4ZVZ3cUZPcDg4OWJ6Z0VRVWxiMFZCeWdKcFZIMitLT2k5NjJWNmJKSW9pQ0xFd2tZMmlBSzI1d3Q1c3Q1aVNwZXBmMCtqSFU4VVRrL1NubHliODArblVVNFl0MEs1V0ZBVkQyYkh5OHdpLzhORUg4cXhYRmRZdGpsZWdBQ25ZbFp4UStxRXRBYmJIU3BVdys3ODZ5aVM1TzUrUHA5UCtDeHIyMUpXaWlJWVBCc0FLZEMwdlJ0UG4zZm0rejlyTjl1ZXF5cWJ3NjRSclFYLzR1a1JiTVhTRHdHMXhKdEhFcnYzWDU2ZnovdURsWlF6TWwvNjRQd3Ezc1Z3bjNMb3pKRUhqNTR2cGFMYzczejJNbWltc1JkdE42VjRPTGlXMjZmZ05GYXJhN2NXSSt1NFB2djNxcEJnZGFUeCt3ZUtETU9ZMGFidUNTZ0h1U2wvQVRnSnRNSkV6VmxzMVFxRTFoR2NGUVF2Q3JkNTh6NnIzMmEycFVmN3Zub2tqZFFuVVM2UVVCZG9heWttRVo2bkIzRkZUeUsxc1lSanQ4L25xTy9JazlmMmtPYzdVbDZ5Z3JQeTJNQURJajhkLyt5RCtHZVB3cGIvUllnbDBzOVhwck1JQWdYMUdBVDAvVDlFdGlxcm9qVzVJenR2SWtFVmZTSlhqc0xubm8ySHl1VlczK1ZHYjdPei9mZEJuU3JzZ0JuVWt6TTU2R0VmRFZSdHdZRDlROUx0aVI1anQ2YTJkYkVVcmplbUFnNk5UdWkyek5MZHNWUzBKay8vN3R4eE1uNmN2L0NhQXBnbFMybVltbWFLczJrMFZZZTFZM1dOT0dwbHZkWmMxYmJGeUhOa2FMaG5WTENDZEQ3UzNlZnFObXl1ZVVXT2VRbHNyMjlVclJQZVFTNE9vL3pLblNLTTk3cWJJTlFxWXdmcHdUcWVvNEhSQ3JEZTdsM250am4vL2ZpUUVicW9sRjkwSlFqMGlxU2drU2ZtQ0ltNWdSeWhpdHZaNVU1aDBqRHFNQWw5c1RubXIrdmFQN3J5YXFyU0xGTk5KTDRjeVZBTHo1WDBSMCt1L0hBaDEwUkQzYXFsTEFVaWZXRFVIdkQzdkg5N3VwY1ZLbk1RUzdkSmRsRXZDTjRCOUJxclN2dnNMMk42MUdlbkFxcXBtMTVKdHcxaTlmM3FQV1p5RTZPU0pMNEdlWFRZOGYzZHBuNkxhWjdkc2dHRmFPYnVCcEFIRGc1NnE5KzJGM3dmdDZFR1FRSVlFWVhDWjNia084bGZ0cTBoaUFzZkhqWEFhMUc0RFMrWlc5Ui9jckJna2poL3FrRitYdDN1eGpLY3FtM2dqR0U1QmZhSE5mb2JEckh3NCtJOXVRRjFyZFA3TmppQnBvck4rcEZKUFl2U1JVQSs5d21xMnZSa2tsbVgzeWorOHYvZjFZNTlxMXU1NTk2QWFRRlhkd3FvZWVDQ3B0bkVyLzgxYjR1K1F6OU9QeFBVd1dPenRvbUFVc1NxeXZiRTVIRTcvOG4zNDdiZnBaM2ZlMWRCSWxYWGVreWo2RC8vaXdLMkwvWC8vQngyMy85Ti91dkkvQWd3QTFYYjJSRGsrNUFBQUFBQUFTVVZPUks1Q1lJST0iDQogIC8+DQo8L3N2Zz4NCg==";
+
+const STORE_THEMES = {
+    supermarkt: {
+        id: 'supermarkt', name: 'ROCvA Supermarkt', icon: '🛒', floorA: '#f8fafc', floorB: '#f1f5f9', accent: '#059669',
+        shelves: [
+            { id: 0, name: 'Groente & Fruit', emoji: '🍎', color: '#10b981', price: 6 },
+            { id: 1, name: 'Verse Bakkerij',  emoji: '🥐', color: '#f59e0b', price: 5 },
+            { id: 2, name: 'Fris & Dranken',  emoji: '🥤', color: '#3b82f6', price: 7 },
+            { id: 3, name: 'Actie & Snacks',  emoji: '🍫', color: '#8b5cf6', price: 8 }
+        ]
+    },
+    kleding: {
+        id: 'kleding', name: 'ROCvA Fashion Store', icon: '👕', floorA: '#fafaf9', floorB: '#f5f5f4', accent: '#4f46e5',
+        shelves: [
+            { id: 0, name: 'T-Shirts Tafel', emoji: '👕', color: '#3b82f6', price: 15 },
+            { id: 1, name: 'Denim & Jeans',  emoji: '👖', color: '#4f46e5', price: 22 },
+            { id: 2, name: 'Sneaker Wand',   emoji: '👟', color: '#ec4899', price: 28 },
+            { id: 3, name: 'Hoodies & Caps', emoji: '🧥', color: '#f59e0b', price: 20 }
+        ]
+    },
+    snackbar: {
+        id: 'snackbar', name: 'ROCvA Food & To-Go', icon: '🍟', floorA: '#fffbeb', floorB: '#fef3c7', accent: '#ea580c',
+        shelves: [
+            { id: 0, name: 'Warme Frietvitrine', emoji: '🍟', color: '#f59e0b', price: 5 },
+            { id: 1, name: 'Snackwand',          emoji: '🌭', color: '#ea580c', price: 6 },
+            { id: 2, name: 'Koelkast Drank',     emoji: '🥤', color: '#0284c7', price: 4 },
+            { id: 3, name: 'Shakes & IJs',       emoji: '🍦', color: '#db2777', price: 6 }
+        ]
+    }
+};
+
+const UPGRADES = [
+    { id: 'speed',    icon: '👟', name: 'Sprint-Sneakers',   desc: '+22% sneller rennen door de winkel' },
+    { id: 'carry',    icon: '🛒', name: 'Magazijn-Steekwagen', desc: '+1 extra voorraaddoos tegelijk tillen' },
+    { id: 'scan',     icon: '⚡', name: 'Laser-Superscanner', desc: '+35% sneller afrekenen bij de kassa' },
+    { id: 'patience', icon: '🎵', name: 'Gezellige Winkelmuziek', desc: 'Klanten hebben +25% langer geduld' },
+    { id: 'selfscan', icon: '🤖', name: 'Slimme Zelfscan-hulp', desc: 'Helpt elke 9 sec automatisch een kassaklant!' },
+    { id: 'coffee',   icon: '☕', name: 'Barista Turbo-bonen', desc: 'Espresso-sprint duurt langer & laadt sneller op' }
+];
+
+const MINI_CHECKS = [
+    { q: '🪪 Klant (17 jaar) wil 🍺 bier meenemen!', a: '🚫 Weigeren (NIX18)', b: '✅ Verkopen', ok: 0 },
+    { q: '🪪 Klant (19 jaar, geldig ID) koopt 🍷 wijn', a: '✅ Verkopen (18+)', b: '🚫 Weigeren', ok: 0 },
+    { q: '💶 Bon € 13,50 · Klant geeft € 20,00', a: '€ 6,50 terug', b: '€ 7,50 terug', ok: 0 },
+    { q: '💶 Bon € 14,98 (contant) · Afronden op €0,05:', a: '€ 15,00', b: '€ 14,95', ok: 0 },
+    { q: '🔦 € 50 biljet licht helemaal fel wit op onder UV!', a: '🚫 Vals! Weigeren', b: '✅ Accepteren', ok: 0 },
+    { q: '🏷️ Artikel € 20,00 met sticker -25% korting:', a: '€ 15,00 aanslaan', b: '€ 17,50 aanslaan', ok: 0 },
+    { q: '💶 Bon € 12,20 · Klant past bij met € 20,20:', a: '€ 8,00 terug', b: '€ 7,80 terug', ok: 0 },
+    { q: '🪪 Klant (20j) is ID vergeten bij aankoop tabak:', a: '🚫 Weigeren (geen ID)', b: '✅ Toch meegeven', ok: 0 }
+];
+
+const DEFAULT_SETTINGS = {
+    theme: 'supermarkt',
+    pace: 1,
+    lives: 4,
+    raceTime: 150,
+    enableThief: true,
+    enableMiniCheck: true,
+    sound: true
+};
+
+function loadSettings() {
+    try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('kassa-rush-settings') || '{}') }; }
+    catch (e) { return { ...DEFAULT_SETTINGS }; }
+}
+let settings = loadSettings();
+function saveSettings() { try { localStorage.setItem('kassa-rush-settings', JSON.stringify(settings)); } catch (e) {} }
+
+function loadScores() {
+    try { const s = JSON.parse(localStorage.getItem('kassa-rush-scores') || '{}'); return { career: s.career || [], race: s.race || [], endless: s.endless || [] }; }
+    catch (e) { return { career: [], race: [], endless: [] }; }
+}
+function saveScores(s) { try { localStorage.setItem('kassa-rush-scores', JSON.stringify(s)); } catch (e) {} }
+const esc = str => String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const Sound = {
+    ctx: null,
+    init() {
+        if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, dur = 0.1, type = 'sine', vol = 0.13, delay = 0, slide = null) {
+        if (!settings.sound || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(t); o.stop(t + dur + 0.03);
+    },
+    step() { this.tone(320, 0.03, 'triangle', 0.03); },
+    pickup() { this.tone(580, 0.07, 'sine', 0.12, 0, 860); },
+    stock() { this.tone(720, 0.07, 'triangle', 0.12); this.tone(980, 0.09, 'triangle', 0.12, 0.05); },
+    kaching() { this.tone(1046, 0.07, 'triangle', 0.14); this.tone(1568, 0.18, 'triangle', 0.15, 0.06); },
+    fastBonus() { [784, 1046, 1318].forEach((f, i) => this.tone(f, 0.09, 'sine', 0.13, i * 0.05)); },
+    truck() { this.tone(240, 0.12, 'sawtooth', 0.07); this.tone(240, 0.15, 'sawtooth', 0.07, 0.16); },
+    alarm() { this.tone(880, 0.12, 'square', 0.08, 0, 660); this.tone(880, 0.12, 'square', 0.08, 0.16, 660); },
+    wrong() { this.tone(210, 0.25, 'sawtooth', 0.11, 0, 110); },
+    rush() { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.15, i * 0.06)); },
+    victory() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.15, i * 0.1)); }
+};
+
+// =====================================================================
+//  WINKEL PLATTEGROND (Logische wereld 1000 × 620)
+// =====================================================================
+const LW = 1000, LH = 620;
+const STATIONS = {
+    dock:     { x: 105, y: 135, w: 150, h: 130, standX: 205, standY: 145 },
+    trash:    { x: 90,  y: 255, r: 28,  standX: 140, standY: 255 },
+    register: { x: 145, y: 470, w: 150, h: 95,  standX: 145, standY: 410, custX: 255, custY: 475 },
+    coffee:   { x: 895, y: 105, r: 36,  standX: 845, standY: 120 },
+    door:     { x: 905, y: 500 }
+};
+
+const SHELF_POS = [
+    { x: 395, y: 185, w: 150, h: 74, standX: 395, standY: 250 },
+    { x: 655, y: 185, w: 150, h: 74, standX: 655, standY: 250 },
+    { x: 395, y: 390, w: 150, h: 74, standX: 395, standY: 325 },
+    { x: 655, y: 390, w: 150, h: 74, standX: 655, standY: 325 }
+];
+
+const AVATARS = ['👩🏽‍🦱', '👨🏼‍🦳', '👱🏻‍♀️', '🧑🏽‍💻', '👵🏼', '🧑🏻‍🎤', '🧕🏽', '👨🏾‍💼', '👧🏽', '🧔🏼'];
+
+const G = {
+    mode: 'career', // 'career' | 'race' | 'endless'
+    running: false,
+    paused: false,
+    day: 1,
+    score: 0,
+    revenue: 0,
+    combo: 0,
+    bestCombo: 0,
+    lives: 4,
+    helped: 0,
+    dayTarget: 8,
+    fastCount: 0,
+    missedCount: 0,
+    rushCharge: 0,   // 0..100
+    rushTimer: 0,    // >0 tijdens Super Rush!
+    timeLeft: 0,
+    elapsed: 0,
+    selfScanTimer: 0,
+    coffeeCd: 0,
+    coffeeBoost: 0,
+    upg: { speed: 0, carry: 0, scan: 0, patience: 0, selfscan: 0, coffee: 0 },
+    shelves: [],
+    deliveries: [],  // kratten op laadperron { id, shelfIdx, timer, maxTimer, x, y }
+    customers: [],
+    spills: [],
+    thieves: [],
+    floats: [],
+    particles: [],
+    tapRings: [],
+    miniCheck: null,
+    spawnCustAcc: 0,
+    spawnDelivAcc: 0,
+    spawnEventAcc: 0,
+    player: {
+        x: 280, y: 300, vx: 0, vy: 0,
+        target: null, nextTarget: null,
+        carrying: [], // array van shelfIdx
+        busyTimer: 0, busyMax: 0, busyLabel: '',
+        bob: 0
+    },
+    keys: {},
+    lastTime: 0,
+    modalKind: ''
+};
+
+function curTheme() { return STORE_THEMES[settings.theme] || STORE_THEMES.supermarkt; }
+function maxCarry() { return 2 + G.upg.carry; }
+function maxShelfStock() { return 5 + G.upg.carry; }
+function playerSpeed() {
+    let s = 295 * (1 + G.upg.speed * 0.20);
+    if (G.coffeeBoost > 0) s *= 1.50;
+    if (G.rushTimer > 0) s *= 1.30;
+    return s;
+}
+
+function initFloorForRun(resetUpgrades = false) {
+    if (resetUpgrades) G.upg = { speed: 0, carry: 0, scan: 0, patience: 0, selfscan: 0, coffee: 0 };
+    const th = curTheme();
+    G.shelves = th.shelves.map((s, idx) => ({
+        ...s, ...SHELF_POS[idx],
+        stock: 4,
+        maxStock: maxShelfStock()
+    }));
+    G.deliveries = [];
+    G.customers = [];
+    G.spills = [];
+    G.thieves = [];
+    G.floats = [];
+    G.particles = [];
+    G.tapRings = [];
+    G.miniCheck = null;
+    $('mini-check').style.display = 'none';
+    G.player.x = 275; G.player.y = 295;
+    G.player.target = null; G.player.nextTarget = null;
+    G.player.carrying = [];
+    G.player.busyTimer = 0;
+    G.coffeeCd = 0; G.coffeeBoost = 0;
+    G.spawnCustAcc = 1400;
+    G.spawnDelivAcc = 1800;
+    G.spawnEventAcc = 0;
+    // Zet meteen 2 startkratten klaar op het laadperron!
+    spawnDelivery(0);
+    spawnDelivery(2);
+}
+
+function startRun(mode) {
+    Sound.init(); Sound.pickup();
+    hideModal();
+    G.mode = mode;
+    G.running = true; G.paused = false;
+    G.day = 1; G.score = 0; G.revenue = 0;
+    G.combo = 0; G.bestCombo = 0;
+    G.lives = settings.lives;
+    G.helped = 0; G.fastCount = 0; G.missedCount = 0;
+    G.dayTarget = mode === 'career' ? 7 : 9999;
+    G.rushCharge = 0; G.rushTimer = 0; G.elapsed = 0;
+    G.timeLeft = mode === 'race' ? settings.raceTime * 1000 : 0;
+    initFloorForRun(true);
+    renderHud();
+}
+
+function startNextDay() {
+    hideModal();
+    G.day++;
+    G.helped = 0;
+    G.dayTarget = G.day === 10 ? 18 : 6 + G.day * 2;
+    G.running = true; G.paused = false;
+    initFloorForRun(false);
+    if (G.day === 10) {
+        toast('👹 DAG 10 EINDBAAS: BLACK FRIDAY STORM!', 'rush');
+        Sound.alarm();
+    } else {
+        toast('☀️ Dag ' + G.day + ' geopend! Doel: ' + G.dayTarget + ' klanten', 'ok');
+    }
+    renderHud();
+}
+
+// =====================================================================
+//  SPAWNERS (Leveringen, Klanten, Vlekken, Winkeldieven)
+// =====================================================================
+function difficultyFactor() {
+    const d = G.mode === 'career' ? G.day : (1 + Math.floor(G.elapsed / 22000));
+    return Math.min(2.4, (0.85 + d * 0.14) * settings.pace);
+}
+
+function spawnDelivery(forceShelf = null) {
+    if (G.deliveries.length >= 3) return;
+    // Kies bij voorkeur het schap met de laagste voorraad!
+    let shelfIdx = forceShelf;
+    if (shelfIdx === null) {
+        const sorted = G.shelves.slice().sort((a, b) => a.stock - b.stock);
+        shelfIdx = Math.random() < 0.75 ? sorted[0].id : sorted[Math.floor(Math.random() * sorted.length)].id;
+    }
+    const slot = [0, 1, 2].find(s => !G.deliveries.some(d => d.slot === s));
+    if (slot === undefined) return;
+    const maxT = Math.max(13000, 22000 - G.day * 700);
+    G.deliveries.push({
+        uid: Math.random(),
+        slot,
+        shelfIdx,
+        x: 62 + slot * 46,
+        y: 138,
+        timer: maxT,
+        maxTimer: maxT
+    });
+    if (forceShelf === null) Sound.truck();
+}
+
+function spawnCustomer() {
+    if (G.customers.length >= 9) return;
+    const vip = (G.day >= 2 || G.elapsed > 20000) && Math.random() < 0.18;
+    const wantCount = vip ? 2 : (Math.random() < 0.4 ? 2 : 1);
+    const shelfIds = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, wantCount);
+    const basePat = (vip ? 18000 : 25000) * (1 + G.upg.patience * 0.25) / Math.max(0.85, difficultyFactor() * 0.72);
+    const askQuestion = Math.random() < 0.28;
+
+    G.customers.push({
+        uid: Math.random(),
+        avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
+        vip,
+        x: STATIONS.door.x,
+        y: STATIONS.door.y + (Math.random() - 0.5) * 30,
+        wants: shelfIds,
+        bag: 0,
+        askQuestion,
+        state: 'walk_shelf', // 'walk_shelf' | 'wait_stock' | 'ask_help' | 'walk_queue' | 'in_queue' | 'leaving'
+        patience: basePat,
+        maxPatience: basePat,
+        happy: true
+    });
+}
+
+function spawnSpill() {
+    if (G.spills.length >= 2) return;
+    G.spills.push({
+        uid: Math.random(),
+        x: 290 + Math.random() * 440,
+        y: 265 + (Math.random() - 0.5) * 90,
+        r: 28
+    });
+    floatText(500, 280, '💧 Gemorst op de vloer!', '#0284c7');
+}
+
+function spawnThief() {
+    if (!settings.enableThief || G.thieves.length >= 1) return;
+    Sound.alarm();
+    G.thieves.push({
+        uid: Math.random(),
+        x: 520,
+        y: 120 + Math.random() * 280,
+        tx: STATIONS.door.x + 30,
+        ty: STATIONS.door.y,
+        speed: 62 + Math.min(35, G.day * 4)
+    });
+    toast('🚨 WINKELDIEF! Tik op hem vóór de uitgang!', 'err');
+}
+
+// =====================================================================
+//  BELONINGEN VOOR SNELHEID, PUNTEN & RUSH-METER
+// =====================================================================
+function awardSpeedAction(x, y, patRatio, basePts, baseEuro, label) {
+    const mult = G.rushTimer > 0 ? 2 : 1;
+    let speedBonus = 0, tip = 0, tag = '';
+    if (patRatio >= 0.62) {
+        speedBonus = 20;
+        tip = 5;
+        G.fastCount++;
+        G.combo++;
+        G.bestCombo = Math.max(G.bestCombo, G.combo);
+        G.rushCharge = Math.min(100, G.rushCharge + 22);
+        tag = '⚡ SUPERSNEL! ';
+        Sound.fastBonus();
+        if (G.rushCharge >= 100 && G.rushTimer <= 0) triggerSuperRush();
+    } else if (patRatio >= 0.30) {
+        speedBonus = 8;
+        tip = 2;
+        G.combo++;
+        G.bestCombo = Math.max(G.bestCombo, G.combo);
+        G.rushCharge = Math.min(100, G.rushCharge + 10);
+        tag = '👍 Vlot! ';
+        Sound.kaching();
+    } else {
+        G.combo++;
+        G.bestCombo = Math.max(G.bestCombo, G.combo);
+        Sound.kaching();
+    }
+    const comboPts = Math.min(25, G.combo * 3);
+    const pts = (basePts + speedBonus + comboPts) * mult;
+    const euro = baseEuro + tip;
+    G.score += pts;
+    G.revenue += euro;
+    burstFx(x, y, patRatio >= 0.62 ? '#10b981' : '#f59e0b', 14);
+    floatText(x, y - 22, tag + '+' + pts + ' pt (€' + euro + ')', patRatio >= 0.62 ? '#059669' : '#d97706');
+    renderHud();
+}
+
+function triggerSuperRush() {
+    G.rushCharge = 0;
+    G.rushTimer = 10000;
+    Sound.rush();
+    toast('🔥 SUPER WINKEL RUSH! 10s 2× PUNTEN & TURBO!', 'rush');
+    burstFx(LW / 2, LH / 2, '#ED1A3B', 35);
+}
+
+function penalizeMiss(x, y, reason) {
+    G.combo = 0;
+    G.missedCount++;
+    Sound.wrong();
+    $('flash').style.opacity = '1';
+    setTimeout(() => $('flash').style.opacity = '0', 160);
+    floatText(x, y - 20, '😡 ' + reason, '#ED1A3B');
+    if (G.mode !== 'race') {
+        G.lives--;
+        renderHud();
+        if (G.lives <= 0) { endRun('lives'); return; }
+    } else {
+        G.score = Math.max(0, G.score - 20);
+        renderHud();
+    }
+}
+
+// =====================================================================
+//  1-TIK SLIMME TOUCH-AANSTURING & ACTIE-UITVOERING
+// =====================================================================
+function assignTask(task, queueIfBusy = false) {
+    if (!G.running || G.paused) return;
+    G.tapRings.push({ x: task.tx, y: task.ty, r: 6, alpha: 1 });
+    if (G.player.busyTimer > 0 || (queueIfBusy && G.player.target)) {
+        G.player.nextTarget = task;
+    } else {
+        G.player.target = task;
+        G.player.nextTarget = null;
+    }
+}
+
+function handleWorldTap(wx, wy) {
+    if (!G.running || G.paused) return;
+    Sound.init();
+
+    // 1. Tik op Winkeldief (hoogste prioriteit!)
+    for (const th of G.thieves) {
+        if (Math.hypot(wx - th.x, wy - th.y) < 48) {
+            assignTask({ kind: 'thief', ref: th, tx: th.x, ty: th.y });
+            return;
+        }
+    }
+    // 2. Tik op Vlek op de vloer
+    for (const sp of G.spills) {
+        if (Math.hypot(wx - sp.x, wy - sp.y) < 44) {
+            assignTask({ kind: 'spill', ref: sp, tx: sp.x, ty: sp.y });
+            return;
+        }
+    }
+    // 3. Tik op Klant met vraag (❓)
+    for (const c of G.customers) {
+        if (c.state === 'ask_help' && Math.hypot(wx - c.x, wy - c.y) < 46) {
+            assignTask({ kind: 'help_cust', ref: c, tx: c.x, ty: c.y + 24 });
+            return;
+        }
+    }
+    // 4. Tik op Koffie-automaat
+    if (Math.hypot(wx - STATIONS.coffee.x, wy - STATIONS.coffee.y) < 52) {
+        assignTask({ kind: 'coffee', tx: STATIONS.coffee.standX, ty: STATIONS.coffee.standY });
+        return;
+    }
+    // 5. Tik op Prullenbak / Retourbak (handen leegmaken)
+    if (Math.hypot(wx - STATIONS.trash.x, wy - STATIONS.trash.y) < 38) {
+        assignTask({ kind: 'trash', tx: STATIONS.trash.standX, ty: STATIONS.trash.standY });
+        return;
+    }
+    // 6. Tik op Specifieke Leveringskrat of Laadperron
+    for (const del of G.deliveries) {
+        if (Math.hypot(wx - del.x, wy - del.y) < 34) {
+            assignTask({ kind: 'pickup', ref: del, tx: STATIONS.dock.standX, ty: STATIONS.dock.standY });
+            return;
+        }
+    }
+    if (wx >= STATIONS.dock.x - 80 && wx <= STATIONS.dock.x + 95 && wy >= STATIONS.dock.y - 70 && wy <= STATIONS.dock.y + 70) {
+        if (G.deliveries.length) {
+            assignTask({ kind: 'pickup', ref: G.deliveries[0], tx: STATIONS.dock.standX, ty: STATIONS.dock.standY });
+            return;
+        }
+    }
+    // 7. Tik op een Schap (Vakkenvullen — met slimme Auto-Fetch als krat op laadperron ligt!)
+    for (const sh of G.shelves) {
+        if (Math.abs(wx - sh.x) < sh.w / 2 + 18 && Math.abs(wy - sh.y) < sh.h / 2 + 24) {
+            if (G.player.carrying.includes(sh.id)) {
+                assignTask({ kind: 'restock', shelfId: sh.id, tx: sh.standX, ty: sh.standY });
+            } else {
+                const matchingDel = G.deliveries.find(d => d.shelfIdx === sh.id);
+                if (matchingDel && G.player.carrying.length < maxCarry()) {
+                    // Haal automatisch eerst de krat op en vul daarna meteen het schap!
+                    G.player.target = { kind: 'pickup', ref: matchingDel, tx: STATIONS.dock.standX, ty: STATIONS.dock.standY };
+                    G.player.nextTarget = { kind: 'restock', shelfId: sh.id, tx: sh.standX, ty: sh.standY };
+                    G.tapRings.push({ x: sh.x, y: sh.y, r: 6, alpha: 1 });
+                } else {
+                    assignTask({ kind: 'restock', shelfId: sh.id, tx: sh.standX, ty: sh.standY });
+                }
+            }
+            return;
+        }
+    }
+    // 8. Tik op de Kassa of een klant in de kassarij
+    const inRegBox = Math.abs(wx - STATIONS.register.x) < 110 && Math.abs(wy - STATIONS.register.y) < 80;
+    const tappedQueue = G.customers.some(c => c.state === 'in_queue' && Math.hypot(wx - c.x, wy - c.y) < 42);
+    if (inRegBox || tappedQueue) {
+        assignTask({ kind: 'checkout', tx: STATIONS.register.standX, ty: STATIONS.register.standY });
+        return;
+    }
+
+    // 9. Anders: loop gewoon naar het aangetikte punt op de winkelvloer
+    assignTask({ kind: 'move', tx: Math.max(55, Math.min(LW - 55, wx)), ty: Math.max(70, Math.min(LH - 50, wy)) });
+}
+
+function executeArrivedTask(t) {
+    const p = G.player;
+    if (t.kind === 'move') return;
+
+    if (t.kind === 'trash') {
+        if (p.carrying.length) {
+            p.carrying = [];
+            Sound.pickup();
+            floatText(p.x, p.y - 25, '♻️ Dozen teruggelegd', '#52677F');
+        }
+        return;
+    }
+
+    if (t.kind === 'coffee') {
+        if (G.coffeeCd <= 0) {
+            G.coffeeBoost = 8000 + G.upg.coffee * 2500;
+            G.coffeeCd = Math.max(12000, 22000 - G.upg.coffee * 4000);
+            Sound.fastBonus();
+            floatText(p.x, p.y - 30, '☕ ESPRESSO SPRINT!', '#d97706');
+            burstFx(p.x, p.y, '#f59e0b', 16);
+        } else {
+            floatText(p.x, p.y - 25, '☕ Nog even zetten (' + Math.ceil(G.coffeeCd / 1000) + 's)', '#64748b');
+        }
+        return;
+    }
+
+    if (t.kind === 'pickup') {
+        const del = G.deliveries.includes(t.ref) ? t.ref : G.deliveries[0];
+        if (!del) return;
+        if (p.carrying.length >= maxCarry()) {
+            floatText(p.x, p.y - 28, '🙌 Handen vol! Vul eerst een schap', '#ED1A3B');
+            return;
+        }
+        const idx = G.deliveries.indexOf(del);
+        if (idx > -1) G.deliveries.splice(idx, 1);
+        p.carrying.push(del.shelfIdx);
+        Sound.pickup();
+        const ratio = del.timer / del.maxTimer;
+        const pts = ratio > 0.5 ? 18 : 10;
+        G.score += pts * (G.rushTimer > 0 ? 2 : 1);
+        floatText(p.x, p.y - 28, '📦 Goederen aangenomen! +' + pts, '#059669');
+        renderHud();
+        return;
+    }
+
+    if (t.kind === 'restock') {
+        const sh = G.shelves[t.shelfId];
+        const cIdx = p.carrying.indexOf(sh.id);
+        if (cIdx === -1) {
+            floatText(sh.x, sh.y - 30, '📦 Pak eerst ' + sh.emoji + ' bij het laadperron!', '#d97706');
+            return;
+        }
+        p.carrying.splice(cIdx, 1);
+        sh.stock = sh.maxStock;
+        Sound.stock();
+        G.score += 22 * (G.rushTimer > 0 ? 2 : 1);
+        burstFx(sh.x, sh.y, sh.color, 14);
+        floatText(sh.x, sh.y - 28, sh.emoji + ' Schap bijgevuld! +22 pt', '#059669');
+        renderHud();
+        return;
+    }
+
+    if (t.kind === 'spill') {
+        const idx = G.spills.indexOf(t.ref);
+        if (idx === -1) return;
+        p.busyTimer = 450; p.busyMax = 450; p.busyLabel = '🧹 Dweilen...';
+        setTimeout(() => {
+            const i2 = G.spills.indexOf(t.ref);
+            if (i2 > -1) {
+                G.spills.splice(i2, 1);
+                G.score += 25;
+                Sound.fastBonus();
+                burstFx(t.ref.x, t.ref.y, '#38bdf8', 14);
+                floatText(t.ref.x, t.ref.y - 20, '🧹 Vloer schoon! +25 pt', '#0284c7');
+                renderHud();
+            }
+        }, 420);
+        return;
+    }
+
+    if (t.kind === 'thief') {
+        const idx = G.thieves.indexOf(t.ref);
+        if (idx === -1) return;
+        G.thieves.splice(idx, 1);
+        G.score += 55 * (G.rushTimer > 0 ? 2 : 1);
+        G.rushCharge = Math.min(100, G.rushCharge + 25);
+        Sound.fastBonus();
+        burstFx(t.ref.x, t.ref.y, '#10b981', 20);
+        floatText(t.ref.x, t.ref.y - 25, '🛡️ Winkeldief gestopt! +55 pt', '#059669');
+        if (G.rushCharge >= 100 && G.rushTimer <= 0) triggerSuperRush();
+        renderHud();
+        return;
+    }
+
+    if (t.kind === 'help_cust') {
+        const c = t.ref;
+        if (!c || c.state !== 'ask_help') return;
+        c.askQuestion = false;
+        c.state = c.wants.length ? 'walk_shelf' : 'walk_queue';
+        awardSpeedAction(c.x, c.y, c.patience / c.maxPatience, 22, 3, 'Klantadvies');
+        c.patience = c.maxPatience;
+        return;
+    }
+
+    if (t.kind === 'checkout') {
+        const qCust = G.customers.find(c => c.state === 'in_queue' && c.queueIdx === 0);
+        if (!qCust) {
+            floatText(STATIONS.register.x, STATIONS.register.y - 40, 'Geen klant bij de kassa', '#64748b');
+            return;
+        }
+        // Kans op snelle Kassa-Minicheck voor dubbele snelheidsbonus!
+        if (settings.enableMiniCheck && !G.miniCheck && Math.random() < 0.34) {
+            openMiniCheck(qCust);
+            return;
+        }
+        const scanMs = Math.max(320, 820 / (1 + G.upg.scan * 0.35));
+        p.busyTimer = scanMs; p.busyMax = scanMs; p.busyLabel = '💳 Scannen...';
+        setTimeout(() => finishCheckoutCustomer(qCust, 0), scanMs - 20);
+    }
+}
+
+function openMiniCheck(cust) {
+    const raw = MINI_CHECKS[Math.floor(Math.random() * MINI_CHECKS.length)];
+    const swap = Math.random() < 0.5;
+    const opts = swap ? [{ lbl: raw.b, ok: false }, { lbl: raw.a, ok: true }] : [{ lbl: raw.a, ok: true }, { lbl: raw.b, ok: false }];
+    G.miniCheck = { cust, opts, timer: 5500 };
+    const box = $('mini-check');
+    box.style.display = 'block';
+    box.innerHTML = `
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#ED1A3B;margin-bottom:3px">⚡ SNELLE KASSA-CHECK (BONUSPUNTEN!)</div>
+        <div style="font-size:15px;font-weight:800;color:#36404D;margin-bottom:10px">${esc(raw.q)}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn btn-dark" style="font-size:14px;padding:12px" onpointerdown="resolveMiniCheck(0, event)">${esc(opts[0].lbl)}</button>
+            <button class="btn btn-dark" style="font-size:14px;padding:12px" onpointerdown="resolveMiniCheck(1, event)">${esc(opts[1].lbl)}</button>
+        </div>`;
+}
+
+function resolveMiniCheck(idx, ev) {
+    if (ev) ev.preventDefault();
+    if (!G.miniCheck) return;
+    const mc = G.miniCheck;
+    G.miniCheck = null;
+    $('mini-check').style.display = 'none';
+    if (mc.opts[idx].ok) {
+        finishCheckoutCustomer(mc.cust, 35);
+    } else {
+        penalizeMiss(STATIONS.register.x, STATIONS.register.y - 30, 'Foute kassabeslissing!');
+        if (G.running) finishCheckoutCustomer(mc.cust, -10, true);
+    }
+}
+
+function finishCheckoutCustomer(cust, extraPts = 0, skipAward = false) {
+    if (!G.customers.includes(cust) || cust.state === 'leaving') return;
+    cust.state = 'leaving';
+    const shelfPrices = curTheme().shelves[0].price;
+    const euro = (Math.max(1, cust.bag) * shelfPrices + (cust.vip ? 18 : 4));
+    if (!skipAward) {
+        awardSpeedAction(cust.x, cust.y, cust.patience / cust.maxPatience, 25 + extraPts + (cust.vip ? 25 : 0), euro, 'Afgerekend');
+    }
+    G.helped++;
+    renderHud();
+    if (G.mode === 'career' && G.helped >= G.dayTarget) {
+        completeDay();
+    }
+}
+
+function completeDay() {
+    G.running = false;
+    G.miniCheck = null;
+    $('mini-check').style.display = 'none';
+    Sound.victory();
+    if (G.day >= 10) {
+        endRun('victory');
+        return;
+    }
+    showDayUpgradeModal();
+}
+
+// =====================================================================
+//  SIMULATIE-STAP (60 FPS)
+// =====================================================================
+function moveTowards(obj, tx, ty, speed, dtSec) {
+    const dx = tx - obj.x, dy = ty - obj.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= speed * dtSec) { obj.x = tx; obj.y = ty; return true; }
+    obj.x += (dx / dist) * speed * dtSec;
+    obj.y += (dy / dist) * speed * dtSec;
+    return false;
+}
+
+function stepSim(dtMs) {
+    const dt = dtMs / 1000;
+    G.elapsed += dtMs;
+
+    if (G.mode === 'race') {
+        G.timeLeft -= dtMs;
+        if (G.timeLeft <= 0) { G.timeLeft = 0; endRun('time'); return; }
+    }
+
+    if (G.rushTimer > 0) G.rushTimer = Math.max(0, G.rushTimer - dtMs);
+    if (G.coffeeCd > 0) G.coffeeCd = Math.max(0, G.coffeeCd - dtMs);
+    if (G.coffeeBoost > 0) G.coffeeBoost = Math.max(0, G.coffeeBoost - dtMs);
+
+    // Zelfscan-upgrade helpt automatisch klanten in de rij!
+    if (G.upg.selfscan > 0) {
+        G.selfScanTimer += dtMs;
+        const interval = Math.max(4500, 9500 - (G.upg.selfscan - 1) * 2000);
+        if (G.selfScanTimer >= interval) {
+            const q0 = G.customers.find(c => c.state === 'in_queue' && c.queueIdx === 0);
+            if (q0 && !G.miniCheck) {
+                G.selfScanTimer = 0;
+                floatText(STATIONS.register.x, STATIONS.register.y - 48, '🤖 Zelfscan geholpen!', '#059669');
+                finishCheckoutCustomer(q0, 5);
+                if (!G.running) return;
+            }
+        }
+    }
+
+    // MiniCheck timeout
+    if (G.miniCheck) {
+        G.miniCheck.timer -= dtMs;
+        if (G.miniCheck.timer <= 0) {
+            const c = G.miniCheck.cust;
+            G.miniCheck = null;
+            $('mini-check').style.display = 'none';
+            finishCheckoutCustomer(c, 0);
+            if (!G.running) return;
+        }
+    }
+
+    // Spawns
+    const df = difficultyFactor();
+    G.spawnCustAcc += dtMs;
+    if (G.spawnCustAcc >= Math.max(2100, 5400 / df)) {
+        G.spawnCustAcc = 0;
+        spawnCustomer();
+    }
+
+    G.spawnDelivAcc += dtMs;
+    if (G.spawnDelivAcc >= Math.max(2600, 5600 / df)) {
+        G.spawnDelivAcc = 0;
+        spawnDelivery();
+    }
+
+    G.spawnEventAcc += dtMs;
+    if (G.spawnEventAcc >= 9500) {
+        G.spawnEventAcc = 0;
+        if (Math.random() < 0.42) spawnSpill();
+        else if ((G.day >= 2 || G.elapsed > 25000) && Math.random() < 0.35) spawnThief();
+    }
+
+    // Leveringskratten timers
+    for (let i = G.deliveries.length - 1; i >= 0; i--) {
+        const d = G.deliveries[i];
+        d.timer -= dtMs;
+        if (d.timer <= 0) {
+            G.deliveries.splice(i, 1);
+            floatText(d.x + 30, d.y, '🚚 Levering gemist!', '#64748b');
+        }
+    }
+
+    // Winkeldieven lopen naar de deur
+    for (let i = G.thieves.length - 1; i >= 0; i--) {
+        const th = G.thieves[i];
+        if (moveTowards(th, th.tx, th.ty, th.speed, dt)) {
+            G.thieves.splice(i, 1);
+            G.revenue = Math.max(0, G.revenue - 20);
+            penalizeMiss(STATIONS.door.x - 40, STATIONS.door.y, 'Dief ontsnapt (-€20)!');
+            if (!G.running) return;
+        }
+    }
+
+    // Kassarij posities bijwerken
+    const queueList = G.customers.filter(c => c.state === 'in_queue');
+    queueList.forEach((c, idx) => { c.queueIdx = idx; });
+
+    // Klanten AI
+    for (let i = G.customers.length - 1; i >= 0; i--) {
+        const c = G.customers[i];
+        const nearSpill = G.spills.some(s => Math.hypot(c.x - s.x, c.y - s.y) < s.r + 22);
+        const cSpeed = (c.vip ? 128 : 108) * (nearSpill ? 0.48 : 1);
+
+        if (c.state === 'leaving') {
+            if (moveTowards(c, STATIONS.door.x + 35, STATIONS.door.y, 165, dt)) {
+                G.customers.splice(i, 1);
+            }
+            continue;
+        }
+
+        // Geduld loopt terug als klant wacht op voorraad, hulp vraagt of in de kassarij staat
+        if (c.state === 'wait_stock' || c.state === 'ask_help' || c.state === 'in_queue') {
+            c.patience -= dtMs;
+            if (c.patience <= 0) {
+                c.happy = false;
+                c.state = 'leaving';
+                penalizeMiss(c.x, c.y, 'Klant liep boos weg!');
+                if (!G.running) return;
+                continue;
+            }
+        }
+
+        if (c.state === 'walk_shelf') {
+            const targetShelf = G.shelves[c.wants[0]];
+            const tx = targetShelf.x + (c.uid - 0.5) * 40;
+            const ty = targetShelf.y + (targetShelf.y < 300 ? -56 : 56);
+            if (moveTowards(c, tx, ty, cSpeed, dt)) {
+                if (targetShelf.stock > 0) {
+                    targetShelf.stock--;
+                    c.bag++;
+                    c.wants.shift();
+                    if (c.askQuestion) {
+                        c.state = 'ask_help';
+                    } else if (c.wants.length > 0) {
+                        c.state = 'walk_shelf';
+                    } else {
+                        c.state = 'walk_queue';
+                    }
+                } else {
+                    c.state = 'wait_stock';
+                }
+            }
+        } else if (c.state === 'wait_stock') {
+            const targetShelf = G.shelves[c.wants[0]];
+            if (targetShelf.stock > 0) {
+                targetShelf.stock--;
+                c.bag++;
+                c.wants.shift();
+                c.state = c.askQuestion ? 'ask_help' : (c.wants.length ? 'walk_shelf' : 'walk_queue');
+            }
+        } else if (c.state === 'walk_queue') {
+            const qPos = queueList.length;
+            const qx = STATIONS.register.custX + qPos * 46;
+            const qy = STATIONS.register.custY;
+            if (moveTowards(c, qx, qy, cSpeed, dt)) {
+                c.state = 'in_queue';
+                c.queueIdx = queueList.length;
+            }
+        } else if (c.state === 'in_queue') {
+            const qx = STATIONS.register.custX + (c.queueIdx || 0) * 48;
+            const qy = STATIONS.register.custY;
+            moveTowards(c, qx, qy, 130, dt);
+        }
+    }
+
+    // Speler bewegen (WASD/pijltjes óf 1-tik doel)
+    const p = G.player;
+    if (p.busyTimer > 0) {
+        p.busyTimer = Math.max(0, p.busyTimer - dtMs);
+        if (p.busyTimer === 0 && p.nextTarget) {
+            p.target = p.nextTarget;
+            p.nextTarget = null;
+        }
+        return;
+    }
+
+    let kx = 0, ky = 0;
+    if (G.keys['ArrowLeft'] || G.keys['a'] || G.keys['A']) kx -= 1;
+    if (G.keys['ArrowRight'] || G.keys['d'] || G.keys['D']) kx += 1;
+    if (G.keys['ArrowUp'] || G.keys['w'] || G.keys['W']) ky -= 1;
+    if (G.keys['ArrowDown'] || G.keys['s'] || G.keys['S']) ky += 1;
+
+    if (kx !== 0 || ky !== 0) {
+        p.target = null;
+        const len = Math.hypot(kx, ky);
+        p.x = Math.max(48, Math.min(LW - 48, p.x + (kx / len) * playerSpeed() * dt));
+        p.y = Math.max(65, Math.min(LH - 45, p.y + (ky / len) * playerSpeed() * dt));
+        p.bob += dt * 14;
+    } else if (p.target) {
+        // Volg dynamische positie als het een lopende dief of klant is
+        if (p.target.kind === 'thief' && G.thieves.includes(p.target.ref)) {
+            p.target.tx = p.target.ref.x; p.target.ty = p.target.ref.y;
+        }
+        p.bob += dt * 14;
+        if (moveTowards(p, p.target.tx, p.target.ty, playerSpeed(), dt)) {
+            const doneTask = p.target;
+            p.target = p.nextTarget;
+            p.nextTarget = null;
+            executeArrivedTask(doneTask);
+        }
+    }
+
+    // Update HUD timer in race mode
+    const tv = $('hud-time');
+    if (tv) {
+        const s = G.mode === 'race' ? Math.ceil(G.timeLeft / 1000) : Math.floor(G.elapsed / 1000);
+        tv.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }
+    const rb = $('hud-rush');
+    if (rb) {
+        rb.textContent = G.rushTimer > 0 ? '🔥 ' + Math.ceil(G.rushTimer / 1000) + 's' : G.rushCharge + '%';
+        rb.parentElement.classList.toggle('rush-ready', G.rushTimer > 0);
+    }
+}
+
+// =====================================================================
+//  TOP-VIEW CANVAS RENDERER (Scherpe HiDPI weergave)
+// =====================================================================
+const canvas = $('world');
+const ctx = canvas.getContext('2d');
+let viewScale = 1;
+
+function resizeWorld() {
+    const wrap = $('canvas-wrap');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const s = Math.min(wrap.clientWidth / LW, wrap.clientHeight / LH);
+    viewScale = s;
+    const cw = Math.round(LW * s), ch = Math.round(LH * s);
+    canvas.style.width = cw + 'px';
+    canvas.style.height = ch + 'px';
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
+}
+window.addEventListener('resize', resizeWorld);
+
+canvas.addEventListener('pointerdown', e => {
+    const r = canvas.getBoundingClientRect();
+    const wx = (e.clientX - r.left) / viewScale;
+    const wy = (e.clientY - r.top) / viewScale;
+    handleWorldTap(wx, wy);
+});
+
+function rRect(x, y, w, h, rad) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, rad);
+    else ctx.rect(x, y, w, h);
+}
+
+function floatText(x, y, text, color) {
+    G.floats.push({ x, y, text, color, life: 55 });
+}
+function burstFx(x, y, color, n = 12) {
+    for (let i = 0; i < n; i++) {
+        G.particles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 6,
+            vy: (Math.random() - 0.5) * 6 - 1.5,
+            s: 4 + Math.random() * 5,
+            c: color,
+            life: 35 + Math.random() * 20
+        });
+    }
+}
+
+function drawPatienceRing(x, y, ratio, radius = 24) {
+    const col = ratio >= 0.62 ? '#10b981' : ratio >= 0.30 ? '#f59e0b' : '#ED1A3B';
+    ctx.save();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(15,23,42,0.12)';
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, ratio)); ctx.stroke();
+    ctx.restore();
+}
+
+function drawWorld(f) {
+    const th = curTheme();
+    ctx.clearRect(0, 0, LW, LH);
+
+    // 1. Tegelvloer
+    ctx.fillStyle = th.floorA;
+    ctx.fillRect(0, 0, LW, LH);
+    ctx.fillStyle = th.floorB;
+    const tile = 60;
+    for (let gx = 0; gx < LW; gx += tile) {
+        for (let gy = 0; gy < LH; gy += tile) {
+            if (((gx / tile + gy / tile) | 0) % 2 === 0) ctx.fillRect(gx, gy, tile, tile);
+        }
+    }
+
+    // Super Rush gouden randgloed
+    if (G.rushTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+        ctx.lineWidth = 12;
+        ctx.strokeRect(6, 6, LW - 12, LH - 12);
+        ctx.restore();
+    }
+
+    // Winkelwand bovenaan met ROCvA-signing
+    ctx.fillStyle = '#36404D';
+    ctx.fillRect(0, 0, LW, 44);
+    ctx.fillStyle = '#ED1A3B';
+    ctx.fillRect(0, 40, LW, 5);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 15px Figtree, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(th.icon + ' ' + th.name.toUpperCase() + '  ·  TIK OP KLANTEN, KRATTEN, SCHAPPEN OF DE KASSA!', 18, 27);
+
+    // 2. Laadperron / Magazijn (Linksboven)
+    ctx.fillStyle = '#e2e8f0';
+    rRect(30, 62, 165, 138, 16); ctx.fill();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#36404D'; ctx.font = '900 12px Figtree, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🚚 LAADPERRON (GOEDEREN)', 112, 82);
+
+    G.deliveries.forEach(del => {
+        const sh = G.shelves[del.shelfIdx];
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = sh.color; ctx.lineWidth = 3;
+        rRect(del.x - 19, del.y - 18, 38, 38, 9); ctx.fill(); ctx.stroke();
+        ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(sh.emoji, del.x, del.y);
+        // Timerbalk onder krat
+        const tr = Math.max(0, del.timer / del.maxTimer);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(del.x - 17, del.y + 24, 34, 5);
+        ctx.fillStyle = tr > 0.35 ? '#10b981' : '#ED1A3B';
+        ctx.fillRect(del.x - 17, del.y + 24, 34 * tr, 5);
+    });
+    if (!G.deliveries.length) {
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Figtree, sans-serif'; ctx.textBaseline = 'middle';
+        ctx.fillText('Wacht op levering…', 112, 138);
+    }
+
+    // Retourbak
+    ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(STATIONS.trash.x, STATIONS.trash.y, STATIONS.trash.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('♻️', STATIONS.trash.x, STATIONS.trash.y - 2);
+    ctx.fillStyle = '#52677F'; ctx.font = '800 10px Figtree, sans-serif';
+    ctx.fillText('TERUGLEGGEN', STATIONS.trash.x, STATIONS.trash.y + 38);
+
+    // 3. Koffie-bar (Rechtsboven)
+    const cofReady = G.coffeeCd <= 0;
+    ctx.fillStyle = cofReady ? '#fffbeb' : '#f1f5f9';
+    ctx.strokeStyle = cofReady ? '#f59e0b' : '#cbd5e1'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(STATIONS.coffee.x, STATIONS.coffee.y, STATIONS.coffee.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.font = '26px sans-serif'; ctx.fillText('☕', STATIONS.coffee.x, STATIONS.coffee.y);
+    ctx.fillStyle = cofReady ? '#b45309' : '#64748b'; ctx.font = '900 11px Figtree, sans-serif';
+    ctx.fillText(cofReady ? 'TURBO KOFFIE!' : Math.ceil(G.coffeeCd / 1000) + 's', STATIONS.coffee.x, STATIONS.coffee.y + 48);
+
+    // 4. In-/Uitgang met Alarmpoortjes (Rechtsonder)
+    ctx.fillStyle = '#dbeafe';
+    rRect(860, 440, 115, 125, 12); ctx.fill();
+    ctx.strokeStyle = G.thieves.length ? '#ED1A3B' : '#60a5fa';
+    ctx.lineWidth = G.thieves.length ? 5 : 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#1e3a8a'; ctx.font = '900 12px Figtree, sans-serif';
+    ctx.fillText('🚪 IN / UITGANG', 917, 460);
+    // Alarmpoortjes
+    ctx.fillStyle = G.thieves.length ? '#ED1A3B' : '#64748b';
+    ctx.fillRect(865, 472, 8, 72);
+    ctx.fillRect(962, 472, 8, 72);
+
+    // 5. De 4 Winkelrekken / Schappen
+    G.shelves.forEach(sh => {
+        const low = sh.stock === 0;
+        ctx.save();
+        ctx.shadowColor = 'rgba(15,23,42,0.10)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+        ctx.fillStyle = low ? '#fef2f2' : '#ffffff';
+        rRect(sh.x - sh.w / 2, sh.y - sh.h / 2, sh.w, sh.h, 14); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = low ? '#ED1A3B' : sh.color;
+        ctx.lineWidth = low ? 3.5 : 2.5;
+        rRect(sh.x - sh.w / 2, sh.y - sh.h / 2, sh.w, sh.h, 14); ctx.stroke();
+
+        ctx.font = '24px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(sh.emoji, sh.x - sh.w / 2 + 12, sh.y - 8);
+        ctx.fillStyle = '#36404D'; ctx.font = '800 12.5px Figtree, sans-serif';
+        ctx.fillText(sh.name, sh.x - sh.w / 2 + 42, sh.y - 12);
+
+        // Voorraadblokjes op het schap
+        const bw = (sh.w - 28) / sh.maxStock;
+        for (let k = 0; k < sh.maxStock; k++) {
+            ctx.fillStyle = k < sh.stock ? sh.color : '#e2e8f0';
+            rRect(sh.x - sh.w / 2 + 14 + k * bw, sh.y + 10, bw - 4, 14, 4); ctx.fill();
+        }
+        if (low) {
+            ctx.fillStyle = '#ED1A3B'; ctx.font = '900 11px Figtree, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('⚠️ LEEG! VUL BIJ!', sh.x, sh.y - sh.h / 2 - 10);
+        }
+    });
+
+    // 6. De Kassa-balie (Linksonder)
+    const reg = STATIONS.register;
+    const qHas = G.customers.some(c => c.state === 'in_queue' && c.queueIdx === 0);
+    ctx.save();
+    ctx.shadowColor = 'rgba(15,23,42,0.14)'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#36404D';
+    rRect(reg.x - reg.w / 2, reg.y - reg.h / 2, reg.w, reg.h, 16); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = qHas ? '#10b981' : '#ED1A3B';
+    ctx.lineWidth = qHas ? 4 : 2.5;
+    rRect(reg.x - reg.w / 2, reg.y - reg.h / 2, reg.w, reg.h, 16); ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '900 14px Figtree, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('💳 KASSA 1', reg.x, reg.y - 12);
+    ctx.fillStyle = qHas ? '#6ee7b7' : '#cbd5e1'; ctx.font = '800 11.5px Figtree, sans-serif';
+    ctx.fillText(qHas ? '👆 TIK OM AF TE REKENEN!' : 'Wacht op klanten', reg.x, reg.y + 14);
+    if (G.upg.selfscan > 0) {
+        ctx.fillStyle = '#fef3c7'; ctx.font = '800 11px Figtree, sans-serif';
+        ctx.fillText('🤖 Zelfscan actief', reg.x, reg.y + 33);
+    }
+
+    // 7. Vlekken op de vloer
+    G.spills.forEach(sp => {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sp.x + 14, sp.y + 8, sp.r * 0.6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('💧', sp.x, sp.y);
+        ctx.fillStyle = '#0369a1'; ctx.font = '900 11px Figtree, sans-serif';
+        ctx.fillText('DWEILEN!', sp.x, sp.y + 30);
+    });
+
+    // 8. Tap-ringen & geplande wachtrij-doelen
+    for (let i = G.tapRings.length - 1; i >= 0; i--) {
+        const tr = G.tapRings[i];
+        tr.r += 1.6 * f; tr.alpha -= 0.045 * f;
+        if (tr.alpha <= 0) { G.tapRings.splice(i, 1); continue; }
+        ctx.strokeStyle = 'rgba(237, 26, 59, ' + tr.alpha + ')';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (G.player.nextTarget) {
+        const nt = G.player.nextTarget;
+        ctx.fillStyle = '#ED1A3B';
+        ctx.beginPath(); ctx.arc(nt.tx, nt.ty, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '900 11px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('2', nt.tx, nt.ty);
+    }
+
+    // 9. Klanten tekenen
+    G.customers.forEach(c => {
+        if (c.state === 'wait_stock' || c.state === 'ask_help' || c.state === 'in_queue') {
+            drawPatienceRing(c.x, c.y, c.patience / c.maxPatience, 24);
+        }
+        ctx.fillStyle = c.vip ? '#fef3c7' : '#ffffff';
+        ctx.strokeStyle = c.vip ? '#f59e0b' : '#cbd5e1';
+        ctx.lineWidth = c.vip ? 3 : 2;
+        ctx.beginPath(); ctx.arc(c.x, c.y, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(c.avatar, c.x, c.y + 1);
+
+        if (c.vip) {
+            ctx.font = '14px sans-serif';
+            ctx.fillText('👑', c.x, c.y - 24);
+        }
+        if (c.state === 'ask_help') {
+            ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 2;
+            rRect(c.x - 32, c.y - 48, 64, 22, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#854d0e'; ctx.font = '900 11px Figtree, sans-serif';
+            ctx.fillText('❓ VRAAG!', c.x, c.y - 37);
+        } else if (c.state === 'wait_stock' && c.wants.length) {
+            const sh = G.shelves[c.wants[0]];
+            ctx.fillStyle = '#fee2e2'; ctx.strokeStyle = '#ED1A3B'; ctx.lineWidth = 2;
+            rRect(c.x - 28, c.y - 48, 56, 22, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#991b1b'; ctx.font = '900 11px Figtree, sans-serif';
+            ctx.fillText(sh.emoji + ' OP!', c.x, c.y - 37);
+        }
+    });
+
+    // 10. Winkeldieven tekenen
+    G.thieves.forEach(th => {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#ED1A3B'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(th.x, th.y, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🕶️', th.x, th.y + 1);
+        ctx.fillStyle = '#ED1A3B'; ctx.font = '900 11px Figtree, sans-serif';
+        ctx.fillText('🚨 TIK DIEF!', th.x, th.y - 30);
+    });
+
+    // 11. Speler (Jouw winkelmedewerker in ROCvA-rood!)
+    const p = G.player;
+    const bobY = Math.sin(p.bob) * 2.5;
+    if (G.coffeeBoost > 0 || G.rushTimer > 0) {
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 31, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(237,26,59,0.35)'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#ED1A3B';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y + bobY, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.font = '23px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🧑‍💼', p.x, p.y + bobY + 1);
+
+    // Gedragen kratten boven hoofd van speler
+    p.carrying.forEach((shId, idx) => {
+        const sh = G.shelves[shId];
+        const cy = p.y - 34 - idx * 24 + bobY;
+        ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = sh.color; ctx.lineWidth = 2;
+        rRect(p.x - 14, cy - 11, 28, 22, 6); ctx.fill(); ctx.stroke();
+        ctx.font = '15px sans-serif'; ctx.fillText(sh.emoji, p.x, cy);
+    });
+
+    // Voortgangsbalk boven speler tijdens scannen/dweilen
+    if (p.busyTimer > 0) {
+        const ratio = 1 - p.busyTimer / p.busyMax;
+        ctx.fillStyle = '#1e293b'; rRect(p.x - 36, p.y + 28, 72, 10, 5); ctx.fill();
+        ctx.fillStyle = '#10b981'; rRect(p.x - 34, p.y + 30, 68 * ratio, 6, 3); ctx.fill();
+    }
+
+    // 12. Deeltjes & Zwevende teksten
+    for (let i = G.particles.length - 1; i >= 0; i--) {
+        const pt = G.particles[i];
+        pt.x += pt.vx * f; pt.y += pt.vy * f; pt.life -= f;
+        if (pt.life <= 0) { G.particles.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, pt.life / 20);
+        ctx.fillStyle = pt.c;
+        ctx.fillRect(pt.x - pt.s / 2, pt.y - pt.s / 2, pt.s, pt.s);
+        ctx.globalAlpha = 1;
+    }
+    for (let i = G.floats.length - 1; i >= 0; i--) {
+        const fl = G.floats[i];
+        fl.y -= 0.9 * f; fl.life -= f;
+        if (fl.life <= 0) { G.floats.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, fl.life / 20);
+        ctx.fillStyle = fl.color;
+        ctx.font = '900 15px Figtree, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(fl.text, fl.x, fl.y);
+        ctx.globalAlpha = 1;
+    }
+}
+
+// =====================================================================
+//  HUD, MODALS, UPGRADES, DOCENT & HIGHSCORES
+// =====================================================================
+function renderHud() {
+    const hud = $('hud');
+    if (!G.running && !G.paused) { hud.style.display = 'none'; return; }
+    hud.style.display = 'flex';
+    const s = G.mode === 'race' ? Math.ceil(G.timeLeft / 1000) : Math.floor(G.elapsed / 1000);
+    const tStr = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+    hud.innerHTML = `
+        <div class="hud-grp">
+            <img src="assets/logo-rocva.svg" onerror="this.onerror=null;this.src=ROCVA_LOGO_URI" alt="ROC van Amsterdam" class="roc-logo-sm">
+            <div class="pill"><div class="l">Score</div><div class="v">${G.score}</div></div>
+            <div class="pill green"><div class="l">Omzet</div><div class="v">€ ${G.revenue}</div></div>
+            ${G.mode === 'career'
+                ? `<div class="pill red"><div class="l">Dag ${G.day}/10</div><div class="v">${G.helped}/${G.dayTarget} 👤</div></div>`
+                : `<div class="pill red"><div class="l">Klanten</div><div class="v">${G.helped} 👤</div></div>`}
+            <div class="pill"><div class="l">Combo</div><div class="v">x${G.combo}</div></div>
+            <div class="pill ${G.rushTimer > 0 ? 'rush-ready' : ''}"><div class="l">🔥 Rush</div><div class="v" id="hud-rush">${G.rushTimer > 0 ? Math.ceil(G.rushTimer / 1000) + 's' : G.rushCharge + '%'}</div></div>
+        </div>
+        <div class="hud-grp">
+            <div class="pill dark"><div class="l">${G.mode === 'race' ? 'Resterend' : 'Tijd'}</div><div class="v" id="hud-time">${tStr}</div></div>
+            ${G.mode !== 'race' ? `<div class="pill"><div class="l">Tevredenheid</div><div class="v">${G.lives > 0 ? '❤️'.repeat(G.lives) : '💔'}</div></div>` : ''}
+            <button class="icon-btn" onclick="toggleSound()" title="Geluid">${settings.sound ? '🔊' : '🔇'}</button>
+            <button class="icon-btn" onclick="toggleFullscreen()" title="Volledig scherm">⛶</button>
+            <button class="icon-btn" onclick="showPause()" title="Pauze">⏸</button>
+        </div>`;
+}
+
+function toast(msg, kind = 'ok') {
+    const el = $('toast');
+    el.className = 'toast ' + kind + ' show';
+    el.textContent = msg;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 1550);
+}
+function showModal(html, kind = '') {
+    $('modal').innerHTML = html; $('modal').scrollTop = 0;
+    $('modal-backdrop').style.display = 'flex';
+    G.modalKind = kind;
+    if (G.running) G.paused = true;
+}
+function hideModal() { $('modal-backdrop').style.display = 'none'; G.modalKind = ''; }
+function resumeRun() { hideModal(); G.paused = false; G.lastTime = 0; }
+function toggleSound() { settings.sound = !settings.sound; saveSettings(); Sound.init(); renderHud(); }
+function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen && document.exitFullscreen().catch(() => {});
+}
+function pickThemeQuick(id) { settings.theme = id; saveSettings(); Sound.init(); Sound.pickup(); showMenu(); }
+
+function showMenu() {
+    G.running = false; G.paused = false; G.miniCheck = null;
+    $('mini-check').style.display = 'none';
+    renderHud();
+    initFloorForRun(true);
+
+    showModal(`
+        <img src="assets/logo-rocva.svg" onerror="this.onerror=null;this.src=ROCVA_LOGO_URI" alt="ROC van Amsterdam" class="roc-logo-lg">
+        <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.14em;color:#ED1A3B;margin-bottom:2px">ROC van Amsterdam · Retail &amp; Ondernemerschap</div>
+        <h1 style="font-size:36px;font-weight:900;margin:0 0 4px;color:#36404D">⚡ Winkel Rush PRO</h1>
+        <p style="font-size:14px;font-weight:700;color:#52677F;margin:0 0 14px">Jij runt in je eentje de hele winkel! Tik om te rennen, neem leveringen aan, vul schappen, help klanten en reken razendsnel af.</p>
+
+        <div style="background:#F4F5F7;border:1px solid #d5dce4;border-radius:16px;padding:10px;margin-bottom:14px">
+            <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#617993;margin-bottom:6px">Kies jouw winkelvloer:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+                <button class="chip-btn ${settings.theme === 'supermarkt' ? 'active' : ''}" onclick="pickThemeQuick('supermarkt')">🛒 Supermarkt</button>
+                <button class="chip-btn ${settings.theme === 'kleding' ? 'active' : ''}" onclick="pickThemeQuick('kleding')">👕 Kledingwinkel</button>
+                <button class="chip-btn ${settings.theme === 'snackbar' ? 'active' : ''}" onclick="pickThemeQuick('snackbar')">🍟 Food &amp; Snackbar</button>
+            </div>
+        </div>
+
+        <div class="mode-cards">
+            <div class="mode-card" style="background:linear-gradient(135deg,#ED1A3B,#C10D1A)" onclick="startRun('career')">
+                <div style="font-size:32px;margin-bottom:4px">🏪</div>
+                <div style="font-size:19px;font-weight:900">Carrière (10 Dagen)</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">Kies na elke dag een <b>winkel-upgrade</b> (sneakers, zelfscan, superscanner) t/m <b>Black Friday</b> in dag 10!</div>
+            </div>
+            <div class="mode-card" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="startRun('race')">
+                <div style="font-size:32px;margin-bottom:4px">⏱️</div>
+                <div style="font-size:19px;font-weight:900">Spitsuur Tijdrace</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">${settings.raceTime} seconden pure actie! Hoe sneller je helpt, hoe hoger je fooi, Rush-bonus en dagomzet.</div>
+            </div>
+            <div class="mode-card" style="background:linear-gradient(135deg,#36404D,#1e293b)" onclick="startRun('endless')">
+                <div style="font-size:32px;margin-bottom:4px">♾️</div>
+                <div style="font-size:19px;font-weight:900">Survival Dienst</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">Het wordt elke minuut drukker op de vloer. Hoeveel klanten houd jij tevreden met ${settings.lives} ❤️?</div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px">
+            <button class="btn btn-light" onclick="showGuide()">❓ Winkelgids</button>
+            <button class="btn btn-light" onclick="showScores('career')">🏆 Highscores</button>
+            <button class="btn btn-light" onclick="showSettings()">⚙️ Docent</button>
+            <a href="index.html" class="btn btn-light" style="text-decoration:none">🏠 Alle games</a>
+        </div>
+    `, 'menu');
+}
+
+function showDayUpgradeModal() {
+    const picks = UPGRADES.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    showModal(`
+        <div style="font-size:48px;line-height:1">🌟🌟🌟</div>
+        <div style="font-size:12px;font-weight:900;color:#059669;text-transform:uppercase;letter-spacing:0.1em;margin-top:6px">Dag ${G.day} succesvol afgesloten!</div>
+        <h2 style="font-size:30px;font-weight:900;margin:4px 0 6px">Omzet tot nu toe: € ${G.revenue} · Score: ${G.score}</h2>
+        <p style="color:#52677F;font-weight:700;margin:0 0 16px">Kies 1 gratis <b>Winkel-Upgrade</b> voor Dag ${G.day + 1}:</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px">
+            ${picks.map(u => `
+                <div class="upg-card" onclick="pickUpgrade('${u.id}')">
+                    <div style="font-size:34px;margin-bottom:6px">${u.icon}</div>
+                    <div style="font-size:17px;font-weight:900;color:#36404D">${u.name} <span style="font-size:12px;color:#ED1A3B">(Lv.${G.upg[u.id] + 1})</span></div>
+                    <p style="font-size:13px;color:#52677F;margin:6px 0 0">${u.desc}</p>
+                </div>
+            `).join('')}
+        </div>
+    `, 'upgrade');
+}
+
+function pickUpgrade(id) {
+    G.upg[id] = (G.upg[id] || 0) + 1;
+    Sound.fastBonus();
+    startNextDay();
+}
+
+function showGuide() {
+    showModal(`
+        <h2 style="font-size:28px;font-weight:900;margin:0 0 12px">❓ Hoe speel je Winkel Rush PRO?</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:16px">
+            <div class="info-card"><b>👆 1-Tik Touch Besturing:</b> Tik op een krat, schap, kassa, klant, vlek of koffiemachine en jouw poppetje rent er vanzelf naartoe! Tip: tik alvast op je 2e doel voor een snelle wachtrij!</div>
+            <div class="info-card"><b>🚚 Goederen & Vakkenvullen:</b> Neem op tijd kratten aan op het laadperron linksboven en tik op het bijbehorende schap. Tip: tik direct op een leeg schap om automatisch eerst de juiste krat op te halen!</div>
+            <div class="info-card"><b>⚡ Snelheid = Kassa!:</b> Help klanten terwijl hun geduld-cirkel nog <b>GROEN</b> is voor +20 Snelheidsbonus, €5 fooi én vulling van je <b>🔥 Super Rush-meter (2× punten)</b>!</div>
+            <div class="info-card"><b>🚨 Let op de Winkelvloer:</b> Geef advies bij <b>❓ Vraag</b>, dweil <b>💧 Vlekken</b> weg, tik <b>🕶️ Winkeldieven</b> aan vóór de uitgang en los <b>⚡ Kassa-checks</b> razendsnel op!</div>
+        </div>
+        <button class="btn btn-dark" style="width:100%" onclick="showMenu()">Terug naar menu</button>
+    `, 'guide');
+}
+
+function showPause() {
+    if (!G.running) return;
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 16px">⏸ Winkel gepauzeerd</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;max-width:380px;margin:0 auto">
+            <button class="btn btn-roc" style="font-size:17px" onclick="resumeRun()">▶ Verder werken</button>
+            <button class="btn btn-light" onclick="startRun(G.mode)">↻ Opnieuw starten</button>
+            <button class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+        </div>`, 'pause');
+}
+
+function endRun(reason) {
+    G.running = false; G.paused = false; G.miniCheck = null;
+    $('mini-check').style.display = 'none';
+    renderHud();
+    if (reason === 'victory' || reason === 'time') Sound.victory(); else Sound.wrong();
+
+    const title = reason === 'victory' ? '🏆 Black Friday Uitgespeeld! Echte Winkelmanager!'
+        : reason === 'time' ? '⏱️ Spitsuur Afgelopen!'
+        : '🏪 Dienst Beëindigd';
+    const lastName = localStorage.getItem('kassa-lastname') || '';
+    const sList = loadScores()[G.mode] || [];
+    const qual = G.score > 0 && (sList.length < 10 || G.score > sList[sList.length - 1].score);
+
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 6px">${title}</h2>
+        <p style="color:#52677F;font-weight:700;margin:0 0 14px">${curTheme().icon} ${curTheme().name}</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px">
+            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">SCORE</div><div style="font-size:24px;font-weight:900;color:#ED1A3B">${G.score}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">DAGOMZET</div><div style="font-size:24px;font-weight:900;color:#059669">€ ${G.revenue}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">KLANTEN</div><div style="font-size:24px;font-weight:900">${G.helped}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">⚡ SUPERSNEL</div><div style="font-size:24px;font-weight:900;color:#d97706">${G.fastCount}×</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">BESTE COMBO</div><div style="font-size:24px;font-weight:900">x${G.bestCombo}</div></div>
+        </div>
+        ${qual ? `
+            <div id="hs-box" class="info-card" style="background:#fefce8;border-color:#fde047;margin-bottom:14px">
+                <div style="font-weight:900;color:#854d0e;margin-bottom:6px">🏆 Nieuwe Top-10 Score! Vul je naam in:</div>
+                <div style="display:flex;gap:8px">
+                    <input id="hs-name" type="text" maxlength="18" value="${esc(lastName)}" placeholder="Jouw naam" style="flex:1;padding:9px 12px;border:2px solid #eab308;border-radius:10px;font-weight:800;font-size:15px">
+                    <button class="btn btn-dark" onclick="saveRushScore()">Opslaan</button>
+                </div>
+            </div>` : ''}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+            <button class="btn btn-roc" onclick="startRun(G.mode)">↻ Opnieuw spelen</button>
+            <button class="btn btn-light" onclick="showScores(G.mode)">🏆 Highscores</button>
+            <button class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+        </div>`, 'end');
+}
+
+function saveRushScore() {
+    const inp = $('hs-name'); if (!inp) return;
+    const name = (inp.value.trim() || 'Winkelheld').slice(0, 18);
+    try { localStorage.setItem('kassa-lastname', name); } catch (e) {}
+    const s = loadScores();
+    const entry = { name, score: G.score, rev: G.revenue, fast: G.fastCount, date: new Date().toLocaleDateString('nl-NL') };
+    s[G.mode].push(entry);
+    s[G.mode].sort((a, b) => b.score - a.score);
+    s[G.mode] = s[G.mode].slice(0, 10);
+    saveScores(s);
+    const idx = s[G.mode].indexOf(entry);
+    $('hs-box').innerHTML = '<div style="font-weight:900;color:#059669">✅ Opgeslagen op plek #' + (idx + 1) + '!</div>';
+}
+
+function showScores(mode = 'career') {
+    const list = loadScores()[mode] || [];
+    const tbl = !list.length ? '<p style="color:#617993;font-weight:700;padding:16px 0">Nog geen scores in deze modus.</p>'
+        : '<table class="hs"><tr><th>#</th><th>Naam</th><th>Score</th><th>Omzet</th><th>⚡ Snel</th><th>Datum</th></tr>' +
+          list.map((e, i) => `<tr><td>${i < 3 ? ['🥇','🥈','🥉'][i] : i + 1}</td><td>${esc(e.name)}</td><td>${e.score}</td><td>€ ${e.rev}</td><td>${e.fast}×</td><td>${esc(e.date)}</td></tr>`).join('') + '</table>';
+    showModal(`
+        <h2 style="font-size:28px;font-weight:900;margin:0 0 12px">🏆 Highscores – Winkel Rush PRO</h2>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+            <button class="btn ${mode === 'career' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('career')">🏪 Carrière</button>
+            <button class="btn ${mode === 'race' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('race')">⏱️ Tijdrace</button>
+            <button class="btn ${mode === 'endless' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('endless')">♾️ Survival</button>
+        </div>
+        ${tbl}
+        <button class="btn btn-dark" style="width:100%;margin-top:14px" onclick="showMenu()">Terug</button>`, 'scores');
+}
+
+function showSettings() {
+    const opt = (v, cur, l) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`;
+    showModal(`
+        <h2 style="font-size:28px;font-weight:900;margin:0 0 12px">⚙️ Docentinstellingen – Winkel Rush</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;text-align:left">
+            <div><label style="font-size:11px;font-weight:900;color:#617993">DRUKTE / SNELHEID</label>
+                <select id="s-pace" style="width:100%;padding:9px;border-radius:10px;border:2px solid #d5dce4;font-weight:700">
+                    ${opt(0.75, settings.pace, 'Rustig (instap)')}
+                    ${opt(1, settings.pace, 'Normaal')}
+                    ${opt(1.3, settings.pace, 'Druk spitsuur')}
+                </select>
+            </div>
+            <div><label style="font-size:11px;font-weight:900;color:#617993">START-HARTJES</label>
+                <select id="s-liv" style="width:100%;padding:9px;border-radius:10px;border:2px solid #d5dce4;font-weight:700">
+                    ${[3,4,5,6].map(n => opt(n, settings.lives, n + ' ❤️')).join('')}
+                </select>
+            </div>
+            <div><label style="font-size:11px;font-weight:900;color:#617993">TIJDRACE DUUR</label>
+                <select id="s-race" style="width:100%;padding:9px;border-radius:10px;border:2px solid #d5dce4;font-weight:700">
+                    ${[90,120,150,180,240].map(n => opt(n, settings.raceTime, n + ' sec')).join('')}
+                </select>
+            </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px">
+            <label class="chip-btn"><input type="checkbox" id="s-thief" ${settings.enableThief ? 'checked' : ''}> 🚨 Winkeldieven</label>
+            <label class="chip-btn"><input type="checkbox" id="s-mini" ${settings.enableMiniCheck ? 'checked' : ''}> ⚡ Kassa-minichecks</label>
+            <label class="chip-btn"><input type="checkbox" id="s-snd" ${settings.sound ? 'checked' : ''}> 🔊 Geluid</label>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+            <button class="btn btn-roc" onclick="saveRushSettings()">💾 Opslaan</button>
+            <button class="btn btn-light" onclick="showMenu()">Annuleren</button>
+            <button class="btn btn-light" onclick="saveScores({career:[],race:[],endless:[]});this.textContent='✅ Gewist'">🗑️ Scores wissen</button>
+        </div>`, 'settings');
+}
+
+function saveRushSettings() {
+    settings = {
+        ...settings,
+        pace: parseFloat($('s-pace').value),
+        lives: parseInt($('s-liv').value, 10),
+        raceTime: parseInt($('s-race').value, 10),
+        enableThief: $('s-thief').checked,
+        enableMiniCheck: $('s-mini').checked,
+        sound: $('s-snd').checked
+    };
+    saveSettings(); Sound.init(); showMenu();
+}
+
+window.addEventListener('keydown', e => {
+    G.keys[e.key] = true;
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+        if (G.running && G.paused && G.modalKind === 'pause') resumeRun();
+        else if (G.running && !G.paused) showPause();
+    }
+});
+window.addEventListener('keyup', e => { G.keys[e.key] = false; });
+
+function loop(now) {
+    if (!G.lastTime) G.lastTime = now;
+    const dtMs = Math.min(50, now - G.lastTime);
+    G.lastTime = now;
+    if (G.running && !G.paused) stepSim(dtMs);
+    drawWorld(dtMs / 16.667);
+    requestAnimationFrame(loop);
+}
+
+resizeWorld();
+showMenu();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

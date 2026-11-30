@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="description" content="Oefen het opmaken van de kassa aan het eind van je dienst: kassalade tellen, kasbegin aftrekken en kasverschil berekenen.">
-    <title>Kasopmaak PRO (Einde Dienst) – MBO College Westpoort · Retail</title>
-    <link rel="icon" type="image/png" href="assets/logo-westpoort.png">
-    <link rel="apple-touch-icon" href="assets/logo-westpoort.png">
+    <title>Kasopmaak PRO (Einde Dienst) – ROC van Amsterdam · Retail</title>
+    <link rel="icon" href="assets/favicon-rocva.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="assets/logo-rocva.svg">
+    <link rel="apple-touch-icon" href="assets/logo-rocva.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
 /* =====================================================================
    KASSA TRAINER PRO – MBO College Westpoort · Retail
@@ -936,6 +937,162 @@ table.hs tr.me td { background: #fef9c3; font-weight: 900; }
     .euro-coin { height: 56px; }
     .modal { padding: 20px 22px; max-height: 95vh; }
 }
+    
+/* =====================================================================
+   OFFICIËLE ROC VAN AMSTERDAM HUISSTIJL (rocva.nl)
+   Kleuren: #E4002B / #ED1A3B (ROCvA Rood), #36404D (Donker), #52677F (Leigrijs), #F4F5F7 / #EAEDF1
+   Typografie: Figtree
+   ===================================================================== */
+:root {
+    --bg-top: #F4F5F7;
+    --bg-bot: #EAEDF1;
+    --surface: #FFFFFF;
+    --surface-alt: #F4F5F7;
+    --border: #D5DCE4;
+    --border-light: #EAEDF1;
+    --ink: #36404D;
+    --ink-muted: #52677F;
+    --ink-soft: #617993;
+    --blue: #E4002B;
+    --blue-dark: #C10D1A;
+    --red: #E4002B;
+    --slate-dark: #36404D;
+}
+html, body { font-family: "Figtree", Helvetica, Arial, sans-serif; color: #36404D; background: #EAEDF1; }
+#app { border-top: 5px solid #ED1A3B; }
+.hud-bar { border-bottom: 2px solid #EAEDF1; }
+.hud-pill.blue { background: #ED1A3B; border-color: #E4002B; color: #FFFFFF; }
+.btn-blue { background: #E4002B; color: #FFFFFF; }
+.btn-blue:hover { background: #C10D1A; }
+.btn-dark { background: #36404D; color: #FFFFFF; }
+.rocva-logo-menu {
+    height: 68px;
+    width: auto;
+    border-radius: 10px;
+    border: 1px solid #EAEDF1;
+    box-shadow: 0 8px 20px rgba(54, 64, 77, 0.12);
+    margin-bottom: 12px;
+    background: #FFFFFF;
+}
+.rocva-hud-logo {
+    height: 34px;
+    width: auto;
+    border-radius: 6px;
+    border: 1px solid #EAEDF1;
+}
+    
+/* Canvas LMS iframe optimalisatie */
+.pos-layout { grid-template-columns: minmax(245px, 335px) 1fr; }
+@media (max-width: 720px) { .pos-layout { grid-template-columns: 1fr; } }
+@media (max-height: 760px) {
+    .hud-bar { padding: 6px 12px; }
+    #stage { padding: 8px 12px; }
+    .work-panel { padding: 12px 14px; gap: 10px; }
+    .customer-card { padding: 10px 12px; }
+    .euro-bill { height: 54px; }
+    .euro-coin { height: 56px; }
+    .modal { padding: 20px 22px; max-height: 95vh; }
+}
+    
+/* =====================================================================
+   OFFICIËLE ROC VAN AMSTERDAM HUISSTIJL (rocva.nl)
+   Kleuren: #E4002B / #ED1A3B (ROCvA Rood), #36404D (Donker), #52677F (Leigrijs), #F4F5F7 / #EAEDF1
+   Typografie: Figtree
+   ===================================================================== */
+:root {
+    --bg-top: #F4F5F7;
+    --bg-bot: #EAEDF1;
+    --surface: #FFFFFF;
+    --surface-alt: #F4F5F7;
+    --border: #D5DCE4;
+    --border-light: #EAEDF1;
+    --ink: #36404D;
+    --ink-muted: #52677F;
+    --ink-soft: #617993;
+    --blue: #E4002B;
+    --blue-dark: #C10D1A;
+    --red: #E4002B;
+    --slate-dark: #36404D;
+}
+html, body { font-family: "Figtree", Helvetica, Arial, sans-serif; color: #36404D; background: #EAEDF1; }
+#app { border-top: 5px solid #ED1A3B; }
+.hud-bar { border-bottom: 2px solid #EAEDF1; }
+.hud-pill.blue { background: #ED1A3B; border-color: #E4002B; color: #FFFFFF; }
+.btn-blue { background: #E4002B; color: #FFFFFF; }
+.btn-blue:hover { background: #C10D1A; }
+.btn-dark { background: #36404D; color: #FFFFFF; }
+.rocva-logo-menu {
+    height: 68px;
+    width: auto;
+    border-radius: 10px;
+    border: 1px solid #EAEDF1;
+    box-shadow: 0 8px 20px rgba(54, 64, 77, 0.12);
+    margin-bottom: 12px;
+    background: #FFFFFF;
+}
+.rocva-hud-logo {
+    height: 34px;
+    width: auto;
+    border-radius: 6px;
+    border: 1px solid #EAEDF1;
+}
+    
+/* Canvas LMS iframe optimalisatie */
+.pos-layout { grid-template-columns: minmax(245px, 335px) 1fr; }
+@media (max-width: 720px) { .pos-layout { grid-template-columns: 1fr; } }
+@media (max-height: 760px) {
+    .hud-bar { padding: 6px 12px; }
+    #stage { padding: 8px 12px; }
+    .work-panel { padding: 12px 14px; gap: 10px; }
+    .customer-card { padding: 10px 12px; }
+    .euro-bill { height: 54px; }
+    .euro-coin { height: 56px; }
+    .modal { padding: 20px 22px; max-height: 95vh; }
+}
+    
+/* =====================================================================
+   OFFICIËLE ROC VAN AMSTERDAM HUISSTIJL (rocva.nl)
+   Kleuren: #E4002B / #ED1A3B (ROCvA Rood), #36404D (Donker), #52677F (Leigrijs), #F4F5F7 / #EAEDF1
+   Typografie: Figtree
+   ===================================================================== */
+:root {
+    --bg-top: #F4F5F7;
+    --bg-bot: #EAEDF1;
+    --surface: #FFFFFF;
+    --surface-alt: #F4F5F7;
+    --border: #D5DCE4;
+    --border-light: #EAEDF1;
+    --ink: #36404D;
+    --ink-muted: #52677F;
+    --ink-soft: #617993;
+    --blue: #E4002B;
+    --blue-dark: #C10D1A;
+    --red: #E4002B;
+    --slate-dark: #36404D;
+}
+html, body { font-family: "Figtree", Helvetica, Arial, sans-serif; color: #36404D; background: #EAEDF1; }
+#app { border-top: 5px solid #ED1A3B; }
+.hud-bar { border-bottom: 2px solid #EAEDF1; }
+.hud-pill.blue { background: #ED1A3B; border-color: #E4002B; color: #FFFFFF; }
+.btn-blue { background: #E4002B; color: #FFFFFF; }
+.btn-blue:hover { background: #C10D1A; }
+.btn-dark { background: #36404D; color: #FFFFFF; }
+.rocva-logo-menu {
+    height: 68px;
+    width: auto;
+    border-radius: 10px;
+    border: 1px solid #EAEDF1;
+    box-shadow: 0 8px 20px rgba(54, 64, 77, 0.12);
+    margin-bottom: 12px;
+    background: #FFFFFF;
+}
+.rocva-hud-logo {
+    height: 34px;
+    width: auto;
+    border-radius: 6px;
+    border: 1px solid #EAEDF1;
+}
+
     </style>
 </head>
 <body>
@@ -966,6 +1123,7 @@ table.hs tr.me td { background: #fef9c3; font-weight: 900; }
 //  Zelfstandig alles-in-één HTML-bestand (kasopmaak.html)
 // =====================================================================
 const $ = id => document.getElementById(id);
+const ROCVA_LOGO_URI = "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIg0KICB2aWV3Qm94PSIwIDAgMzQwLjE2IDE3MC4wOCINCj4NCiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjE3MC4wOCIgaGVpZ2h0PSIxNzAuMDgiIGZpbGw9IiNGRkYiIC8+DQogIDxyZWN0IHg9IjE3MC4wOCIgeT0iMCIgd2lkdGg9IjE3MC4wOCIgaGVpZ2h0PSIxNzAuMDgiIGZpbGw9IiNFRDFBM0IiIC8+DQogIDxnIGZpbGw9IiNGRkYiPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjA1Ljg0LDQ4LjQ1aDMuMTl2Mi4wMmguMDZjLjk4LTEuNjIsMi43NC0yLjM1LDQuNjItMi4zNSw0LjE0LDAsNi42MywzLjA4LDYuNjMsNy4wNnMtMi42Niw3LjA2LTYuNDksNy4wNmMtMi41MiwwLTMuODYtMS4xOC00LjU2LTIuMDRoLS4wOHY4LjA5aC0zLjM2di0xOS44MlpNMjEzLjA0LDUxLjE0Yy0yLjQ2LDAtMy45NSwxLjkzLTMuOTUsNC4wM3MxLjQ4LDQuMDMsMy45NSw0LjAzLDMuOTUtMS45MywzLjk1LTQuMDMtMS40OC00LjAzLTMuOTUtNC4wM1oiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTIzMC40NSw0OC4xMWM0LjA2LDAsNy4zLDIuODMsNy4zLDcuMDZzLTMuMjUsNy4wNi03LjMsNy4wNi03LjMtMi44My03LjMtNy4wNiwzLjI1LTcuMDYsNy4zLTcuMDZaTTIzMC40NSw1OS4yYzIuNDYsMCwzLjk1LTEuOTMsMy45NS00LjAzcy0xLjQ4LTQuMDMtMy45NS00LjAzLTMuOTUsMS45My0zLjk1LDQuMDMsMS40OCw0LjAzLDMuOTUsNC4wM1oiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI1MS43Miw1OS44N2gtLjA1Yy0uOTgsMS42Mi0yLjc0LDIuMzUtNC42MiwyLjM1LTQuMTQsMC02LjYzLTMuMDgtNi42My03LjA2czIuNjYtNy4wNiw2LjQ5LTcuMDZjMi41MiwwLDMuODYsMS4xOCw0LjU2LDIuMDRoLjA4di05LjQ0aDMuMzZ2MjEuMTdoLTMuMTl2LTIuMDJaTTI0Ny43Miw1OS4yYzIuNDYsMCwzLjk1LTEuOTMsMy45NS00LjAzcy0xLjQ4LTQuMDMtMy45NS00LjAzLTMuOTUsMS45My0zLjk1LDQuMDMsMS40OCw0LjAzLDMuOTUsNC4wM1oiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI2MS4wOCw0MS44N2MxLjIzLDAsMi4xOC44NywyLjE4LDIuMDJzLS45NSwyLjAyLTIuMTgsMi4wMi0yLjEzLS45NS0yLjEzLTIuMDIuOS0yLjAyLDIuMTMtMi4wMlpNMjU5LjQyLDQ4LjQ1aDMuMzZ2MTMuNDRoLTMuMzZ2LTEzLjQ0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjc5LjE2LDYxLjg5aC0zLjE5di0yLjE2aC0uMDVjLS42MiwxLjM0LTEuODcsMi40OS00LjEyLDIuNDktMy42MSwwLTQuOS0yLjU1LTQuOS01LjI5di04LjQ4aDMuMzZ2Ni44YzAsMS40OC4xMSwzLjk1LDIuNDYsMy45NSwyLjIxLDAsMy4wOC0xLjYyLDMuMDgtMy40MnYtNy4zNGgzLjM2djEzLjQ0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjgzLjI5LDQ4LjQ1aDMuMTl2Mi4xaC4wNWMuNTktMS4yNiwxLjg3LTIuNDQsNC4xMi0yLjQ0LDIuMDcsMCwzLjUuODEsNC4yLDIuNDkuOTgtMS43MSwyLjQxLTIuNDksNC40Mi0yLjQ5LDMuNTgsMCw0Ljg0LDIuNTUsNC44NCw1Ljc3djguMDFoLTMuMzZ2LTcuNjJjMC0xLjY4LS41LTMuMTQtMi40OS0zLjE0LTIuMSwwLTIuODgsMS43NC0yLjg4LDMuNDd2Ny4yOGgtMy4zNnYtOC4wMWMwLTEuNjUtLjY3LTIuNzQtMi4yOS0yLjc0LTIuMjEsMC0zLjA4LDEuNjItMy4wOCwzLjQydjcuMzRoLTMuMzZ2LTEzLjQ0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjI1LjAyLDc4LjQ1aDMuNjdsMy41OCw5LjQxaC4wNmwzLjYxLTkuNDFoMy40NGwtNS4yOSwxMy40NGgtMy41OGwtNS40OS0xMy40NFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI0Ny45MSw3OC4xMWM0LjA2LDAsNy4zLDIuODMsNy4zLDcuMDZzLTMuMjUsNy4wNi03LjMsNy4wNi03LjMtMi44My03LjMtNy4wNiwzLjI1LTcuMDYsNy4zLTcuMDZaTTI0Ny45MSw4OS4yMWMyLjQ2LDAsMy45NS0xLjkzLDMuOTUtNC4wNHMtMS40OC00LjAzLTMuOTUtNC4wMy0zLjk1LDEuOTMtMy45NSw0LjAzLDEuNDgsNC4wNCwzLjk1LDQuMDRaIg0KICAgIC8+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik0yNjUuMjYsNzguMTFjNC4wNiwwLDcuMywyLjgzLDcuMyw3LjA2cy0zLjI1LDcuMDYtNy4zLDcuMDYtNy4zLTIuODMtNy4zLTcuMDYsMy4yNS03LjA2LDcuMy03LjA2Wk0yNjUuMjYsODkuMjFjMi40NiwwLDMuOTUtMS45MywzLjk1LTQuMDRzLTEuNDgtNC4wMy0zLjk1LTQuMDMtMy45NSwxLjkzLTMuOTUsNC4wMywxLjQ4LDQuMDQsMy45NSw0LjA0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjc1LjksNzguNDVoMy4zNnYyLjEzaC4wNmMuNzMtMS41NCwyLjIxLTIuNDYsMy45Ny0yLjQ2LjQyLDAsLjgxLjA4LDEuMi4ydjMuMjVjLS41Ni0uMTQtMS4wOS0uMjUtMS42Mi0uMjUtMy4xNiwwLTMuNjEsMi42Ni0zLjYxLDMuMzl2Ny4yaC0zLjM2di0xMy40NFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTIxNi4xLDExMS4zMXYtMi44NmgyLjc3di0zLjg5aDMuMzZ2My44OWgzLjY5djIuODZoLTMuNjl2NS44OGMwLDEuMzQuMzksMi4xOSwxLjg3LDIuMTkuNTksMCwxLjQtLjExLDEuODItLjQydjIuODNjLS43LjM0LTEuODcuNDUtMi42Ni40NS0zLjU1LDAtNC4zOS0xLjYtNC4zOS00Ljc2di02LjE2aC0yLjc3WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjM4LjI3LDEyMC4wNWgtLjA4Yy0uOTUsMS41MS0yLjUyLDIuMTgtNC4zMSwyLjE4LTIuNDksMC00LjktMS4zNy00LjktNC4wMywwLTQuMzcsNS4wOS00LjY4LDguNDUtNC42OGguODR2LS4zNmMwLTEuNjUtMS4yOS0yLjUyLTMuMDgtMi41Mi0xLjQsMC0yLjY5LjU2LTMuNTgsMS40bC0xLjc2LTEuNzdjMS40OC0xLjUxLDMuNTgtMi4xNiw1LjcxLTIuMTYsNS43NCwwLDUuNzQsNC4xNCw1Ljc0LDYuMDV2Ny43M2gtMy4wMnYtMS44NVpNMjM4LjA3LDExNS44OGgtLjdjLTEuODUsMC01LjA0LjE0LTUuMDQsMi4wNywwLDEuMjMsMS4yNiwxLjc3LDIuMzUsMS43NywyLjI5LDAsMy4zOC0xLjIxLDMuMzgtMy4wOHYtLjc2WiINCiAgICAvPg0KICAgIDxwYXRoIGQ9Ik0yNDUuMjcsMTAwLjczaDMuMzZ2MjEuMTdoLTMuMzZ2LTIxLjE3WiIgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI1NS4zNCwxMTYuMzVjLjIyLDEuOTksMS43MywzLjE5LDMuNjEsMy4xOSwxLjY4LDAsMi43Ny0uNzksMy42MS0xLjgybDIuNDEsMS44MmMtMS41NywxLjkzLTMuNTUsMi42OS01LjY4LDIuNjktNC4wNiwwLTcuMy0yLjgzLTcuMy03LjA2czMuMjUtNy4wNiw3LjMtNy4wNmMzLjc1LDAsNi4zLDIuNjMsNi4zLDcuMzF2LjkyaC0xMC4yNFpNMjYyLjIzLDExMy44M2MtLjAzLTEuOTYtMS4zMi0zLjE5LTMuNDEtMy4xOS0xLjk5LDAtMy4yMiwxLjI2LTMuNDcsMy4xOWg2Ljg4WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjY5LDEwOC40NWgzLjE5djIuMTVoLjA2Yy42Mi0xLjM0LDEuODctMi40OSw0LjExLTIuNDksMy42MSwwLDQuOSwyLjU1LDQuOSw1LjI5djguNDhoLTMuMzZ2LTYuOGMwLTEuNDgtLjExLTMuOTUtMi40Ni0zLjk1LTIuMjEsMC0zLjA4LDEuNjItMy4wOCwzLjQydjcuMzRoLTMuMzZ2LTEzLjQ0WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMjgzLjUsMTExLjMxdi0yLjg2aDIuNzd2LTMuODloMy4zNnYzLjg5aDMuNjl2Mi44NmgtMy42OXY1Ljg4YzAsMS4zNC4zOSwyLjE5LDEuODcsMi4xOS41OSwwLDEuNC0uMTEsMS44Mi0uNDJ2Mi44M2MtLjcuMzQtMS44Ny40NS0yLjY2LjQ1LTMuNTUsMC00LjM5LTEuNi00LjM5LTQuNzZ2LTYuMTZoLTIuNzdaIg0KICAgIC8+DQogIDwvZz4NCiAgPGcgZmlsbD0iI0VEMUEzQiI+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik0yNy44NCwxMDguNzhoMi4xbDIuMDUsNS4zOGguMDNsMi4wNi01LjM4aDEuOTdsLTMuMDMsNy42OGgtMi4wNWwtMy4xNC03LjY4WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNNDIuMDQsMTE1LjRoLS4wNWMtLjU0Ljg2LTEuNDQsMS4yNS0yLjQ2LDEuMjUtMS40MiwwLTIuOC0uNzgtMi44LTIuMzEsMC0yLjUsMi45MS0yLjY3LDQuODMtMi42N2guNDh2LS4yMWMwLS45NC0uNzQtMS40NC0xLjc2LTEuNDQtLjgsMC0xLjU0LjMyLTIuMDUuOGwtMS4wMS0xLjAxYy44NS0uODYsMi4wNS0xLjIzLDMuMjctMS4yMywzLjI4LDAsMy4yOCwyLjM3LDMuMjgsMy40NnY0LjQyaC0xLjczdi0xLjA2Wk00MS45MywxMTMuMDJoLS40Yy0xLjA2LDAtMi44OC4wOC0yLjg4LDEuMTgsMCwuNy43MiwxLjAxLDEuMzQsMS4wMSwxLjMxLDAsMS45NC0uNjksMS45NC0xLjc2di0uNDNaIg0KICAgIC8+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik00Ni4xNiwxMDguNzhoMS44MnYxLjIzaC4wM2MuMzUtLjc3LDEuMDctMS40MiwyLjM1LTEuNDIsMi4wNiwwLDIuOCwxLjQ2LDIuOCwzLjAzdjQuODVoLTEuOTJ2LTMuODljMC0uODUtLjA2LTIuMjYtMS40MS0yLjI2LTEuMjYsMC0xLjc2LjkzLTEuNzYsMS45NXY0LjE5aC0xLjkydi03LjY4WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNNjQuMTIsMTE1LjRoLS4wNWMtLjU0Ljg2LTEuNDQsMS4yNS0yLjQ2LDEuMjUtMS40MiwwLTIuOC0uNzgtMi44LTIuMzEsMC0yLjUsMi45MS0yLjY3LDQuODMtMi42N2guNDh2LS4yMWMwLS45NC0uNzQtMS40NC0xLjc2LTEuNDQtLjgsMC0xLjU0LjMyLTIuMDUuOGwtMS4wMS0xLjAxYy44NS0uODYsMi4wNS0xLjIzLDMuMjctMS4yMywzLjI4LDAsMy4yOCwyLjM3LDMuMjgsMy40NnY0LjQyaC0xLjczdi0xLjA2Wk02NC4wMSwxMTMuMDJoLS40Yy0xLjA2LDAtMi44OC4wOC0yLjg4LDEuMTgsMCwuNy43MiwxLjAxLDEuMzQsMS4wMSwxLjMxLDAsMS45NC0uNjksMS45NC0xLjc2di0uNDNaIg0KICAgIC8+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik02OC4yMSwxMDguNzhoMS44MnYxLjJoLjAzYy4zNC0uNzIsMS4wNy0xLjM5LDIuMzUtMS4zOSwxLjE4LDAsMiwuNDYsMi40LDEuNDIuNTYtLjk4LDEuMzgtMS40MiwyLjUzLTEuNDIsMi4wNSwwLDIuNzcsMS40NiwyLjc3LDMuM3Y0LjU4aC0xLjkydi00LjM1YzAtLjk2LS4yOS0xLjc5LTEuNDItMS43OS0xLjIsMC0xLjY1Ljk5LTEuNjUsMS45OHY0LjE2aC0xLjkydi00LjU4YzAtLjk0LS4zOC0xLjU3LTEuMzEtMS41Ny0xLjI2LDAtMS43Ni45My0xLjc2LDEuOTV2NC4xOWgtMS45MnYtNy42OFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTg2LjUyLDExMC45Yy0uMzctLjUxLS44NS0uNzgtMS41LS43OC0uNTEsMC0xLjEyLjI0LTEuMTIuODIsMCwxLjM4LDQuMTUuMjYsNC4xNSwzLjI1LDAsMS44Mi0xLjc0LDIuNDYtMy4zMSwyLjQ2LTEuMTgsMC0yLjIxLS4zLTIuOTktMS4xOGwxLjI4LTEuMmMuNS41NCwxLjAxLjk1LDEuODIuOTUuNTYsMCwxLjI4LS4yNywxLjI4LS44OCwwLTEuNTgtNC4xNS0uMzQtNC4xNS0zLjI3LDAtMS43MSwxLjU0LTIuNDgsMy4wOS0yLjQ4LDEuMDIsMCwyLjExLjMyLDIuNzQsMS4xN2wtMS4yOCwxLjE1WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNODguOTcsMTEwLjQxdi0xLjYzaDEuNTh2LTIuMjJoMS45MnYyLjIyaDIuMTF2MS42M2gtMi4xMXYzLjM2YzAsLjc3LjIyLDEuMjUsMS4wNywxLjI1LjM0LDAsLjgtLjA2LDEuMDQtLjI0djEuNjJjLS40LjE5LTEuMDcuMjYtMS41Mi4yNi0yLjAzLDAtMi41MS0uOTEtMi41MS0yLjcydi0zLjUyaC0xLjU4WiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNOTcuNzQsMTEzLjI5Yy4xMywxLjE0Ljk5LDEuODIsMi4wNiwxLjgyLjk2LDAsMS41OC0uNDUsMi4wNi0xLjA0bDEuMzgsMS4wNGMtLjksMS4xLTIuMDMsMS41NC0zLjI1LDEuNTQtMi4zMiwwLTQuMTgtMS42Mi00LjE4LTQuMDNzMS44Ni00LjAzLDQuMTgtNC4wM2MyLjE0LDAsMy42LDEuNSwzLjYsNC4xOHYuNTNoLTUuODZaTTEwMS42OCwxMTEuODVjLS4wMi0xLjEyLS43NS0xLjgzLTEuOTUtMS44My0xLjE0LDAtMS44NC43Mi0xLjk4LDEuODNoMy45NFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTEwNS41MywxMDguNzhoMS45MnYxLjIyaC4wM2MuNDItLjg4LDEuMjYtMS40MSwyLjI3LTEuNDEuMjQsMCwuNDYuMDUuNjkuMTF2MS44NmMtLjMyLS4wOC0uNjItLjE0LS45My0uMTQtMS44MSwwLTIuMDYsMS41Mi0yLjA2LDEuOTR2NC4xMWgtMS45MnYtNy42OFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTExNy42MiwxMTUuMzFoLS4wM2MtLjU2LjkzLTEuNTcsMS4zNC0yLjY0LDEuMzQtMi4zNywwLTMuNzktMS43Ni0zLjc5LTQuMDNzMS41Mi00LjAzLDMuNzEtNC4wM2MxLjQ0LDAsMi4yMS42NywyLjYxLDEuMTdoLjA1di01LjM5aDEuOTJ2MTIuMWgtMS44MnYtMS4xNVpNMTE1LjMzLDExNC45MmMxLjQxLDAsMi4yNi0xLjEsMi4yNi0yLjNzLS44NS0yLjMtMi4yNi0yLjMtMi4yNiwxLjEtMi4yNiwyLjMuODUsMi4zLDIuMjYsMi4zWiINCiAgICAvPg0KICAgIDxwYXRoDQogICAgICBkPSJNMTI2LjU1LDExNS40aC0uMDVjLS41NC44Ni0xLjQ0LDEuMjUtMi40NiwxLjI1LTEuNDIsMC0yLjgtLjc4LTIuOC0yLjMxLDAtMi41LDIuOTEtMi42Nyw0LjgzLTIuNjdoLjQ4di0uMjFjMC0uOTQtLjc0LTEuNDQtMS43Ni0xLjQ0LS44LDAtMS41NC4zMi0yLjA1LjhsLTEuMDEtMS4wMWMuODUtLjg2LDIuMDUtMS4yMywzLjI3LTEuMjMsMy4yOCwwLDMuMjgsMi4zNywzLjI4LDMuNDZ2NC40MmgtMS43M3YtMS4wNlpNMTI2LjQzLDExMy4wMmgtLjRjLTEuMDYsMC0yLjg4LjA4LTIuODgsMS4xOCwwLC43LjcyLDEuMDEsMS4zNCwxLjAxLDEuMzEsMCwxLjk0LS42OSwxLjk0LTEuNzZ2LS40M1oiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTEzMC40NywxMDguNzhoMS44MnYxLjJoLjAzYy4zNC0uNzIsMS4wNy0xLjM5LDIuMzUtMS4zOSwxLjE4LDAsMiwuNDYsMi40LDEuNDIuNTYtLjk4LDEuMzgtMS40MiwyLjUzLTEuNDIsMi4wNSwwLDIuNzcsMS40NiwyLjc3LDMuM3Y0LjU4aC0xLjkydi00LjM1YzAtLjk2LS4yOS0xLjc5LTEuNDItMS43OS0xLjIsMC0xLjY1Ljk5LTEuNjUsMS45OHY0LjE2aC0xLjkydi00LjU4YzAtLjk0LS4zOC0xLjU3LTEuMzEtMS41Ny0xLjI2LDAtMS43Ni45My0xLjc2LDEuOTV2NC4xOWgtMS45MnYtNy42OFoiDQogICAgLz4NCiAgICA8cGF0aA0KICAgICAgZD0iTTI3Ljc0LDUzLjUyaDEzLjg1djcuMmguMThjMi45NS01LjQ1LDYuODMtOC4zMSwxMi45Mi04LjMxLDEuNTcsMCwzLjMyLjA5LDQuNjIuNDZ2MTIuNjVjLTEuOTQtLjU2LTMuODgtLjkzLTUuOTEtLjkzLTEwLjUyLDAtMTEuODEsNi4xLTExLjgxLDE1LjA2djE4Ljc1aC0xMy44NXYtNDQuODlaIg0KICAgIC8+DQogICAgPHBhdGgNCiAgICAgIGQ9Ik0xMzUuNDQsNjguMDJjLTEuMzgtMS45NC0zLjk3LTMuNDItNi44My0zLjQyLTYuOTIsMC0xMS4wOCw0LjYyLTExLjA4LDExLjM2czQuMTUsMTEuMzYsMTEuMDgsMTEuMzZjMy4wNSwwLDUuMjYtMS41Nyw2LjgzLTMuNDJsOS4xNCw5LjYxYy00LjM0LDQuNDMtMTAuNzEsNi0xNS45Nyw2LTEzLjg1LDAtMjQuOTItOS4yNC0yNC45Mi0yMy41NnMxMS4wNy0yMy41NSwyNC45Mi0yMy41NWM1LjI2LDAsMTEuNjMsMS41NywxNS45Nyw2bC05LjE0LDkuNjFaIg0KICAgIC8+DQogIDwvZz4NCiAgPGltYWdlDQogICAgd2lkdGg9IjExNiINCiAgICBoZWlnaHQ9IjExNCINCiAgICB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MC40OCA0OC4wNSkgc2NhbGUoLjQ4KSINCiAgICB4bGluazpocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQUhRQUFBQnhDQU1BQUFBemlYZW1BQUFBR1hSRldIUlRiMlowZDJGeVpRQkJaRzlpWlNCSmJXRm5aVkpsWVdSNWNjbGxQQUFBQU1CUVRGUkY5NjZSK3NleHo4M1IvUHo5OEpWdVZDd2pyYTYyc21wTnluVlcwSTF0dExuR3I0ZHlqVTQzN3RMSEJRSUpqb21TYm14ejFOamc1dVhyenJpdCticWlOQ2NxVTBwTWNrRXhqblJ1clpPSWtaYW5jRkZJbUdaUnZjUFVqVmhFOWFOKzdacUdtcWUzejY2WTYrdnhjSWlaYzNlRHpZUmZMeE1Uc1hsZTJKcUU4dC9SMmVQc3U2T1Y4ZXJyNW9WanBsMUNYR2QyVmxaZEZSSWFOelU3eDhERGczNkc0TjNpSkI0bGZXTmM4dkgyUUVSTjNwNTFaRjVqbzZHbFRUdzZBQUFBYURhREdBQUFBRUIwVWs1VC8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vL0FNSjdzVVFBQUJYd1NVUkJWSGphMUZ1SmVxSkl1RVVDc2lvcXNna2lha1EwQm1WUlhNbjd2OVU5ZjZIcDlIVFNQVDA5Mzl4N3k0N3BHSlBEdjU5VFJiaTMvNFhGL2Y4SDlZS2o5aCtEYm56SGNRSnQ5bCtDQm83b0o1cWlYTFQvRHRSM1JORVJ3eVRSa3VSZkFYMTZlK096N0szL2s3ZG9RSFNjRVA2OUpNbm1Yd0R0V1ZXWHJmM3B5L2NjSGJaaXgwbVNwUDV6VUR2djNsZCtMcCsrOG02UXhIRWN4QkljbkRoL0RIcDl4d1NxZFR0OG5ybHdxekRCdWx3dWsxamIvQm5vb1AwT3lKNnE2LzdUMEliSlpjSU5oOFBXY01ncDhaOWFXcjhidWN4eituUTJYcis3cWdiVFVZRFpHclphK0xqOG9sWi9DYm9uUElBdG5XM29MT21MNVpWL2ZKTlgyKzMyalphdVJ3L1ExbEJSL3N4U3ZnbW9XRzlUSVUzMUpmdkt2aWZ4VFZWTGdtM2ZSbklTeGZHbHhUQmJmd2g2dTdKZ1NvSkFXU0trVzhKY1dpZVd3N2QyeWZOOHlhdGx1eTJ2SnJHcmNhMFdkeEdHaXZ4SG9FWkJLRlU2bVhBVGpvdjFtQ0pjblpsL2paSEtEdzc5UGdHclVjUnhxOVdrTlZ6MXVOWWwraVBRUlUzdXRWSWdEcm5BVDFJSkRxNXN2bTBlM3ZZM3ZqOWc2M0FZbUJla0xqZkJSOFMxSmpQK0QwRG5OV3RGb2h3a0syNGkrNEdRNmdDdHpOTHN2L1hhL2NQcmdCNVlzd2lnVkRPVVM1eko4LzhjdE5jMEl5dElIRW5nVWdDbk15cWIvV2JXUHhpai9tRCtPbjlsUzRrbVEwNkFPMWd1SGZpZm92NGNkSDl2dXFsK1RJUUpjb2xMTGNxc3dyZHZwMEc3UHdEbS9JU1B1YkxpaGhQZ0Vtcm5jRGowZjRiNlUxRER0cHJHc0VVUkluZVJUNExJTXV0cXV1cHBzS2VZem9FOEdIaEtOSlFBaVo0MDdMd2Uxb2ZEVDFCL0JucXk2M3ZiRFlRSmg2SVJoRlNvVUVIVjBTN0svZE5yMlR1d1BPcnpxdXRyWENSSGtZSlU2cnkrVW5JaHpmNEJhRm0vdDEyZklhYnlKSWFaM2NJNFZPMzlhYzVmYXlvYXZyMi8ydDFjNHpqS0pvNDdVWkFINU9MQjc0TmVxMi9qSlJGa0tZVi90OVFVNit1aDJPeFBBL1ZhM0hpK2ZSOTlGV3U4Szg1a29LOER1TGovdTZDZTdoZmRkOWdxbnFTcEVBbGJzYW9xdTNkMGpkZFRmM1MrN2R2bjl3dXJqcHFiYURNa0Z1b0lLWVo4T3Z3ZWFLRHJUdjFoa05yVTBUbThhTmVWZDJ5ZjF2QnFyOGdXSDRZdDNxVUhaT2VKRmRMcEZXVjgraDNRTFg2OStNRzkzYU9qYjJWNnRhNTdwZmw2S3N2bnhhNnl2c2ZNQzc2UDNFSU5EWnI2SGZ5T3BWdmRBYm16MkZCcmxxM3AyNjIwZGNTZSticCtYZk9lVVJYNWgvRk9QUU5yeEFNVWRZc25tUG82ZVByN29Oc3dNZHFlYTJmTGZOa1FocTV0Qm40WUpKcTc2ZkQ5enJydmZUUXd6NWRpVHArN1JkbjBSdXJIVkRsLzIxSlQxM3Q3bzIyTVNxTmFMcXRsbDVCcmQyTmltdHoydkRsNGRRM1QvdUJXQzA3UVJjTHVkdHRrS3JXa1B1WFI2OThBN2IxWmIwWFhjbXozZGh2ZDJtM1ZycXE3aS9PaWN0V2IwV3QzZUpNM3kyditZRTJZQjdvc3k3SHNrSWU3bzVMdlk5d2REb1o3VXcvclg0TytoN0JuRUIrQVhZYjFnUWoyanZ0ZVpwYThhZDRXUlk2UU51OTJkQlFUZFE2SC9hZ0sxTk9wdkltaUdLNStXYWRnZXU4QSt4dlpXYXI3M3NmczlJdXF0b3RyTDdPdC9KeGxqYVdPSlBuVWxBV1owWXJpdkJqeFRTRlp5Uy9iWU5XMXZ1V2l4WnhidG8zcmR5VmhIMTFQTzFyRXVyTmR4ZDRwU3JJdXc5S0pyRFBRYzFFVjd6OXcvUlhvby92a29naDI0TGlCQzNOSGRmZGI3THJJSm0vVDNyaEY5NXoxN3BtMGxOTWtJUGR1RzB0SGl3OFh1U3pLdDdmMTE2QzlSK1FjUFVTUjVxSG1IdDM5dnZvQWlXKzZtNDFwZWxtZTdYYlZuU2ZLQXJHMlZMN3FFbjI5ZUM0KytLYldreURVUXdqWDQyZWdmc011clZDV0pUbEY2MG1PcnV0bTl6SUVjazYxQTB0TjA3aFc1MTIyYkNvWW9Bam9KQlhrdEVtazZ3T1VTazJFRGZDY3Mxd3V4YzBuN21VUnpaMkVMandOMFhzQ29GNEJhVG0rWlZWaUxhTG51WWEzOGR6eitkcXo3YnVwY3NxU0Z6T2VmWmt0bWxoM0NRZUsxVUVGTDhVbExmOUhVTHJBdkpaVFVrR0NKS1c2NkI2UEdKTmliWVVCTFFmWDY3dXVnUkVUaEdIZ08wM2lPWmg1Tk4wYlE3dFZVZGhBWTRpaXBDaHBMSk90REpiL0t5aFBMTUdTaUFkeFhCQTY0SDJocXgzUjJFUkhWbElsRW1MSldWWkFQU1p1a2dTSmNra2NrUkk1QldHSVpTbXNXT2ZLS3d1QWFOeG9HUk5GaUdHQ3ZDWGxpbGN1UDFqcTVzdktDUVRHYytJa25naXlibmhlRFkvSEFxTStzRDhVcld1UE5oYVNpeEpMaWVhSElVeEZZMGhscXpoVDJKZGRnb1J0empZYWNvbTd3ZyttV3l4ZDE3Zk9ENkNsdGF6RVVBYmpJQTdHVFNKWlYyNmJhM2NwcGdJUlM1QnRKWFVzMy9hVEpGWXVsd0RHNm9FQ1c1TklrUFB1YnRjdEtwZ0t2K29oVUlnRXIxejg1RkJJSlZrbTNCOUIzMVN4V2pvb0FDNUprWTFwS2trYnowTlNMMlZZQ3RUZ0tFZGlYZHQrSUYwbUY1S2psMWk3QkdpSFlnYm9ZZ2ZmWWhndW5ZdXB6VllyR1l4cEZSRUxGdENZVWNVd2R2TURxT3RieXhwY0tIQUN4RlZJWlhualh2SGFNazRURFc1YXdWLysyYTRkSFpnVG92SWNQZ2ZYTER0YlZZNGVoWnEydXI2eWJzM1dMUzdha3J4aDFIc2l3VXdDZGJTL2dwcHU2V2FpdjRwalB3VlhqNkkwZFYzL1dPZkxNSW9DbDRoMGF5aDNlNzZ6VlFEWjZrQStUT0pMSEp5TDg3azZuM2RFbHBZMXYrNnMxendDeWZLQXdRb3NwTnV0by8vb1hxUGNHNTRmS3BUQWdoQU5vMG1DWHV2V3RSUnhGS0FKcmx3cE1sL1U0d2tUdndRYUtFbEJ3NmtxbWk3cW1qTnozVEpicllnd2g0b2J0VGlKcUkvajZKK0JRbkQyYjZVM2JLSHNZdlJ3amdPbTRibXVwMUE2Y0NUSVhIc1VPbzZDek9wMFdzaG5BUXpHM1gxcmxKYTMyV3htRzJYWUdhWUtQQlA1a0FhVXk0VHFiRDRCUGQzSzhsQjJPaDBUR2NCRnc0MnJhWjVwbXZ4R0FTS29kTXI1MWlKMFJGbmhWakRVYzVWSVZ1TE43V1k4V2wraGJUYmVNWXdWWEtVV01Sb2NDYlNWQmxUNTh5RitLeUZPekU3TDdLdzdwcm5SRE9xMGZLZFRhcmlHTkVKbUZJWGhvczFFaVJzUm40ZUtFMHp3aExGNm55MzUwWnpCLzNJY3c3MFJ2WVBqSkllMXd5K1l3Mmxjdmh3R0IzTTJuTTFtNWNvNHdsZUFYSGY0bFl6TXhhL1J6dXJZR0tFOVVlWlMxSVJrMVIrYzVvZCtlZTFtV1czWHR1YWl4MHR4b2lqYUNzbW9SQmVKVUpVdjZVcS8zWDhaRERxR09TeG5HODJsT2RicEFMWlRWdGwxQm9jQzg2YnlIbEtLeFJoMTcyeWVucDZBeXF1VlpSK3RIRjNRMTUxQVJ2K1FFVzlKbHRDSVJPZG54QXlvaDVlWC9zYVltWjdySFQyekxEc2xQRzI2NTd6cTJVVTFWc2VEUTF1VWFFZURzbE9RVElDdWViNDAzQ0E1TnRMU1BzNDBielh6YUVaaVpNbC94ZndMNkx4VXdSd0hmQjg2RENObUR6Z1RtZUVaWGkrcjhxcmE5Zm5UNmVscHBrWFVvVmZ4VUZISTBGbm9vdmRqL2xYTHdyZTZkWDMwTkg2MlNSQjlqSis2VzdWL3ludFZsVEhJVXQzMGFxczZlckRZY1AyNnNFREgwTkIzaHllMlRxdmhTb3VpNFVxWm5aNWVlVTEzS290NnZHTlY0TWwxN1dQWWU3UE5iSGE1ZEZ6azlFOHQ1VzhMdzdpcDdkRiszME1WRkVlVXFWOWJqRDBVVnp2UFRnM29Vd2R0RVI3V3ROUFQvQlRRM0VLZmR6QmxpU05ZUG5xS3R2Rk1OSWsxaG1QMzUyUzdiZXozeHQ2N0xXeWJoRXB1Kzc1ZDRCY0NFd3F4cU45Qm56b0srbUFDTytkekx4U2I1VGkrWHVQTlN3dHlBRUdabWEwT28yL0dXL3RyMEhKSzIzeUdiZDJaU0JlcUxMZnd5N29VVUF1dGJ2QUFmVHFaRy9PRU5VYzRuVHNvOVFBeUZhZys2MHdNc3JoZWV3dWovUVZvK3dhcU93YXZQNytMTlNhTi9EQXZ5RkxTUi8ybjA5M2EweE5CbXNmYXNoamtrbjB3bHJKYzFzZWpPOHNZNUc2eDM0OUd4cWo5S2VpWU1HbXZyN3hWYkdlWEhBdzBzWlljbjB4bFYyTHo0M1lEQzh5QjU0dmZGcU5HRFJ1cWJDMXJtdkYxc1RjTVl6U2RqajRGVmFGZXhoQm1RTDEyaThMeTZ5cGZHQ2dGMGJsYzdPcGhQUmlKZlpoRGdmS3E2dEVSUldPZFE0cVdIa1JZc082ZTJ1Mk5FUzNDL1F3VU9tSU03OUpxVjlXQmg0QXdOa2RmaHlybEFnTE5IN3c3bjZxSWZhOHV3cG93cWFHREFtRjRTVnNRZFJCaW1Oc3dXdGc1bWpKVW1NcC9DZ3FkeGpEUlgzTGIwelNhbGxLb0I1TUU5bElHbjVIVTFrTjIyNW5KZXpVQ0tvbjZWazlJenlpeEVtOFpzN1pJbXhTOS9mUG92cVl3NlVmUVBvRzJDUlZ4dmJsZ1Fub2krWlNaRHFaWlhoTW9PSWxkRUI4eTJ2dmJlbzFabElpNjZDU1NwTkFPa3BiRTZIb0JtSEx0MUNMRTVIbG53RUs0Rm9rMGJYOEN5bFB5dHB0Y01tOTdWNi9ocitYU0laV3QxNVZQb0VXMXl6SzdleTFCU2c3ckFXYkJUSGRDWlhPNWNJVHF1aXNNbnhXa1MxMURFSnp0YTQ4U2w5YW9yYXFmeExUMHRCdnRqWmQ4cHpRM3FEN1JkOEl0TkRicGhqUW9XSU93eitCaEN4WENmbzNoODhwM1RFMHJEeDN3Vll3N1VMY1doc0FsT1BxT0RkNElPYmt6UmdzRFBvYWhhbHY5SHJRTityVkVaQ1JOYTBOcWw1aitTRm8vcEcxMCtBdmpXemlDd08vT2l5TEw5aXBmZHNpM0dMVm0yZXAzNXFBbFF4cnFqSEFPNDlCYUZpSzZwNTMxakpHeHdLUFgyL1dNNlhmdTNkUHhSOFg4S0VtYWg2aDZybFA3b1IvS0V3eC94Y2Y0VDdsemxWdUx2TW9XdUt4T3g5TVViYjMyVEg1V3p1ZkRWdFFaZGdnUlQ4UEVGeTF5YjE3WUFMVEowZFJKUC9SOWp1bCthQU1SMHcrZzhLV2tsWjVmQnduNnVBSzRZWlRBQ0ZtSzdJeGF4ZUptbHFaRWJuZEFvRG9kalIrY09oMmFyV0NBREZUeFJlUlJ2dXpXMmRVU2RhcGs2bG5JNXZ3YktLdDc2RkpFemhjbDBFL0pjWDFIaWFIVFpEYXBJd3FxbkE2aEFuUEx1SlhKTnBiQVFaWlc0YTFMalQvTTE4VDdRQUI3RVRqaUtnbHR0RVpxUnFnbmxLOS83eDlrVy8wQVpWMDExK2tRSkt5aEZGTlpjcHp3SWllKzR3dU15TlBPUEJlMWpGNkZ6UEFDQlZjaHk3UXhzSFJuM3FiUHY5SmJnS2ZoVXlUWlRzMDZFdnlLcHJGRkZiQkJ3SGFudTk5QWFlYlhBZ2oxQktRR1drZUtIVDFPRWo4SVdhUlNPa0NMdU03K2ZOdmJsaU9CR0c2bGxBNHVxcTdXd3pqeERoM2E2VzFSN3VxaXhicGdUbHhYcE0xRW5WVEZkdHVBNWcvUXZFQ25GZGxSQTBjblBuR2F4cm9neFhxUVVKQWlGM0dWaDUyc2w1OTc2S3hTR3FHTXdENzFycnNFdlJoN29STWsyMjBRYXNOaFNQMmVUc2tzSklqRDlJUUVLWWIvMUUwVHpScFFOTGpDc2h3bVBlaThyRVY3OVJKVVNpaEpkSWdWdVhUYXNyS0tibVZUdjVkbEtBOWhDR0VuV2phdW53MFhTMndZTlcwMHNPMVFSOXBxRHVVSkZUcFNRQkx2ZFB6aDNoeis5VW1iU0NIcEpPaVl5VVc0Z0xDR0Y4YnM4YlN5cXN3d3psMnlWQllnYkNiSFdvSXFyZTdiQzhzbWJzdnUvVkU0Y29DcmxsT0lSTlNGSk1YTkJPaGFEMHNSVVN1RWQ3WFlCeWl4Nk10Rm1NUXhrblJMeDFsSmdDS0ZEZ1dGZ1JreXlVUmhHMGkrMUd5d0FJTUMyQXkwWnFwbDV4cEFPcFhoMXNGYkV5bG1NeHFQUjhsWWVWMEVjRzNDU2ZBdWxGTXNUeWFYV0VaY3Q4Mk9CUzZzMkZXTk1KTkpXK1BOd1ZaL2JONHd3c0pBRzh4cVorenFNS1EyaXBraCtXRVFTR3d3NWcvM3ZoVklYeXVBUUx3TUorUmtUcEFGa29GeFRCS2F0aXdjc2FvV2oxMXNuNXZZY3VRdksydjVBQ1hVaGpjMHUwdm4vWFI4cldBK1hJdHF4N1FOd3lYYmpMSWVIV2xoVlZZZHhKZEdkSklkNlFYNmVSTHJ5Q1pvZzIwb0ZrQTgzL2Z4bGx4d3RHbEhxM28zOU00ZWdKclRtVlYrZlo2cUwwYmxPRnVXdUQ1eDA0cjl5SWVHYjd3ZFhlL0NjZXhFRzkxQmVWcVR0cGUybDVpV0hHTEc3RWJWM2JJNG9UUzRjNlp1amZKb3hqYitGVDY5V0tEUmoxLzZxaTA2UjdZRkZZUyt5SWlIL1pmUk5rVDNXYSs1aWFBb0hjaVQxdkFDVTQvSjVaSmVKaElBcmtiM2pzcDZVZlc0OTZIQ3kwUTZ5ZEtxenFzcnZMc3dwdXA0M08rUERkY0Y4VDZHdGZYTnp1L29Tci8vK3VEU29KY3c5Uklmdy9CeU9RYVhBQUFGKy9lK04xbFY5KzNSNnN4MkFhMGxzeFQ5ZzBMNlBKcU8rMk8rRDQxaU9QQUNoTW41N2ZvSlIrTDdjN0JLQW1UODByeE1MdUJIOGJIeTQrQytwL2tOTmFjb1U1WG1kdStlU3hicGo2NkZ1anFEZFpLcDQ3R0tOVmFOWTd2TmYwRzJDWlRFNXB6eGFOTUxrQVJTQWliaTN6MTVQbjVBaGNjSnhONHYySzVpdnZ4MmlsTXNubzBSQXgwM3lPMHZRUTlnc3d4MThESWZ6RTk5STNEQ3hMZlA5ZnVKVDE1ZjN6ZFdhUXMvcC9CaEZSODNoZWw5UkxBWjZydTU2bGRhNW9YY1M3NmQ5M20rUDloRHpXZEZRZWNWUlhOSUFKbGRuSXQzeFVIUHUvMStzY2pPM2UvWGVkSHdvcW42c1BWTDBMdWxpT25nQUJwVkxMc3NiZ1dBenRXOTZxKzdhMk5pWTI3VzIrOHorcW9XUDRKYVpQOENaRXhWNzZEanIwQUhnMEZqNnVuMGNyZ3RLb1ozUHU5R3p4bEVoaFpZZE1oRXUzSUZqWDNMS25ibmU0ZW9NUkdENzB6ZDdSYWtKOTVOSFh3RmVocXdIR0kxTStnWHVRRkI4THpMbnArZno3N0N0VG96ZHZOS2tUSHQydDB0ZHNVanA0WVRqQk5KdDdQejR4d242OEZVeEpWTUplQ3Y5ZWtjVWIwWDZvdTZHNDNIaEpvdG5oTmhBaExLdGVxS1lObFJJcHJGQXpLdmFudzdvcEY5dkZLQW9haTcxWFczMnpNdHdkTHBaMHA4OE40ZDVxTVJPb282aGFrN0pZM0QxUXBzV205dTFQbHVRVHRrUjRES1JIUlN2OWozZXIxckx5dXlYVzhQVEJiVXR2clRqWTU1MHgxTzh4ZVZ3cUZPcDg4OWJ6Z0VRVWxiMFZCeWdKcFZIMitLT2k5NjJWNmJKSW9pQ0xFd2tZMmlBSzI1d3Q1c3Q1aVNwZXBmMCtqSFU4VVRrL1NubHliODArblVVNFl0MEs1V0ZBVkQyYkh5OHdpLzhORUg4cXhYRmRZdGpsZWdBQ25ZbFp4UStxRXRBYmJIU3BVdys3ODZ5aVM1TzUrUHA5UCtDeHIyMUpXaWlJWVBCc0FLZEMwdlJ0UG4zZm0rejlyTjl1ZXF5cWJ3NjRSclFYLzR1a1JiTVhTRHdHMXhKdEhFcnYzWDU2ZnovdURsWlF6TWwvNjRQd3Ezc1Z3bjNMb3pKRUhqNTR2cGFMYzczejJNbWltc1JkdE42VjRPTGlXMjZmZ05GYXJhN2NXSSt1NFB2djNxcEJnZGFUeCt3ZUtETU9ZMGFidUNTZ0h1U2wvQVRnSnRNSkV6VmxzMVFxRTFoR2NGUVF2Q3JkNTh6NnIzMmEycFVmN3Zub2tqZFFuVVM2UVVCZG9heWttRVo2bkIzRkZUeUsxc1lSanQ4L25xTy9JazlmMmtPYzdVbDZ5Z3JQeTJNQURJajhkLyt5RCtHZVB3cGIvUllnbDBzOVhwck1JQWdYMUdBVDAvVDlFdGlxcm9qVzVJenR2SWtFVmZTSlhqc0xubm8ySHl1VlczK1ZHYjdPei9mZEJuU3JzZ0JuVWt6TTU2R0VmRFZSdHdZRDlROUx0aVI1anQ2YTJkYkVVcmplbUFnNk5UdWkyek5MZHNWUzBKay8vN3R4eE1uNmN2L0NhQXBnbFMybVltbWFLczJrMFZZZTFZM1dOT0dwbHZkWmMxYmJGeUhOa2FMaG5WTENDZEQ3UzNlZnFObXl1ZVVXT2VRbHNyMjlVclJQZVFTNE9vL3pLblNLTTk3cWJJTlFxWXdmcHdUcWVvNEhSQ3JEZTdsM250am4vL2ZpUUVicW9sRjkwSlFqMGlxU2drU2ZtQ0ltNWdSeWhpdHZaNVU1aDBqRHFNQWw5c1RubXIrdmFQN3J5YXFyU0xGTk5KTDRjeVZBTHo1WDBSMCt1L0hBaDEwUkQzYXFsTEFVaWZXRFVIdkQzdkg5N3VwY1ZLbk1RUzdkSmRsRXZDTjRCOUJxclN2dnNMMk42MUdlbkFxcXBtMTVKdHcxaTlmM3FQV1p5RTZPU0pMNEdlWFRZOGYzZHBuNkxhWjdkc2dHRmFPYnVCcEFIRGc1NnE5KzJGM3dmdDZFR1FRSVlFWVhDWjNia084bGZ0cTBoaUFzZkhqWEFhMUc0RFMrWlc5Ui9jckJna2poL3FrRitYdDN1eGpLY3FtM2dqR0U1QmZhSE5mb2JEckh3NCtJOXVRRjFyZFA3TmppQnBvck4rcEZKUFl2U1JVQSs5d21xMnZSa2tsbVgzeWorOHYvZjFZNTlxMXU1NTk2QWFRRlhkd3FvZWVDQ3B0bkVyLzgxYjR1K1F6OU9QeFBVd1dPenRvbUFVc1NxeXZiRTVIRTcvOG4zNDdiZnBaM2ZlMWRCSWxYWGVreWo2RC8vaXdLMkwvWC8vQngyMy85Ti91dkkvQWd3QTFYYjJSRGsrNUFBQUFBQUFTVVZPUks1Q1lJST0iDQogIC8+DQo8L3N2Zz4NCg==";
 const STORAGE_PREFIX = 'kassa-kasopmaak';
 
 function eur(cents, sign = false) {
@@ -1468,7 +1626,7 @@ function buildLeftColumnHtml(sc, extraTotalsHtml = '') {
             </div>
             <div class="receipt-box">
                 <div class="receipt-head">
-                    <div class="shop">WESTPOORT MARKET</div>
+                    <div class="shop">ROCVA RETAIL MARKET</div>
                     <div class="meta">MBO Retail · Kasopmaak Einde Dienst</div>
                 </div>
                 <div class="receipt-lines">
@@ -1551,13 +1709,13 @@ function showMenu() {
     G.running = false; G.paused = false; G.boss = { active: false, done: 0, total: 8 };
     renderHud(); $('stage').innerHTML = '';
     showModal(`
-        <img src="assets/logo-westpoort.png" onerror="this.style.display='none'" alt="MBO College Westpoort" style="width:88px;height:88px;border-radius:18px;box-shadow:0 10px 25px rgba(15,23,42,0.16);margin-bottom:10px">
-        <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:#dc2626;margin-bottom:2px">MBO College Westpoort · Retail</div>
+        <img src="assets/logo-rocva.svg" onerror="this.onerror=null;this.src=ROCVA_LOGO_URI" alt="ROC van Amsterdam" class="rocva-logo-menu">
+        <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.14em;color:#E4002B;margin-bottom:3px">ROC van Amsterdam · Retail &amp; Ondernemerschap</div>
         <h1 style="font-size:34px;font-weight:900;margin:0 0 4px;color:#0f172a">🧮 Kasopmaak PRO</h1>
         <p style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:#ea580c;margin:0 0 18px">Kassalade tellen · Kasbegin & Z-rapport · Kastekort of Kasoverschot</p>
 
         <div class="mode-cards">
-            <div class="mode-card" style="background:linear-gradient(135deg,#2563eb,#1e40af)" onclick="startGame('classic')">
+            <div class="mode-card" style="background:linear-gradient(135deg,#ED1A3B,#C10D1A)" onclick="startGame('classic')">
                 <div style="font-size:34px;margin-bottom:6px">🎓</div>
                 <div style="font-size:19px;font-weight:900">Klassiek</div>
                 <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">10 levels met oplopende moeilijkheid + <b>eindbaas</b> in level 10 (${settings.lives} ❤️).</div>

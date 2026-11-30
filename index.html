@@ -3,123 +3,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Kassa Trainer PRO – 5 zelfstandige HTML-oefengames voor MBO Retail (MBO College Westpoort): Wisselgeld, Aanslaan & Kortingen, NIX18 & Biljetcontrole, Kasopmaak en de complete Winkelpraktijk Simulator.">
-    <title>Kassa Trainer PRO – Kies een Oefening · MBO College Westpoort</title>
-    <link rel="icon" type="image/png" href="assets/logo-westpoort.png">
-    <link rel="apple-touch-icon" href="assets/logo-westpoort.png">
+    <meta name="description" content="Retail & Kassa Games PRO – 6 zelfstandige HTML-oefengames in ROC van Amsterdam huisstijl: Winkel Rush, Winkelpraktijk Simulator, Wisselgeld, Aanslaan & Kortingen, NIX18 & Biljetcontrole en Kasopmaak.">
+    <title>Retail & Kassa Games PRO · ROC van Amsterdam</title>
+    <link rel="icon" href="assets/favicon-rocva.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="assets/logo-rocva.svg">
+    <link rel="apple-touch-icon" href="assets/logo-rocva.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --roc-red: #ED1A3B;
+            --roc-red-dark: #C10D1A;
+            --roc-ink: #36404D;
+            --roc-muted: #52677F;
+            --roc-soft: #617993;
+            --roc-bg: #EAEDF1;
+            --roc-light: #F4F5F7;
+        }
         *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
             min-height: 100vh;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
-            color: #0f172a;
+            font-family: 'Figtree', Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, var(--roc-light) 0%, var(--roc-bg) 100%);
+            color: var(--roc-ink);
+            border-top: 6px solid var(--roc-red);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px 16px;
+            padding: 26px 16px;
         }
         .portal {
             width: 100%;
-            max-width: 1080px;
+            max-width: 1120px;
             background: #ffffff;
-            border-radius: 28px;
-            padding: 30px 28px;
-            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
-            border: 1px solid #e2e8f0;
+            border-radius: 26px;
+            padding: 32px 28px;
+            box-shadow: 0 24px 48px -12px rgba(54, 64, 77, 0.16);
+            border: 1px solid #d5dce4;
             text-align: center;
         }
-        .logo {
-            width: 84px;
-            height: 84px;
-            border-radius: 18px;
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
-            margin-bottom: 8px;
+        .roc-logo {
+            height: 76px;
+            width: auto;
+            border-radius: 10px;
+            border: 1px solid var(--roc-bg);
+            box-shadow: 0 8px 20px rgba(54, 64, 77, 0.12);
+            margin-bottom: 12px;
+            background: #ffffff;
         }
         .eyebrow {
             font-size: 12px;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: #dc2626;
+            letter-spacing: 0.14em;
+            color: var(--roc-red);
         }
         h1 {
-            font-size: clamp(28px, 4vw, 38px);
+            font-size: clamp(28px, 4vw, 40px);
             font-weight: 900;
             margin: 4px 0 6px;
+            color: var(--roc-ink);
         }
         .sub {
-            color: #475569;
+            color: var(--roc-muted);
             font-weight: 600;
-            font-size: 15px;
-            max-width: 680px;
-            margin: 0 auto 22px;
+            font-size: 15.5px;
+            max-width: 720px;
+            margin: 0 auto 24px;
         }
-        .featured-card {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #ffffff;
-            border-radius: 22px;
-            padding: 22px 24px;
-            text-align: left;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
+        .hero-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
             gap: 16px;
             margin-bottom: 18px;
-            box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.35);
+            text-align: left;
         }
-        .feat-info { flex: 1; min-width: 260px; }
-        .feat-tag {
+        .hero-card {
+            border-radius: 22px;
+            padding: 22px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 16px 32px -10px rgba(54, 64, 77, 0.30);
+        }
+        .hero-card.rush { background: linear-gradient(135deg, #ED1A3B 0%, #B80924 100%); }
+        .hero-card.sim  { background: linear-gradient(135deg, #36404D 0%, #1F2933 100%); }
+        .badge {
             display: inline-block;
-            background: #facc15;
-            color: #0f172a;
+            width: fit-content;
+            background: rgba(255,255,255,0.2);
+            color: #ffffff;
             font-size: 11px;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            padding: 3px 9px;
+            padding: 4px 10px;
             border-radius: 999px;
-            margin-bottom: 6px;
         }
-        .feat-title { font-size: 22px; font-weight: 900; margin: 0 0 6px; }
-        .feat-desc { font-size: 14px; color: #cbd5e1; margin: 0; line-height: 1.45; }
-        .feat-actions { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
+        .hero-title { font-size: 22px; font-weight: 900; margin: 0; }
+        .hero-desc { font-size: 14px; opacity: 0.93; line-height: 1.45; margin: 0; flex: 1; }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
             gap: 14px;
             text-align: left;
         }
         .game-card {
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
+            background: var(--roc-light);
+            border: 2px solid #d5dce4;
             border-radius: 20px;
             padding: 18px;
             display: flex;
             flex-direction: column;
             gap: 9px;
-            transition: transform 0.14s ease, box-shadow 0.14s ease;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
         }
         .game-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.14);
+            border-color: var(--roc-red);
+            box-shadow: 0 14px 28px -8px rgba(54, 64, 77, 0.14);
         }
         .icon-wrap {
-            width: 50px;
-            height: 50px;
-            border-radius: 14px;
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: #ffffff;
+            border: 1px solid #d5dce4;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
+            font-size: 26px;
         }
-        .game-title { font-size: 18px; font-weight: 900; margin: 0; }
-        .game-desc { font-size: 13px; color: #475569; line-height: 1.45; margin: 0; flex: 1; }
+        .game-title { font-size: 18px; font-weight: 900; margin: 0; color: var(--roc-ink); }
+        .game-desc { font-size: 13.5px; color: var(--roc-muted); line-height: 1.45; margin: 0; flex: 1; }
         .btn-row { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
         .btn-play, .btn-dl {
             text-decoration: none;
@@ -131,86 +150,97 @@
             transition: transform 0.1s, filter 0.12s;
         }
         .btn-play:active, .btn-dl:active { transform: scale(0.96); }
-        .btn-play { color: #fff; }
+        .btn-play { background: var(--roc-red); color: #ffffff; }
+        .btn-play.white { background: #ffffff; color: var(--roc-red-dark); }
+        .btn-play.dark { background: var(--roc-ink); color: #ffffff; }
         .btn-dl {
-            background: #ffffff;
-            color: #334155;
+            background: rgba(255,255,255,0.92);
+            color: var(--roc-ink);
             border: 1px solid #cbd5e1;
             font-size: 12.5px;
         }
-        .btn-dl:hover { background: #f1f5f9; }
         .footer-note {
-            margin-top: 20px;
-            font-size: 12.5px;
-            color: #64748b;
+            margin-top: 22px;
+            font-size: 13px;
+            color: var(--roc-soft);
             font-weight: 600;
         }
     </style>
 </head>
 <body>
     <main class="portal">
-        <img src="assets/logo-westpoort.png" onerror="this.style.display='none'" alt="MBO College Westpoort" class="logo">
-        <div class="eyebrow">MBO College Westpoort · Retail</div>
-        <h1>Kassa Trainer PRO</h1>
-        <p class="sub">Oefen elke kassavaardigheid los óf combineer alles achter de kassa in de Supermarkt, Kledingwinkel en Snackbar.</p>
+        <img src="assets/logo-rocva.svg" alt="ROC van Amsterdam" class="roc-logo">
+        <div class="eyebrow">ROC van Amsterdam · Retail &amp; Ondernemerschap</div>
+        <h1>Retail &amp; Kassa Games PRO</h1>
+        <p class="sub">6 zelfstandige HTML-games in ROC van Amsterdam huisstijl — direct te spelen in Canvas LMS, op het smartboard (touch) of op mobiel, tablet en laptop.</p>
 
-        <!-- Eindgame: Winkelpraktijk Simulator -->
-        <section class="featured-card">
-            <div class="feat-info">
-                <span class="feat-tag">🏪 Alles-in-één Eindgame · 3 Winkels</span>
-                <h2 class="feat-title">5. Winkelpraktijk Simulator PRO (Supermarkt, Kleding & Snackbar)</h2>
-                <p class="feat-desc">Sta achter de kassa bij <b>🛒 Westpoort Market</b>, <b>👕 Westpoort Fashion</b> en <b>🍟 Snackbar De Westpoort</b>! Help klanten van begin tot eind: aanslaan & korting → NIX18 / UV-biljetcheck → afronden & wisselgeld → kasopmaak.</p>
-            </div>
-            <div class="feat-actions">
-                <a class="btn-play" style="background:#2563eb;font-size:15px" href="winkelpraktijk.html">▶ Start Winkelpraktijk</a>
-                <a class="btn-dl" href="winkelpraktijk.html" download="winkelpraktijk.html">⬇️ Download losse HTML</a>
-            </div>
-        </section>
-
-        <!-- 4 Deeloefeningen -->
-        <div class="grid">
-            <article class="game-card" style="border-top: 5px solid #059669">
-                <div class="icon-wrap" style="background:#d1fae5">💶</div>
-                <h2 class="game-title" style="color:#059669">1. Wisselgeld & Doortellen</h2>
-                <p class="game-desc">Contante bedragen afronden op € 0,05, bijgepaste bedragen en cadeaubonnen verrekenen en doortellen vanuit de kassalade.</p>
+        <!-- 2 Hoofdgames: Winkel Rush & Winkelpraktijk Simulator -->
+        <div class="hero-row">
+            <article class="hero-card rush">
+                <span class="badge">⚡ Nieuw · Top-View Actiegame</span>
+                <h2 class="hero-title">6. Winkel Rush PRO – Run de Winkel!</h2>
+                <p class="hero-desc">Hectische top-view mobile-game! Jij staat alleen in de winkel: tik om te rennen, neem leveringen aan, vul schappen, geef advies, dweil vlekken, stop winkeldieven en reken razendsnel af voor fooi &amp; Rush-bonussen!</p>
                 <div class="btn-row">
-                    <a class="btn-play" style="background:#059669" href="wisselgeld.html">▶ Start Wisselgeld</a>
+                    <a class="btn-play white" href="winkelrush.html">▶ Speel Winkel Rush PRO</a>
+                    <a class="btn-dl" href="winkelrush.html" download="winkelrush.html">⬇️ Download losse HTML</a>
+                </div>
+            </article>
+
+            <article class="hero-card sim">
+                <span class="badge">🏪 Alles-in-één Balie-Simulator · 3 Winkels</span>
+                <h2 class="hero-title">5. Winkelpraktijk Simulator PRO</h2>
+                <p class="hero-desc">Sta achter de kassa in de <b>Supermarkt</b>, <b>Kledingwinkel</b> en <b>Snackbar</b>! Help klanten stap voor stap: aanslaan &amp; korting → NIX18 / UV-biljetcheck → contant afronden &amp; wisselgeld → kasopmaak.</p>
+                <div class="btn-row">
+                    <a class="btn-play" href="winkelpraktijk.html">▶ Speel Winkelpraktijk</a>
+                    <a class="btn-dl" href="winkelpraktijk.html" download="winkelpraktijk.html">⬇️ Download losse HTML</a>
+                </div>
+            </article>
+        </div>
+
+        <!-- 4 Gerichte Vaardigheidstrainers -->
+        <div class="grid">
+            <article class="game-card">
+                <div class="icon-wrap">💶</div>
+                <h2 class="game-title">1. Wisselgeld &amp; Doortellen</h2>
+                <p class="game-desc">Contant afronden op € 0,05, bijgepaste bedragen en cadeaubonnen verrekenen en doortellen vanuit de kassalade.</p>
+                <div class="btn-row">
+                    <a class="btn-play dark" href="wisselgeld.html">▶ Start Wisselgeld</a>
                     <a class="btn-dl" href="wisselgeld.html" download="wisselgeld.html">⬇️ Download losse HTML</a>
                 </div>
             </article>
 
-            <article class="game-card" style="border-top: 5px solid #2563eb">
-                <div class="icon-wrap" style="background:#dbeafe">🛒</div>
-                <h2 class="game-title" style="color:#2563eb">2. Aanslaan & Kortingen</h2>
+            <article class="game-card">
+                <div class="icon-wrap">🛒</div>
+                <h2 class="game-title">2. Aanslaan &amp; Kortingen</h2>
                 <p class="game-desc">Artikelen scannen met aantallen, percentagekorting (-20%/-25%/-50%), 1+1 gratis, statiegeld, emballagebonnen en retouren.</p>
                 <div class="btn-row">
-                    <a class="btn-play" style="background:#2563eb" href="aanslaan.html">▶ Start Aanslaan</a>
+                    <a class="btn-play dark" href="aanslaan.html">▶ Start Aanslaan</a>
                     <a class="btn-dl" href="aanslaan.html" download="aanslaan.html">⬇️ Download losse HTML</a>
                 </div>
             </article>
 
-            <article class="game-card" style="border-top: 5px solid #7c3aed">
-                <div class="icon-wrap" style="background:#ede9fe">🪪</div>
-                <h2 class="game-title" style="color:#7c3aed">3. NIX18 & Biljetcontrole</h2>
+            <article class="game-card">
+                <div class="icon-wrap">🪪</div>
+                <h2 class="game-title">3. NIX18 &amp; Biljetcontrole</h2>
                 <p class="game-desc">Leeftijdscontrole (NIX18) met Nederlandse ID-kaarten én eurobiljetten controleren via Kijk-Voel-Kantel en de UV-lamp.</p>
                 <div class="btn-row">
-                    <a class="btn-play" style="background:#7c3aed" href="controles.html">▶ Start Controles</a>
+                    <a class="btn-play dark" href="controles.html">▶ Start Controles</a>
                     <a class="btn-dl" href="controles.html" download="controles.html">⬇️ Download losse HTML</a>
                 </div>
             </article>
 
-            <article class="game-card" style="border-top: 5px solid #ea580c">
-                <div class="icon-wrap" style="background:#ffedd5">🧮</div>
-                <h2 class="game-title" style="color:#ea580c">4. Kasopmaak Einde Dienst</h2>
-                <p class="game-desc">Kassalade natellen aan het eind van je dienst, vergelijken met kasbegin + Z-rapport en kastekort of kasoverschot vaststellen.</p>
+            <article class="game-card">
+                <div class="icon-wrap">🧮</div>
+                <h2 class="game-title">4. Kasopmaak Einde Dienst</h2>
+                <p class="game-desc">Kassalade natellen aan het eind van je dienst, vergelijken met kasbegin + Z-rapport en kastekort of kasoverschot bepalen.</p>
                 <div class="btn-row">
-                    <a class="btn-play" style="background:#ea580c" href="kasopmaak.html">▶ Start Kasopmaak</a>
+                    <a class="btn-play dark" href="kasopmaak.html">▶ Start Kasopmaak</a>
                     <a class="btn-dl" href="kasopmaak.html" download="kasopmaak.html">⬇️ Download losse HTML</a>
                 </div>
             </article>
         </div>
 
-        <p class="footer-note">💡 Elke game werkt direct in Canvas (via iframe), online via GitHub Pages én volledig los als enkel HTML-bestand op het smartboard.</p>
+        <p class="footer-note">© ROC van Amsterdam · Elke game is één volledig zelfstandig HTML-bestand voor Canvas LMS, Smartboard &amp; Mobiel.</p>
     </main>
 </body>
 </html>
