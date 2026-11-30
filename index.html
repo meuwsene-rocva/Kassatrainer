@@ -10,7 +10,908 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <style>
+/* =====================================================================
+   KASSA TRAINER PRO – MBO College Westpoort · Retail
+   Vanilla CSS Design System (Smartboard, Tablet & Desktop)
+   ===================================================================== */
+:root {
+    --bg-top: #f8fafc;
+    --bg-bot: #e2e8f0;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --ink-soft: #64748b;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --orange: #ea580c;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --slate-dark: #1e293b;
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
+    --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--bg-bot);
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 1680px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 50px rgba(15, 23, 42, 0.08);
+}
+
+#fx-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 180;
+}
+
+#damage-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(220, 38, 38, 0.26);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 170;
+    transition: opacity 0.14s ease;
+}
+
+/* Top HUD */
+.hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-light);
+    z-index: 40;
+    flex-shrink: 0;
+}
+.hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.hud-pill {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 13px;
+    padding: 5px 13px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    min-width: 72px;
+}
+.hud-pill .lbl {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.72;
+}
+.hud-pill .val {
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.hud-pill.blue { background: var(--blue); color: #fff; border-color: #60a5fa; }
+.hud-pill.orange { background: #f97316; color: #fff; border-color: #fb923c; }
+.hud-pill.dark { background: var(--slate-dark); color: #fff; border-color: #334155; }
+.hud-pill.urgent { background: var(--red); color: #fff; animation: pulseUrgent 0.45s ease-in-out infinite alternate; }
+@keyframes pulseUrgent { to { transform: scale(1.07); } }
+
+.icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    font-size: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s, background 0.15s;
+}
+.icon-btn:hover { background: var(--surface-alt); }
+.icon-btn:active { transform: scale(0.93); }
+
+.hint-btn {
+    background: #facc15;
+    border: 2px solid #eab308;
+    color: var(--ink);
+    font-weight: 900;
+    border-radius: 13px;
+    padding: 6px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s;
+}
+.hint-btn:active { transform: scale(0.94); }
+
+/* Boss Progress Bar */
+.boss-strip {
+    background: #fef2f2;
+    border-bottom: 2px solid #fecaca;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--red);
+    flex-shrink: 0;
+}
+.boss-track {
+    flex: 1;
+    height: 10px;
+    background: #fee2e2;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.boss-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #b91c1c);
+    transition: width 0.3s ease;
+}
+
+/* Main Workspace */
+#stage {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 16px;
+    display: flex;
+    gap: 14px;
+    overflow-y: auto;
+}
+
+/* Solo POS Layout */
+.pos-layout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(290px, 370px) 1fr;
+    gap: 16px;
+    min-height: 0;
+    align-items: stretch;
+}
+@media (max-width: 920px) {
+    #stage { overflow-y: auto; }
+    .pos-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+}
+
+/* Customer + Thermal Receipt Column */
+.left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+.customer-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.avatar-badge {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #eff6ff;
+    border: 2px solid #bfdbfe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    flex-shrink: 0;
+}
+.speech-bubble {
+    flex: 1;
+    min-width: 0;
+}
+.customer-name {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--blue);
+    margin-bottom: 2px;
+}
+.customer-say {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+}
+.step-pills {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+.step-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    color: var(--ink-soft);
+    border: 1px solid var(--border-light);
+}
+.step-pill.active {
+    background: #dbeafe;
+    color: var(--blue-dark);
+    border-color: #93c5fd;
+}
+.step-pill.done {
+    background: var(--green-light);
+    color: var(--green);
+    border-color: #6ee7b7;
+}
+
+/* Thermal Receipt */
+.receipt-box {
+    flex: 1;
+    min-height: 200px;
+    background: #fffef9;
+    border: 1px solid #e5e0d0;
+    border-top: 6px solid var(--slate-dark);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+}
+.receipt-head {
+    text-align: center;
+    border-bottom: 2px dashed #cbd5e1;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+}
+.receipt-head .shop {
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.receipt-head .meta {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+.receipt-lines {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 4px;
+    font-size: 13.5px;
+}
+.r-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 3px 4px;
+    border-radius: 6px;
+}
+.r-line.newest {
+    background: #ecfdf5;
+    animation: flashGreen 0.5s ease;
+}
+@keyframes flashGreen { from { background: #a7f3d0; } to { background: #ecfdf5; } }
+.r-line .r-name { font-weight: 600; color: var(--ink); }
+.r-line .r-amt { font-weight: 800; white-space: nowrap; }
+.r-line.discount { color: var(--green); font-size: 12.5px; }
+.r-line.deposit { color: var(--ink-muted); font-size: 12.5px; }
+.r-line.retour { color: var(--orange); }
+
+.receipt-totals {
+    border-top: 2px dashed #cbd5e1;
+    margin-top: 8px;
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.r-total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+.r-total-row.big {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+}
+.r-total-row.cash-round {
+    background: #eff6ff;
+    color: var(--blue-dark);
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+/* Right Action Panel */
+.work-panel {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    overflow-y: auto;
+}
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 10px;
+}
+.panel-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--ink);
+}
+.panel-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+/* Conveyor Belt / Basket Items (Scan Module) */
+.belt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 10px;
+}
+.belt-item {
+    background: var(--surface-alt);
+    border: 2px solid var(--border-light);
+    border-radius: 16px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.belt-item:hover:not(.scanned) {
+    border-color: var(--blue);
+    background: #eff6ff;
+}
+.belt-item:active:not(.scanned) { transform: scale(0.95); }
+.belt-item.selected {
+    border-color: var(--blue);
+    background: #dbeafe;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+.belt-item.scanned {
+    opacity: 0.45;
+    background: #f8fafc;
+    border-style: dashed;
+    cursor: default;
+}
+.belt-item.hint-glow {
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
+}
+.belt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.belt-emoji { font-size: 30px; }
+.belt-qty-badge {
+    background: var(--slate-dark);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.belt-name { font-size: 14px; font-weight: 800; color: var(--ink); }
+.belt-price { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+.promo-sticker {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    width: fit-content;
+}
+.promo-sticker.pct { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+.promo-sticker.deal { background: #fce7f3; color: #be185d; border: 1px solid #f9a8d4; }
+.promo-sticker.dep { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+.promo-sticker.ret { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+
+/* POS Function Buttons */
+.pos-actions-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.qty-row, .action-keys {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.pos-key {
+    border: 2px solid var(--border-light);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 13.5px;
+    padding: 9px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.12s, background 0.12s;
+}
+.pos-key:hover { border-color: #94a3b8; }
+.pos-key:active { transform: scale(0.94); }
+.pos-key.active {
+    background: var(--slate-dark);
+    color: #fff;
+    border-color: var(--slate-dark);
+}
+.pos-key.green { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.pos-key.amber { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.pos-key.blue { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+.pos-key.orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+.pos-key.hint-glow {
+    border-color: var(--green) !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.32);
+}
+
+/* Check Cards (NIX18 & Banknote UV) */
+.check-card {
+    background: #f8fafc;
+    border: 2px solid var(--border-light);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.id-card-visual {
+    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 55%, #fce7f3 100%);
+    border: 2px solid #93c5fd;
+    border-radius: 16px;
+    padding: 14px 18px;
+    max-width: 440px;
+    box-shadow: var(--shadow-sm);
+}
+.id-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #1e3a8a;
+    border-bottom: 1px solid rgba(30, 58, 138, 0.18);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+}
+.id-body {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+.id-photo {
+    width: 64px;
+    height: 76px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid #bfdbfe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+}
+.id-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    font-size: 13px;
+}
+.id-fields .k { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #475569; }
+.id-fields .v { font-size: 15px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.note-inspect-box {
+    border-radius: 16px;
+    padding: 18px;
+    border: 2px solid var(--border);
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    max-width: 480px;
+    transition: all 0.25s ease;
+}
+.note-inspect-box.uv-on {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    color: #e0e7ff;
+    border-color: #6366f1;
+    box-shadow: inset 0 0 28px rgba(99, 102, 241, 0.45);
+}
+.note-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+}
+.note-feat {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+    font-weight: 700;
+}
+.note-inspect-box.uv-on .note-feat {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    border: 1px solid rgba(165, 180, 252, 0.35);
+}
+
+/* Cash Drawer & Doortellen */
+.doortel-bar {
+    background: #eff6ff;
+    border: 2px solid #bfdbfe;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.doortel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.doortel-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.dt-chip {
+    background: #fff;
+    border: 1px solid #93c5fd;
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: var(--blue-dark);
+    cursor: pointer;
+    transition: transform 0.1s, background 0.12s;
+}
+.dt-chip:hover { background: #fee2e2; border-color: #fca5a5; color: var(--red); }
+
+.drawer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.money-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+    gap: 8px;
+}
+
+/* Euro Bills & Coins */
+.euro-bill {
+    height: 64px;
+    border-radius: 11px;
+    border: 2px solid rgba(0, 0, 0, 0.14);
+    padding: 6px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-weight: 900;
+    box-shadow: 0 4px 8px rgba(15, 23, 42, 0.1);
+    transition: transform 0.1s, box-shadow 0.12s;
+    position: relative;
+    overflow: hidden;
+}
+.euro-bill::after {
+    content: '€';
+    position: absolute;
+    right: 6px;
+    bottom: -6px;
+    font-size: 38px;
+    opacity: 0.14;
+    font-weight: 900;
+}
+.euro-bill:active { transform: scale(0.94); }
+.bill-50 { background: linear-gradient(135deg, #fed7aa, #fb923c); color: #7c2d12; }
+.bill-20 { background: linear-gradient(135deg, #bfdbfe, #60a5fa); color: #1e3a8a; }
+.bill-10 { background: linear-gradient(135deg, #fecdd3, #fb7185); color: #881337; }
+.bill-5  { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+
+.euro-coin {
+    height: 66px;
+    border-radius: 14px;
+    background: var(--surface-alt);
+    border: 2px solid var(--border-light);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px;
+    transition: transform 0.1s, border-color 0.12s;
+}
+.euro-coin:hover { border-color: #94a3b8; }
+.euro-coin:active { transform: scale(0.93); }
+.coin-disc {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.65), 0 3px 6px rgba(15,23,42,0.16);
+    flex-shrink: 0;
+}
+.coin-200 { background: radial-gradient(circle, #fef08a 54%, #cbd5e1 56%, #94a3b8 100%); color: #1e293b; border: 2px solid #94a3b8; }
+.coin-100 { background: radial-gradient(circle, #e2e8f0 54%, #fde047 56%, #ca8a04 100%); color: #1e293b; border: 2px solid #ca8a04; }
+.coin-gold { background: radial-gradient(circle at 30% 30%, #fef08a, #eab308); color: #713f12; border: 2px solid #ca8a04; }
+.coin-copper { background: radial-gradient(circle at 30% 30%, #fed7aa, #ea580c); color: #fff; border: 2px solid #c2410c; }
+.euro-bill.hint-glow, .euro-coin.hint-glow {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.55) !important;
+    border-color: var(--green) !important;
+}
+
+/* Kasopmaak Table */
+.closing-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 14px;
+}
+@media (max-width: 820px) {
+    .closing-grid { grid-template-columns: 1fr; }
+}
+.count-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+}
+.count-table th, .count-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border-light);
+    text-align: left;
+}
+.count-input {
+    width: 96px;
+    padding: 6px 8px;
+    border: 2px solid var(--border);
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    text-align: right;
+}
+
+/* Primary Buttons */
+.btn {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.12s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.btn:active { transform: scale(0.95); filter: brightness(0.94); }
+.btn-dark { background: var(--slate-dark); color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+.btn-solid-red { background: var(--red); color: #fff; }
+.btn-light { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border-light); }
+
+/* Duo Split-Screen Layout */
+.duo-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    min-height: 0;
+}
+.duo-lane {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-md);
+    border: 3px solid var(--blue);
+    min-height: 0;
+    overflow-y: auto;
+}
+.duo-lane.orange { border-color: #f97316; }
+
+/* Toast */
+.toast {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    padding: 14px 26px;
+    border-radius: 16px;
+    font-weight: 900;
+    font-size: 26px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 190;
+    box-shadow: var(--shadow-lg);
+    transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.toast.ok { background: var(--green); color: #fff; }
+.toast.err { background: var(--red); color: #fff; }
+.toast.info { background: var(--slate-dark); color: #fff; }
+.toast.power { background: #fbbf24; color: var(--ink); }
+
+/* Modal */
+#modal-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.modal {
+    background: var(--surface);
+    border-radius: 28px;
+    padding: 26px 28px;
+    width: 100%;
+    max-width: 920px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-light);
+    text-align: center;
+    animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes modalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.mode-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.mode-card {
+    border-radius: 20px;
+    padding: 16px;
+    text-align: left;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.12s, filter 0.12s;
+}
+.mode-card:hover { transform: translateY(-2px); }
+.mode-card:active { transform: scale(0.96); }
+
+.info-card {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 14px 16px;
+    text-align: left;
+}
+
+.chip-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 2px solid var(--border-light);
+    background: #fff;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+}
+.field { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.field label { font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--ink-soft); }
+.field select, .field input[type="text"] {
+    border: 2px solid var(--border-light);
+    border-radius: 11px;
+    padding: 9px 11px;
+    font-weight: 700;
+    font-size: 15px;
+    background: #fff;
+}
+
+table.hs { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.hs th { font-size: 11px; text-transform: uppercase; color: var(--ink-soft); padding: 7px 6px; text-align: left; }
+table.hs td { padding: 8px 6px; border-top: 1px solid var(--surface-alt); text-align: left; font-weight: 700; }
+table.hs tr.me td { background: #fef9c3; font-weight: 900; }
+
+    </style>
 </head>
 <body>
 
@@ -38,9 +939,2478 @@
     </div>
 </main>
 
-<script src="data.js"></script>
-<script src="scenarios.js"></script>
-<script src="game.js"></script>
-<script src="modals.js"></script>
+<script>
+// =====================================================================
+//  KASSA TRAINER PRO – Data, Valuta-logica, Geluid & Opslag
+// =====================================================================
+
+const MODULES = [
+    {
+        id: 'change',
+        label: 'Wisselgeld & Doortellen',
+        icon: '💶',
+        color: '#059669',
+        info: 'Rond contante bedragen af op €0,05, reken bijgepaste bedragen om en geef gepast wisselgeld terug vanuit de kassalade door vooruit te tellen (doortellen).'
+    },
+    {
+        id: 'scan',
+        label: 'Aanslaan & Kortingen',
+        icon: '🛒',
+        color: '#2563eb',
+        info: 'Scan alle producten in het mandje met het juiste aantal, pas kortingsstickers (%, 1+1 gratis), statiegeld en retouren/emballagebonnen correct toe.'
+    },
+    {
+        id: 'check',
+        label: 'Kassacontroles (NIX18 & Biljet)',
+        icon: '🪪',
+        color: '#7c3aed',
+        info: 'Controleer de geboortedatum op het ID bij NIX18-artikelen (alcohol, tabak/vape) en controleer €20/€50/€100-biljetten op echtheidskenmerken (Kijk-Voel-Kantel & UV).'
+    },
+    {
+        id: 'closing',
+        label: 'Kasopmaak (Einde dienst)',
+        icon: '🧮',
+        color: '#ea580c',
+        info: 'Tel de kassalade aan het eind van de dienst, trek het beginwisselgeld (kasbegin) eraf en bepaal of de kas klopt of dat er een kastekort/kasoverschot is.'
+    }
+];
+
+const DENOMS = [
+    { cents: 5000, label: '€ 50',  short: '€50',   type: 'bill', cls: 'bill-50' },
+    { cents: 2000, label: '€ 20',  short: '€20',   type: 'bill', cls: 'bill-20' },
+    { cents: 1000, label: '€ 10',  short: '€10',   type: 'bill', cls: 'bill-10' },
+    { cents: 500,  label: '€ 5',   short: '€5',    type: 'bill', cls: 'bill-5'  },
+    { cents: 200,  label: '€ 2',   short: '€2',    type: 'coin', cls: 'coin-200' },
+    { cents: 100,  label: '€ 1',   short: '€1',    type: 'coin', cls: 'coin-100' },
+    { cents: 50,   label: '€ 0,50',short: '50 ct', type: 'coin', cls: 'coin-gold' },
+    { cents: 20,   label: '€ 0,20',short: '20 ct', type: 'coin', cls: 'coin-gold' },
+    { cents: 10,   label: '€ 0,10',short: '10 ct', type: 'coin', cls: 'coin-gold' },
+    { cents: 5,    label: '€ 0,05',short: '5 ct',  type: 'coin', cls: 'coin-copper' }
+];
+
+// Alle bedragen in gehele eurocenten om afrondingsfouten te voorkomen
+function eur(cents, sign = false) {
+    const neg = cents < 0;
+    const abs = Math.abs(Math.round(cents));
+    const whole = Math.floor(abs / 100);
+    const rem = String(abs % 100).padStart(2, '0');
+    const prefix = neg ? '− € ' : (sign && cents > 0 ? '+ € ' : '€ ');
+    return `${prefix}${whole},${rem}`;
+}
+
+// Nederlandse afrondingsregel bij contant betalen (op 5 eurocent)
+function roundCash(cents) {
+    return Math.round(cents / 5) * 5;
+}
+
+// Optimaal aantal munten/biljetten voor een bedrag in centen (veelvoud van 5)
+function optimalChangeCount(cents) {
+    let rem = Math.max(0, Math.round(cents));
+    let count = 0;
+    for (const d of DENOMS) {
+        if (rem >= d.cents) {
+            const n = Math.floor(rem / d.cents);
+            count += n;
+            rem -= n * d.cents;
+        }
+    }
+    return count;
+}
+
+function optimalNextDenom(currentChangeCents, targetChangeCents) {
+    const missing = targetChangeCents - currentChangeCents;
+    if (missing <= 0) return null;
+    // Bij doortellen geef je vaak eerst klein geld (5ct, 10ct, 20ct, 50ct) en dan groot,
+    // maar elke geldige munt/biljet die niet overschrijdt en in de optimale set zit is top!
+    const set = [];
+    let rem = missing;
+    for (const d of DENOMS) {
+        while (rem >= d.cents) {
+            set.push(d.cents);
+            rem -= d.cents;
+        }
+    }
+    // Geef kleinste eenheid terug om echt door te tellen!
+    return set.length ? set[set.length - 1] : null;
+}
+
+const CUSTOMERS = [
+    { name: 'Mevr. De Vries', avatar: '👩🏽‍🦱' },
+    { name: 'Dhr. Bakker',    avatar: '👨🏼‍🦳' },
+    { name: 'Sanne',          avatar: '👱🏻‍♀️' },
+    { name: 'Youssef',        avatar: '🧑🏽‍💻' },
+    { name: 'Oma Hendriks',   avatar: '👵🏼' },
+    { name: 'Kevin',          avatar: '🧑🏻‍🎤' },
+    { name: 'Fatima',         avatar: '🧕🏽' },
+    { name: 'Dhr. Jansen',    avatar: '👨🏾‍💼' },
+    { name: 'Mila',           avatar: '👧🏽' },
+    { name: 'Bram',           avatar: '🧔🏼' }
+];
+
+// Winkelproducten (prijzen in centen, inclusief realistische niet-ronde prijzen zoals .99, .48, .79)
+const PRODUCTS = [
+    { id: 'brood',     name: 'Volkorenbrood',       emoji: '🍞', price: 239 },
+    { id: 'croissant', name: 'Roombotercroissant',  emoji: '🥐', price: 89  },
+    { id: 'melk',      name: 'Halfvolle melk 1L',   emoji: '🥛', price: 149 },
+    { id: 'kaas',      name: 'Jong belegen kaas',   emoji: '🧀', price: 489 },
+    { id: 'appel',     name: 'Zak Elstar appels',   emoji: '🍎', price: 299 },
+    { id: 'pasta',     name: 'Spaghetti 500g',      emoji: '🍝', price: 138 },
+    { id: 'koffie',    name: 'Snelfilterkoffie',    emoji: '☕', price: 549 },
+    { id: 'choco',     name: 'Pure chocoladereep',  emoji: '🍫', price: 229 },
+    { id: 'chips',     name: 'Paprika chips',       emoji: '🥔', price: 199 },
+    { id: 'wasmiddel', name: 'Vloeibaar wasmiddel', emoji: '🧴', price: 899 },
+    { id: 'bloemen',   name: 'Bos tulpen',          emoji: '💐', price: 649 },
+    { id: 'sokken',    name: 'Sportsokken 3-pack',  emoji: '🧦', price: 799 },
+    { id: 'tshirt',    name: 'Basic T-shirt',       emoji: '👕', price: 1200 },
+    { id: 'oplader',   name: 'USB-C snellader',     emoji: '🔌', price: 1495 },
+    // Dranken met statiegeld
+    { id: 'cola_groot',name: 'Cola fles 1,5L',      emoji: '🥤', price: 249, deposit: 25 },
+    { id: 'water_kl',  name: 'Bronwater flesje',    emoji: '💧', price: 115, deposit: 15 },
+    { id: 'sap_blik',  name: 'Sinaasappelblikje',   emoji: '🥫', price: 129, deposit: 15 }
+];
+
+// Leeftijdsgebonden producten (NIX18)
+const NIX18_ITEMS = [
+    { name: 'Sixpack speciaalbier (6×33cl)', emoji: '🍺', price: 879, rule: 'Alcohol – NIX18 (minimaal 18 jaar)' },
+    { name: 'Fles witte wijn Pinot Grigio',  emoji: '🍷', price: 699, rule: 'Alcohol – NIX18 (minimaal 18 jaar)' },
+    { name: 'Krat pilsener',                 emoji: '🍻', price: 1749, rule: 'Alcohol – NIX18 (minimaal 18 jaar)' },
+    { name: 'Pakje sigaretten / tabak',      emoji: '🚬', price: 1150, rule: 'Tabak – NIX18 (minimaal 18 jaar)' },
+    { name: 'Krasloten Cadeaupakket',        emoji: '🎟️', price: 1000, rule: 'Kansspelen – minimaal 18 jaar' }
+];
+
+// Echtheidskenmerken van eurobiljetten
+const NOTE_CASES = [
+    {
+        denom: 5000, label: '€ 50 biljet', genuine: true,
+        feel: 'Duidelijk voelbare ribbels aan de linker- en rechterrand',
+        look: 'Portret van Europa zichtbaar in het watermerk én veiligheidsdraad',
+        tilt: 'Smaragdgroen cijfer 50 verandert bij kantelen naar diepblauw',
+        uv: 'Papier blijft donker; alleen gekleurde vezeltjes lichten op',
+        why: 'Alle echtheidskenmerken kloppen (voelbare inkt, Europa-watermerk, verkleurend cijfer en donker UV-papier). Dit biljet is echt!'
+    },
+    {
+        denom: 2000, label: '€ 20 biljet', genuine: true,
+        feel: 'Knisperend katoenpapier met voelbaar reliëf op de opdruk',
+        look: 'Doorkijkvenster in het hologram toont portret van Europa tegen het licht',
+        tilt: 'Cijfer 20 linksonder heeft een verschuivende lichtbaan (smaragdgroen/blauw)',
+        uv: 'Het biljetpapier gloeit NIET fel op onder de UV-lamp; vezels lichten wel op',
+        why: 'Het katoenpapier, het portretvenster en de UV-test kloppen allemaal. Dit €20-biljet is echt.'
+    },
+    {
+        denom: 5000, label: '€ 50 biljet', genuine: false,
+        feel: 'Glad, slap papier zonder voelbare ribbels aan de randen',
+        look: 'Geen watermerk zichtbaar als je het biljet tegen het licht houdt',
+        tilt: 'Het cijfer 50 linksonder blijft dof groen en verandert niet van kleur',
+        uv: 'Het hele biljet licht fel wit/blauw op onder de UV-lamp!',
+        why: 'Vals biljet! Echt eurobiljetpapier is van katoen en licht NIET helemaal fel op onder UV. Ook ontbreken het watermerk en het reliëf.'
+    },
+    {
+        denom: 10000, label: '€ 100 biljet', genuine: false,
+        feel: 'Voelt aan als dik printpapier, inkt heeft geen reliëf',
+        look: 'Watermerk lijkt er vaag op gedrukt (ook zichtbaar zonder tegenlicht)',
+        tilt: 'Hologramstrip is een simpele zilveren folie zonder bewegend symbool',
+        uv: 'Geen gekleurde vezeltjes zichtbaar en het hele papier gloeit op',
+        why: 'Vals biljet! Een opgedrukt watermerk en een zilverfolie zonder hologram-effect wijzen op vervalsing. Nooit accepteren!'
+    },
+    {
+        denom: 2000, label: '€ 20 biljet', genuine: false,
+        feel: 'Randen zijn helemaal glad; lijkt gewassen kopieerpapier',
+        look: 'Veiligheidsdraad is een onderbroken zwarte stippellijn zonder tekst',
+        tilt: 'Cijfer 20 heeft geen lichtbaan als je het biljet kantelt',
+        uv: 'Biljet gloeit helder paarswit op onder de UV-lamp',
+        why: 'Vals biljet! Bij echte biljetten is de veiligheidsdraad een doorlopende donkere lijn tegen het licht en licht het papier niet fel op onder UV.'
+    },
+    {
+        denom: 10000, label: '€ 100 biljet', genuine: true,
+        feel: 'Stevig katoenpapier met voelbare ribbels langs de korte zijden',
+        look: 'Scherp watermerk met Europa + waardegetal 100 bij tegenlicht',
+        tilt: 'Smaragdgroen getal 100 met €-symbooltjes en bewegende lichtbaan',
+        uv: 'Papier blijft dof onder UV; kleine rode, blauwe en groene vezels lichten op',
+        why: 'Ook grote coupures (€100) controleer je rustig met Kijk-Voel-Kantel en UV. Alle kenmerken zijn hier aanwezig: echt biljet!'
+    }
+];
+
+// =====================================================================
+//  INSTELLINGEN & HIGHSCORES (localStorage)
+// =====================================================================
+const DEFAULT_SETTINGS = {
+    mods: MODULES.map(m => m.id),
+    startLevel: 1,
+    lives: 3,
+    explain: 'pause',
+    doortelHelper: true,
+    raceTime: 120,
+    duoTime: 120,
+    sound: true,
+    team1: 'Team Blauw',
+    team2: 'Team Oranje'
+};
+
+function loadSettings() {
+    let s;
+    try { s = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('kassa-settings') || '{}') }; }
+    catch (e) { s = { ...DEFAULT_SETTINGS }; }
+    s.mods = (s.mods || []).filter(id => MODULES.some(m => m.id === id));
+    if (!s.mods.length) s.mods = DEFAULT_SETTINGS.mods.slice();
+    return s;
+}
+let settings = loadSettings();
+
+function saveSettings() {
+    try { localStorage.setItem('kassa-settings', JSON.stringify(settings)); } catch (e) {}
+}
+
+function loadScores() {
+    try {
+        const s = JSON.parse(localStorage.getItem('kassa-highscores') || '{}');
+        return { classic: s.classic || [], race: s.race || [] };
+    } catch (e) {
+        return { classic: [], race: [] };
+    }
+}
+function saveScores(s) {
+    try { localStorage.setItem('kassa-highscores', JSON.stringify(s)); } catch (e) {}
+}
+function qualifiesScore(mode, score) {
+    if (score <= 0 || !(mode in { classic: 1, race: 1 })) return false;
+    const list = loadScores()[mode];
+    return list.length < 10 || score > list[list.length - 1].score;
+}
+function addHighscore(mode, entry) {
+    const s = loadScores();
+    s[mode].push(entry);
+    s[mode].sort((a, b) => b.score - a.score);
+    s[mode] = s[mode].slice(0, 10);
+    saveScores(s);
+    return s[mode].indexOf(entry);
+}
+
+const esc = str => String(str).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+// =====================================================================
+//  WEB AUDIO GELUIDSEFFECTEN (Kassascanner, Kassalade, Muntjes, Feedback)
+// =====================================================================
+const Sound = {
+    ctx: null,
+    init() {
+        if (!this.ctx) {
+            try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, dur = 0.12, type = 'sine', vol = 0.14, delay = 0, slideTo = null) {
+        if (!settings.sound || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g);
+        g.connect(this.ctx.destination);
+        o.start(t);
+        o.stop(t + dur + 0.04);
+    },
+    beep() {
+        // Echte supermarkt-scanner bliep!
+        this.tone(1850, 0.075, 'square', 0.07);
+    },
+    coin() {
+        this.tone(1320, 0.06, 'sine', 0.1);
+        this.tone(1980, 0.09, 'sine', 0.08, 0.03);
+    },
+    kaching() {
+        this.tone(988, 0.08, 'triangle', 0.15);
+        this.tone(1319, 0.22, 'triangle', 0.16, 0.07);
+        this.tone(1976, 0.18, 'sine', 0.10, 0.11);
+    },
+    click() { this.tone(760, 0.045, 'square', 0.045); },
+    correct(combo = 1) {
+        const base = 520 + Math.min(combo, 10) * 26;
+        this.tone(base, 0.09, 'triangle', 0.15);
+        this.tone(base * 1.5, 0.15, 'triangle', 0.14, 0.07);
+    },
+    wrong() {
+        this.tone(220, 0.24, 'sawtooth', 0.11, 0, 115);
+        this.tone(160, 0.28, 'square', 0.06, 0.05, 95);
+    },
+    levelUp() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.15, 'triangle', 0.14, i * 0.09)); },
+    boss() { [196, 185, 175, 165].forEach((f, i) => this.tone(f, 0.28, 'sawtooth', 0.09, i * 0.2)); },
+    victory() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.15, i * 0.12)); },
+    tick() { this.tone(1000, 0.04, 'square', 0.04); },
+    gameOver() { [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.24, 'triangle', 0.13, i * 0.17)); }
+};
+
+
+// =====================================================================
+//  KASSA TRAINER PRO – Scenario Generator (4 Modules + Duo-vragen)
+// =====================================================================
+
+function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// ---------------------------------------------------------------------
+//  1. WISSELGELD & DOORTELLEN
+// ---------------------------------------------------------------------
+function makeChangeScenario(diff = 1) {
+    const cust = pick(CUSTOMERS);
+    const numItems = diff === 1 ? 2 : diff === 2 ? 3 : 4;
+    const chosen = shuffle(PRODUCTS.filter(p => !p.deposit)).slice(0, numItems);
+    const lines = chosen.map(p => {
+        const qty = diff >= 2 && Math.random() < 0.35 ? 2 : 1;
+        return { name: `${qty > 1 ? qty + '× ' : ''}${p.emoji} ${p.name}`, cents: p.price * qty };
+    });
+
+    let rawTotal = lines.reduce((s, l) => s + l.cents, 0);
+    // Zorg in diff 1 voor een al afgerond bedrag op 5ct of 10ct, in diff >= 2 bewust afronden op 5ct oefenen
+    if (diff === 1 && rawTotal % 5 !== 0) {
+        const fix = roundCash(rawTotal) - rawTotal;
+        lines[0].cents += fix;
+        rawTotal += fix;
+    } else if (diff >= 2 && rawTotal % 5 === 0) {
+        const tweak = pick([-2, -1, 1, 2]);
+        lines[0].cents += tweak;
+        rawTotal += tweak;
+    }
+
+    const cashRounded = roundCash(rawTotal);
+    let giftCard = 0;
+    if (diff >= 3 && cashRounded >= 1200 && Math.random() < 0.35) {
+        giftCard = pick([500, 1000]);
+    }
+    const dueCash = cashRounded - giftCard;
+
+    // Bepaal wat de klant contant geeft (inclusief realistisch bijpassen!)
+    let given = 0;
+    let bijgepast = false;
+    const remPart = dueCash % 500;
+    if (diff >= 2 && remPart > 0 && remPart <= 245 && Math.random() < 0.5) {
+        // Klant past klein geld bij! Bijv. €14,65 -> geeft €20,65 of €15,65
+        const baseBill = dueCash < 1000 ? 1000 : dueCash < 2000 ? 2000 : dueCash < 5000 ? 5000 : Math.ceil(dueCash / 1000) * 1000;
+        const smallExtra = dueCash % 100;
+        if (smallExtra > 0 && baseBill + smallExtra > dueCash) {
+            given = baseBill + smallExtra;
+            bijgepast = true;
+        }
+    }
+    if (!given) {
+        const options = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 10000].filter(v => v > dueCash);
+        given = diff === 1 ? options[0] : pick(options.slice(0, Math.min(3, options.length)));
+    }
+
+    const expectedChange = given - dueCash;
+    const roundStepNeeded = diff >= 2 && rawTotal !== cashRounded;
+
+    const roundInfo = rawTotal === cashRounded
+        ? `Het bonbedrag (${eur(rawTotal)}) eindigt al op 0 of 5 cent.`
+        : `Contant afronden op €0,05: ${eur(rawTotal)} wordt ${eur(cashRounded)}.`;
+    const giftInfo = giftCard ? ` Na aftrek van de cadeaubon (${eur(giftCard)}) blijft ${eur(dueCash)} over.` : '';
+    const why = `${roundInfo}${giftInfo} De klant geeft ${eur(given)}. Doortellen vanaf ${eur(dueCash)} naar ${eur(given)} geeft precies ${eur(expectedChange)} wisselgeld.`;
+
+    let say = `“Ik betaal graag contant met ${eur(given)}.”`;
+    if (bijgepast) say = `“Kijk eens, ik geef ${eur(given)}, dat rekent lekker makkelijk terug!”`;
+    if (giftCard) say = `“Ik heb een cadeaubon van ${eur(giftCard)} en de rest geef ik contant: ${eur(given)}.”`;
+
+    return {
+        mod: 'change',
+        diff,
+        cust,
+        title: `${cust.name} – Contant afrekenen`,
+        say,
+        lines,
+        rawTotal,
+        cashRounded,
+        giftCard,
+        dueCash,
+        given,
+        expectedChange,
+        roundStepNeeded,
+        roundConfirmed: !roundStepNeeded,
+        givenCoins: [],
+        why
+    };
+}
+
+// ---------------------------------------------------------------------
+//  2. PRODUCTEN AANSLAAN, KORTINGEN, STATIEGELD & RETOUR
+// ---------------------------------------------------------------------
+function makeScanScenario(diff = 1) {
+    const cust = pick(CUSTOMERS);
+    const pool = shuffle(PRODUCTS);
+    const belt = [];
+
+    // Artikel 1: normaal of aantal > 1
+    const p1 = pool[0];
+    const q1 = diff === 1 ? pick([1, 2]) : pick([1, 2, 3]);
+    belt.push(buildBeltItem(p1, q1, 'none', 0));
+
+    // Artikel 2: korting of actie
+    const p2 = pool.find(p => !p.deposit && p !== p1);
+    if (diff === 1) {
+        belt.push(buildBeltItem(p2, 1, 'none', 0));
+    } else if (diff === 2) {
+        if (Math.random() < 0.6) {
+            const pct = pick([20, 25, 50]);
+            belt.push(buildBeltItem(p2, 1, 'pct', pct));
+        } else {
+            belt.push(buildBeltItem(p2, 2, 'bogo', 0)); // 1+1 gratis
+        }
+    } else {
+        const pct = pick([20, 25, 50]);
+        belt.push(buildBeltItem(p2, pick([1, 2]), 'pct', pct));
+    }
+
+    // Artikel 3: drankje met statiegeld of extra actie
+    const drink = pool.find(p => p.deposit);
+    if (drink && (diff >= 1)) {
+        const dq = diff >= 2 ? pick([1, 2, 4]) : 1;
+        belt.push(buildBeltItem(drink, dq, 'none', 0));
+    }
+
+    // Artikel 4 (diff >= 2/3): emballagebon of retourartikel
+    if (diff >= 2 && Math.random() < 0.55) {
+        const retAmt = pick([75, 115, 150]);
+        belt.push({
+            uid: 'emb_' + randInt(100, 999),
+            emoji: '🧾',
+            name: 'Statiegeldbon automaat',
+            unitPrice: retAmt,
+            qty: 1,
+            promoType: 'emballage',
+            promoPct: 0,
+            depositUnit: 0,
+            expectedCents: -retAmt,
+            badge: `Emballage −${eur(retAmt)}`,
+            badgeCls: 'dep',
+            scanned: false,
+            explain: `Statiegeldbon haalt ${eur(retAmt)} van het totaalbedrag af (korting/retour).`
+        });
+    } else if (diff >= 3) {
+        const pr = pool.find(p => !p.deposit && p !== p1 && p !== p2 && p.price >= 500) || pool[3];
+        belt.push({
+            uid: 'ret_' + pr.id,
+            emoji: pr.emoji,
+            name: `${pr.name} (Klant retourneert)`,
+            unitPrice: pr.price,
+            qty: 1,
+            promoType: 'retour',
+            promoPct: 0,
+            depositUnit: 0,
+            expectedCents: -pr.price,
+            badge: '↩️ Retour met bon',
+            badgeCls: 'ret',
+            scanned: false,
+            explain: `Retourartikel (${pr.name}): sla aan met knop '↩️ Retour' zodat ${eur(pr.price)} in mindering wordt gebracht.`
+        });
+    }
+
+    const expectedTotal = belt.reduce((s, b) => s + b.expectedCents, 0);
+    const whyParts = belt.map(b => {
+        const note = b.promoType === 'pct' ? ` (-${b.promoPct}%)`
+            : b.promoType === 'bogo' ? ' (1+1 gratis)'
+            : (b.promoType === 'emballage' || b.promoType === 'retour') ? ' (knop Retour/Bon −)'
+            : b.depositUnit ? ` (incl. ${b.qty}× ${eur(b.depositUnit)} statiegeld)`
+            : '';
+        return `${b.qty}× ${b.name}${note} = ${eur(b.expectedCents)}`;
+    });
+
+    return {
+        mod: 'scan',
+        diff,
+        cust,
+        title: `${cust.name} – Boodschappen aanslaan`,
+        say: diff === 1
+            ? '“Goedendag! Let je even op het aantal en het statiegeld?”'
+            : '“Hoi! Er zitten actie-artikelen tussen, klopt alles op de bon?”',
+        belt,
+        scannedLines: [],
+        expectedTotal,
+        selQty: 1,
+        selPromo: 'none',
+        selDep: 0,
+        why: `Juiste opbouw van de bon (${eur(expectedTotal)}): ` + whyParts.join(' · ') + '.'
+    };
+}
+
+function buildBeltItem(prod, qty, promoType, promoPct) {
+    const depUnit = prod.deposit || 0;
+    let goodsCents = prod.price * qty;
+    let badge = '';
+    let badgeCls = '';
+
+    if (promoType === 'pct') {
+        const discount = Math.round(goodsCents * (promoPct / 100));
+        goodsCents -= discount;
+        badge = `-${promoPct}% Korting`;
+        badgeCls = 'pct';
+    } else if (promoType === 'bogo') {
+        // 1+1 gratis: per 2 stuks betaal je er 1
+        const paidQty = Math.ceil(qty / 2);
+        goodsCents = prod.price * paidQty;
+        badge = '1+1 Gratis';
+        badgeCls = 'deal';
+    }
+
+    const depTotal = depUnit * qty;
+    const expectedCents = goodsCents + depTotal;
+
+    return {
+        uid: prod.id + '_' + randInt(100, 999),
+        emoji: prod.emoji,
+        name: prod.name,
+        unitPrice: prod.price,
+        qty,
+        promoType,
+        promoPct,
+        depositUnit: depUnit,
+        expectedCents,
+        badge,
+        badgeCls,
+        scanned: false
+    };
+}
+
+// ---------------------------------------------------------------------
+//  3. KASSACONTROLES (NIX18 LEEFTIJDSCONTROLE & VALS GELD)
+// ---------------------------------------------------------------------
+function formatDateNL(d) {
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    return `${dd}-${mm}-${d.getFullYear()}`;
+}
+
+function makeCheckScenario(diff = 1) {
+    const isNix = Math.random() < 0.52;
+    if (isNix) {
+        const item = pick(NIX18_ITEMS);
+        const cust = pick([
+            { name: 'Sem', avatar: '🧑🏻' },
+            { name: 'Luna', avatar: '👩🏼' },
+            { name: 'Jayden', avatar: '🧑🏽' },
+            { name: 'Noa', avatar: '👱🏻‍♀️' },
+            { name: 'Milan', avatar: '👦🏼' }
+        ]);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const cutoff18 = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+
+        // Mogelijkheden: geen ID bij zich (diff>=2), net 17 (bijna 18!), of net 18/19
+        const noId = diff >= 2 && Math.random() < 0.22;
+        let allowed = false;
+        let dob = null;
+        let why = '';
+
+        if (noId) {
+            allowed = false;
+            why = `Bij jongeren onder de 25 jaar is een geldig legitimatiebewijs verplicht (NIX18). Geen ID tonen = verkoop altijd weigeren!`;
+        } else {
+            allowed = Math.random() < 0.5;
+            dob = new Date(cutoff18);
+            if (allowed) {
+                // Klant is 18+: geboren vóór of precies op de grensdatum
+                const daysBefore = diff === 1 ? randInt(120, 600) : diff === 2 ? randInt(5, 90) : randInt(0, 14);
+                dob.setDate(dob.getDate() - daysBefore);
+                why = `De NIX18-grensdatum vandaag is ${formatDateNL(cutoff18)}. Geboren op ${formatDateNL(dob)} ligt op of vóór deze datum → klant is 18 jaar of ouder, dus je mag verkopen.`;
+            } else {
+                // Klant is nog 17: geboren ná de grensdatum!
+                const daysAfter = diff === 1 ? randInt(90, 500) : diff === 2 ? randInt(10, 60) : randInt(1, 12);
+                dob.setDate(dob.getDate() + daysAfter);
+                why = `Let goed op! De NIX18-grensdatum is ${formatDateNL(cutoff18)}. Geboren op ${formatDateNL(dob)} is ná de grensdatum → de klant is nog 17 jaar! Volgens de wet moet je weigeren.`;
+            }
+        }
+
+        return {
+            mod: 'check',
+            subType: 'nix18',
+            diff,
+            cust,
+            title: `${cust.name} – NIX18 Leeftijdscontrole`,
+            say: noId
+                ? '“Oeps, mijn rijbewijs en ID zitten nog in mijn andere jas… Mag ik het zo meenemen?”'
+                : '“Alsjeblieft, hier is mijn ID-kaart!”',
+            item,
+            lines: [{ name: `1× ${item.emoji} ${item.name}`, cents: item.price }],
+            rawTotal: item.price,
+            cashRounded: roundCash(item.price),
+            todayStr: formatDateNL(today),
+            cutoffStr: formatDateNL(cutoff18),
+            noId,
+            dobStr: dob ? formatDateNL(dob) : null,
+            expectedAllow: allowed,
+            why
+        };
+    }
+
+    // Vals-geldcontrole (Kijk-Voel-Kantel + UV)
+    const cust = pick(CUSTOMERS);
+    const noteCase = pick(NOTE_CASES);
+    const prod = pick(PRODUCTS.filter(p => p.price >= 450));
+    const qty = noteCase.denom >= 5000 ? 2 : 1;
+    const total = prod.price * qty;
+
+    return {
+        mod: 'check',
+        subType: 'banknote',
+        diff,
+        cust,
+        title: `${cust.name} – Biljetcontrole (${noteCase.label})`,
+        say: `“Ik reken graag af met dit ${noteCase.label}.”`,
+        lines: [{ name: `${qty}× ${prod.emoji} ${prod.name}`, cents: total }],
+        rawTotal: total,
+        cashRounded: roundCash(total),
+        note: noteCase,
+        uvOn: false,
+        expectedAllow: noteCase.genuine,
+        why: noteCase.why
+    };
+}
+
+// ---------------------------------------------------------------------
+//  4. KASOPMAAK (EINDE DIENST)
+// ---------------------------------------------------------------------
+function makeClosingScenario(diff = 1) {
+    const cust = { name: 'Teamleider Winkel', avatar: '🧑‍💼' };
+    const startFloat = pick([15000, 20000]); // €150,00 of €200,00 kasbegin
+
+    const counts = [
+        { cents: 5000, label: 'Briefjes € 50', n: randInt(1, 4) },
+        { cents: 2000, label: 'Briefjes € 20', n: randInt(2, 7) },
+        { cents: 1000, label: 'Briefjes € 10', n: randInt(2, 6) },
+        { cents: 500,  label: 'Briefjes € 5',  n: randInt(2, 6) },
+        { cents: 200,  label: 'Munten € 2',    n: randInt(3, 10) },
+        { cents: 100,  label: 'Munten € 1',    n: randInt(3, 10) },
+        { cents: 50,   label: 'Munten € 0,50', n: diff === 1 ? 4 : randInt(2, 8) },
+        { cents: 20,   label: 'Munten € 0,20', n: diff === 1 ? 5 : randInt(0, 7) },
+        { cents: 10,   label: 'Munten € 0,10', n: diff === 1 ? 0 : randInt(0, 6) },
+        { cents: 5,    label: 'Munten € 0,05', n: diff === 1 ? 0 : randInt(0, 6) }
+    ];
+
+    const countedTotal = counts.reduce((s, r) => s + r.cents * r.n, 0);
+    const actualCashSales = countedTotal - startFloat;
+
+    // Verschiltype: klopt (0), kastekort (negatief), kasoverschot (positief)
+    const outcome = pick(['exact', 'short', 'over']);
+    let diffAmt = 0;
+    if (outcome === 'short') diffAmt = -pick([50, 100, 200, 500]); // tekort in kas
+    if (outcome === 'over')  diffAmt = pick([50, 100, 250, 500]);  // overschot in kas
+
+    // actualCashSales = zReportSales + diffAmt  =>  zReportSales = actualCashSales - diffAmt
+    const zReportSales = actualCashSales - diffAmt;
+    const expectedDrawer = startFloat + zReportSales;
+
+    // Maak 4 gegarandeerd unieke antwoordkeuzes voor de conclusie op smartboard/laptop
+    const absD = Math.abs(diffAmt || 200);
+    const altD = absD === 500 ? 350 : 500;
+    const choices = shuffle([
+        { id: 'exact', label: '✅ Kas klopt precies (€ 0,00 verschil)', ok: outcome === 'exact' },
+        { id: 'short_c', label: `📉 Kastekort van ${eur(absD)}`, ok: outcome === 'short' },
+        { id: 'over_c', label: `📈 Kasoverschot van ${eur(absD)}`, ok: outcome === 'over' },
+        { id: 'wrong_alt', label: `${diffAmt <= 0 ? '📈 Kasoverschot' : '📉 Kastekort'} van ${eur(altD)}`, ok: false }
+    ]);
+
+    const statusTxt = outcome === 'exact'
+        ? 'De kas klopt op de cent nauwkeurig!'
+        : outcome === 'short'
+            ? `Er zit ${eur(Math.abs(diffAmt))} MINDER in de lade dan verwacht → kastekort van ${eur(Math.abs(diffAmt))}.`
+            : `Er zit ${eur(diffAmt)} MEER in de lade dan verwacht → kasoverschot van ${eur(diffAmt)}.`;
+
+    return {
+        mod: 'closing',
+        diff,
+        cust,
+        title: 'Einde dienst – Kasopmaak',
+        say: '“Tel de kassalade na, haal het kasbegin eraf en vergelijk met het Z-rapport!”',
+        lines: [
+            { name: '🏦 Beginwisselgeld (kasbegin)', cents: startFloat },
+            { name: '🧾 Z-rapport contante omzet', cents: zReportSales },
+            { name: '📌 Verwacht in kassalade', cents: diff === 1 ? expectedDrawer : null }
+        ].filter(x => x.cents !== null),
+        rawTotal: expectedDrawer,
+        cashRounded: expectedDrawer,
+        startFloat,
+        zReportSales,
+        expectedDrawer,
+        countedTotal,
+        diffAmt,
+        counts,
+        showRowSubtotals: diff <= 2,
+        choices,
+        why: `Geteld in kassalade: ${eur(countedTotal)}. Verwacht in lade = Kasbegin (${eur(startFloat)}) + Z-rapport contant (${eur(zReportSales)}) = ${eur(expectedDrawer)}. ${statusTxt}`
+    };
+}
+
+function buildUniqueCentsOpts(right, candidates) {
+    const wrongs = [];
+    const seen = new Set([right]);
+    for (const v of candidates) {
+        const val = Math.max(5, Math.round(v));
+        if (!seen.has(val)) {
+            seen.add(val);
+            wrongs.push(val);
+            if (wrongs.length === 3) break;
+        }
+    }
+    let step = 25;
+    while (wrongs.length < 3) {
+        const cand = right + step;
+        if (!seen.has(cand)) { seen.add(cand); wrongs.push(cand); }
+        step += 35;
+    }
+    return shuffle([
+        { label: eur(right), ok: true },
+        ...wrongs.map(w => ({ label: eur(w), ok: false }))
+    ]);
+}
+
+// ---------------------------------------------------------------------
+//  SNELLE DUO-BATTLE VRAGEN (Gedeelde reeks voor twee teams op smartboard)
+// ---------------------------------------------------------------------
+function makeDuoQuestion(diff = 1, activeMods = ['change', 'scan', 'check', 'closing']) {
+    const mod = pick(activeMods);
+
+    if (mod === 'change') {
+        const sc = makeChangeScenario(diff);
+        const right = sc.expectedChange;
+        const opts = buildUniqueCentsOpts(right, [
+            roundCash(right + 100),
+            roundCash(Math.max(5, right - 100)),
+            roundCash(right + 50),
+            roundCash(Math.max(5, right - 50)),
+            roundCash(Math.abs(sc.given - sc.rawTotal)),
+            roundCash(right + 20)
+        ]);
+        return {
+            mod: 'change',
+            badge: '💶 Wisselgeld',
+            prompt: `Bon: <b>${eur(sc.rawTotal)}</b> ${sc.giftCard ? `(Cadeaubon ${eur(sc.giftCard)}) ` : ''}· Klant geeft contant <b>${eur(sc.given)}</b>`,
+            question: 'Hoeveel wisselgeld geef je terug?',
+            options: opts,
+            title: `Wisselgeld op ${eur(sc.rawTotal)}`,
+            why: sc.why
+        };
+    }
+
+    if (mod === 'scan') {
+        const p = pick(PRODUCTS.filter(x => !x.deposit && x.price >= 200));
+        const kind = pick(['pct', 'bogo', 'dep']);
+        if (kind === 'pct') {
+            const pct = pick([20, 25, 50]);
+            const disc = Math.round(p.price * pct / 100);
+            const right = p.price - disc;
+            const opts = buildUniqueCentsOpts(right, [
+                disc,
+                Math.max(50, p.price - pct),
+                p.price,
+                right + 100,
+                Math.max(50, right - 75)
+            ]);
+            return {
+                mod: 'scan',
+                badge: '🛒 Korting berekenen',
+                prompt: `${p.emoji} <b>${p.name}</b> van <b>${eur(p.price)}</b> met sticker <b>-${pct}% korting</b>`,
+                question: 'Wat betaalt de klant voor dit artikel?',
+                options: opts,
+                title: `${p.name} met -${pct}% korting`,
+                why: `${pct}% korting op ${eur(p.price)} is ${eur(disc)} eraf → klant betaalt ${eur(right)}.`
+            };
+        }
+        if (kind === 'bogo') {
+            const right = p.price * 2;
+            const opts = buildUniqueCentsOpts(right, [
+                p.price,
+                p.price * 3,
+                Math.round(p.price * 1.5),
+                right + 100
+            ]);
+            return {
+                mod: 'scan',
+                badge: '🎁 Actie 1+1 Gratis',
+                prompt: `Klant pakt <b>3 stuks</b> ${p.emoji} ${p.name} (${eur(p.price)} per stuk) bij actie <b>1+1 Gratis</b>`,
+                question: 'Welk bedrag komt er op de bon?',
+                options: opts,
+                title: `3 stuks bij 1+1 gratis (${p.name})`,
+                why: `Bij 3 stuks met 1+1 gratis vormen 2 stuks een set (1 gratis) en betaalt de klant het 3e stuk gewoon → 2× ${eur(p.price)} = ${eur(right)}.`
+            };
+        }
+        const dr = pick(PRODUCTS.filter(x => x.deposit));
+        const qty = pick([2, 4, 6]);
+        const right = (dr.price + dr.deposit) * qty;
+        const opts = buildUniqueCentsOpts(right, [
+            dr.price * qty,
+            dr.price * qty + dr.deposit,
+            (dr.price - dr.deposit) * qty,
+            right + 50
+        ]);
+        return {
+            mod: 'scan',
+            badge: '♻️ Statiegeld',
+            prompt: `<b>${qty}× ${dr.emoji} ${dr.name}</b> (${eur(dr.price)} excl. + ${eur(dr.deposit)} statiegeld p/st)`,
+            question: 'Wat is het totaalbedrag inclusief statiegeld?',
+            options: opts,
+            title: `${qty}× ${dr.name} incl. statiegeld`,
+            why: `Per stuk ${eur(dr.price)} + ${eur(dr.deposit)} statiegeld = ${eur(dr.price + dr.deposit)}. Voor ${qty} stuks is dat ${eur(right)}.`
+        };
+    }
+
+    if (mod === 'check') {
+        const sc = makeCheckScenario(diff);
+        if (sc.subType === 'nix18') {
+            return {
+                mod: 'check',
+                badge: '🪪 NIX18 Check',
+                prompt: `Klant koopt <b>${sc.item.emoji} ${sc.item.name}</b><br>${sc.noId ? '❌ Heeft géén ID bij zich' : `Geboortedatum ID: <b>${sc.dobStr}</b> (18j-grens: ${sc.cutoffStr})`}`,
+                question: 'Wat doe je aan de kassa?',
+                options: [
+                    { label: '✅ Verkopen (18+ in orde)', ok: sc.expectedAllow },
+                    { label: '🚫 Weigeren (NIX18)', ok: !sc.expectedAllow }
+                ],
+                title: `NIX18 – ${sc.item.name}`,
+                why: sc.why
+            };
+        }
+        return {
+            mod: 'check',
+            badge: '🔦 Biljetcontrole',
+            prompt: `<b>${sc.note.label}</b>: ${sc.note.look}.<br>UV-lamp: <i>${sc.note.uv}</i>`,
+            question: 'Accepteer je dit biljet?',
+            options: [
+                { label: '✅ Echt biljet – Accepteren', ok: sc.expectedAllow },
+                { label: '🚫 Vals/verdacht – Weigeren', ok: !sc.expectedAllow }
+            ],
+            title: `Biljetcontrole ${sc.note.label}`,
+            why: sc.why
+        };
+    }
+
+    // closing
+    const start = pick([15000, 20000]);
+    const zSales = randInt(18, 42) * 1000 + pick([0, 250, 500, 750]);
+    const diffAmt = pick([0, -200, -500, 200, 500]);
+    const counted = start + zSales + diffAmt;
+    const rightLbl = diffAmt === 0
+        ? '✅ Kas klopt precies'
+        : diffAmt < 0
+            ? `📉 Kastekort ${eur(Math.abs(diffAmt))}`
+            : `📈 Kasoverschot ${eur(diffAmt)}`;
+    const altShort = Math.abs(diffAmt) === 350 ? 750 : 350;
+    const opts = shuffle([
+        { label: rightLbl, ok: true },
+        { label: diffAmt === 0 ? '📉 Kastekort € 5,00' : '✅ Kas klopt precies', ok: false },
+        { label: diffAmt < 0 ? `📈 Kasoverschot ${eur(Math.abs(diffAmt))}` : `📈 Kasoverschot ${eur(altShort)}`, ok: false },
+        { label: `📉 Kastekort ${eur(altShort)}`, ok: false }
+    ]);
+    return {
+        mod: 'closing',
+        badge: '🧮 Kasopmaak',
+        prompt: `Kasbegin: <b>${eur(start)}</b> · Z-rapport contant: <b>${eur(zSales)}</b><br>Geteld in kassalade: <b>${eur(counted)}</b>`,
+        question: 'Wat is het kasverschil?',
+        options: opts,
+        title: 'Kasopmaak verschil berekenen',
+        why: `Verwacht in lade = ${eur(start)} + ${eur(zSales)} = ${eur(start + zSales)}. Geteld = ${eur(counted)} → ${rightLbl}.`
+    };
+}
+
+
+// =====================================================================
+//  KASSA TRAINER PRO – Spelmotor, Interactieve Kassa & Confetti FX
+// =====================================================================
+
+const $ = id => document.getElementById(id);
+
+const G = {
+    mode: 'classic',      // 'classic' | 'practice' | 'race' | 'duo'
+    practiceMod: 'change',
+    running: false,
+    paused: false,
+    level: 1,
+    lives: 3,
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    hints: 2,
+    correct: 0,
+    wrong: 0,
+    stats: {},
+    mistakes: [],
+    current: null,
+    hintActive: false,
+    timeLeft: 0,
+    elapsed: 0,
+    lastTick: -1,
+    boss: { active: false, done: 0, total: 10 },
+    duoSeq: [],
+    lanes: [],
+    particles: [],
+    lastFrame: 0,
+    endReason: '',
+    modalKind: ''
+};
+
+function resetStatsObj() {
+    const st = {};
+    MODULES.forEach(m => { st[m.id] = { correct: 0, wrong: 0 }; });
+    return st;
+}
+
+function diffForLevel(L) {
+    return L <= 2 ? 1 : L <= 6 ? 2 : 3;
+}
+
+function pickScenarioForState() {
+    const diff = G.mode === 'practice' ? 2 : diffForLevel(G.level);
+    if (G.mode === 'practice') {
+        return makeScenarioByMod(G.practiceMod, diff);
+    }
+    const enabled = settings.mods.length ? settings.mods : MODULES.map(m => m.id);
+    // In klassiek bouwen we rustig op als onderdelen aan staan, maar elke actieve module komt voorbij
+    let pool = enabled.slice();
+    if (G.mode === 'classic' && !G.boss.active) {
+        if (G.level <= 2 && enabled.includes('change')) {
+            pool = enabled.filter(m => m === 'change' || m === 'scan');
+            if (!pool.length) pool = enabled.slice();
+        } else if (G.level === 9 && enabled.includes('closing')) {
+            pool = ['closing', ...enabled];
+        }
+    }
+    const mod = pick(pool);
+    return makeScenarioByMod(mod, diff);
+}
+
+function makeScenarioByMod(mod, diff) {
+    if (mod === 'change')  return makeChangeScenario(diff);
+    if (mod === 'scan')    return makeScanScenario(diff);
+    if (mod === 'check')   return makeCheckScenario(diff);
+    if (mod === 'closing') return makeClosingScenario(diff);
+    return makeChangeScenario(diff);
+}
+
+// ---------------------------------------------------------------------
+//  START & VOLGENDE KLANT
+// ---------------------------------------------------------------------
+function startGame(mode, practiceMod = null) {
+    Sound.init();
+    Sound.click();
+    hideModal();
+
+    G.mode = mode;
+    if (practiceMod) G.practiceMod = practiceMod;
+    G.running = true;
+    G.paused = false;
+    G.endReason = '';
+    G.level = mode === 'classic' ? settings.startLevel : 1;
+    G.lives = settings.lives;
+    G.score = 0;
+    G.combo = 0;
+    G.bestCombo = 0;
+    G.hints = mode === 'practice' ? 99 : 2;
+    G.correct = 0;
+    G.wrong = 0;
+    G.stats = resetStatsObj();
+    G.mistakes = [];
+    G.hintActive = false;
+    G.boss = { active: false, done: 0, total: 10 };
+    G.elapsed = 0;
+    G.lastTick = -1;
+    G.timeLeft = mode === 'race' ? settings.raceTime * 1000 : mode === 'duo' ? settings.duoTime * 1000 : 0;
+
+    if (mode === 'duo') {
+        G.duoSeq = [];
+        G.lanes = [
+            { id: 0, name: settings.team1, color: '#2563eb', cls: '', score: 0, combo: 0, bestCombo: 0, correct: 0, wrong: 0, seq: 0, stats: resetStatsObj(), mistakes: [], feedback: null },
+            { id: 1, name: settings.team2, color: '#f97316', cls: 'orange', score: 0, combo: 0, bestCombo: 0, correct: 0, wrong: 0, seq: 0, stats: resetStatsObj(), mistakes: [], feedback: null }
+        ];
+        renderHud();
+        renderDuoStage();
+    } else {
+        nextCustomer();
+    }
+}
+
+function nextCustomer() {
+    if (!G.running) return;
+    G.hintActive = false;
+    G.current = pickScenarioForState();
+    renderHud();
+    renderStage();
+}
+
+// ---------------------------------------------------------------------
+//  HUD & TOASTS
+// ---------------------------------------------------------------------
+function renderHud() {
+    const bar = $('hud-bar');
+    if (!G.running) {
+        bar.style.display = 'none';
+        $('boss-strip').style.display = 'none';
+        return;
+    }
+    bar.style.display = 'flex';
+    const isTimed = G.mode === 'race' || G.mode === 'duo';
+    const sec = Math.max(0, Math.ceil(G.timeLeft / 1000));
+    const timeStr = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+
+    if (G.mode === 'duo') {
+        bar.innerHTML = `
+            <div class="hud-group">
+                <div class="hud-pill" style="border:2px solid #2563eb">
+                    <div class="lbl" style="color:#2563eb">${esc(G.lanes[0].name)}</div>
+                    <div class="val" id="duo-hud-0">${G.lanes[0].score} <span style="font-size:13px;color:#64748b">(${G.lanes[0].correct}✓)</span></div>
+                </div>
+            </div>
+            <div class="hud-group">
+                <div id="timer-pill" class="hud-pill dark ${sec <= 10 ? 'urgent' : ''}">
+                    <div class="lbl">Tijd</div>
+                    <div class="val" id="timer-val">${timeStr}</div>
+                </div>
+                <button class="icon-btn" onclick="showPause()" title="Pauze">⏸</button>
+                <button class="icon-btn" onclick="toggleSound()" title="Geluid">${settings.sound ? '🔊' : '🔇'}</button>
+            </div>
+            <div class="hud-group">
+                <div class="hud-pill" style="border:2px solid #f97316">
+                    <div class="lbl" style="color:#f97316">${esc(G.lanes[1].name)}</div>
+                    <div class="val" id="duo-hud-1">${G.lanes[1].score} <span style="font-size:13px;color:#64748b">(${G.lanes[1].correct}✓)</span></div>
+                </div>
+            </div>`;
+        $('boss-strip').style.display = 'none';
+        return;
+    }
+
+    const modInfo = G.current ? MODULES.find(m => m.id === G.current.mod) : null;
+    bar.innerHTML = `
+        <div class="hud-group">
+            <div class="hud-pill"><div class="lbl">Score</div><div class="val">${G.score}</div></div>
+            ${G.mode !== 'practice' ? `<div class="hud-pill blue"><div class="lbl">Level</div><div class="val">${G.boss.active ? '👹 10' : G.level}</div></div>` : `<div class="hud-pill blue"><div class="lbl">Modus</div><div class="val" style="font-size:15px">Oefenen</div></div>`}
+            <div class="hud-pill orange"><div class="lbl">Combo</div><div class="val">x${G.combo}</div></div>
+            ${modInfo ? `<span class="step-pill active" style="padding:6px 12px;font-size:12px">${modInfo.icon} ${modInfo.label}</span>` : ''}
+        </div>
+        <div class="hud-group">
+            ${isTimed ? `<div id="timer-pill" class="hud-pill dark ${sec <= 10 ? 'urgent' : ''}"><div class="lbl">Tijd</div><div class="val" id="timer-val">${timeStr}</div></div>` : ''}
+            ${G.mode === 'classic' ? `<div class="hud-pill"><div class="lbl">Levens</div><div class="val">${G.lives > 0 ? '❤️'.repeat(G.lives) : '💔'}</div></div>` : ''}
+            <button class="hint-btn" onclick="useHint()" title="Hint (toets H)">💡 Hint <span>${G.mode === 'practice' ? '∞' : G.hints}</span></button>
+            <button class="icon-btn" onclick="showCheatSheet('game')" title="Spiekbriefje">📒</button>
+            <button class="icon-btn" onclick="toggleSound()" title="Geluid">${settings.sound ? '🔊' : '🔇'}</button>
+            <button class="icon-btn" onclick="showPause()" title="Pauze">⏸</button>
+        </div>`;
+
+    const bs = $('boss-strip');
+    if (G.boss.active) {
+        bs.style.display = 'flex';
+        $('boss-fill').style.width = `${Math.round((G.boss.done / G.boss.total) * 100)}%`;
+        $('boss-count').textContent = `${G.boss.done} / ${G.boss.total} klanten`;
+    } else {
+        bs.style.display = 'none';
+    }
+}
+
+function toast(msg, kind = 'info') {
+    const el = $('toast');
+    el.className = `toast ${kind} show`;
+    el.textContent = msg;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 1450);
+}
+
+function flashDamage() {
+    const el = $('damage-flash');
+    el.style.opacity = '1';
+    setTimeout(() => { el.style.opacity = '0'; }, 160);
+}
+
+// ---------------------------------------------------------------------
+//  GOED / FOUT AFHANDELEN (SOLO)
+// ---------------------------------------------------------------------
+function handleOutcome(ok, chosenLabel, expectedLabel, extraNote = '', bonusPts = 0) {
+    const sc = G.current;
+    if (!sc) return;
+
+    if (ok) {
+        G.correct++;
+        G.stats[sc.mod].correct++;
+        G.combo++;
+        G.bestCombo = Math.max(G.bestCombo, G.combo);
+        const pts = 15 + Math.min(15, G.combo * 3) + bonusPts;
+        G.score += pts;
+        Sound.kaching();
+        burst(window.innerWidth * 0.55, window.innerHeight * 0.45, 22);
+        toast(extraNote ? `✅ +${pts} pt · ${extraNote}` : `✅ Keurig! +${pts} pt`, 'ok');
+
+        if (G.combo > 0 && G.combo % 5 === 0) {
+            confetti(55);
+            if (G.mode !== 'practice') G.hints++;
+        }
+
+        if (G.boss.active) {
+            G.boss.done++;
+            renderHud();
+            if (G.boss.done >= G.boss.total) {
+                endGame('victory');
+                return;
+            }
+            setTimeout(nextCustomer, 420);
+            return;
+        }
+
+        // Level-up check in Klassiek of Tijdrace (elke 4 goede klanten een level omhoog)
+        if (G.mode === 'classic' || G.mode === 'race') {
+            const maxL = G.mode === 'classic' ? 10 : 9;
+            const newL = Math.min(maxL, settings.startLevel + Math.floor(G.correct / 4));
+            if (newL > G.level) {
+                G.level = newL;
+                if (G.mode !== 'practice') G.hints++;
+                if (G.mode === 'classic' && newL === 10) {
+                    startBoss();
+                    return;
+                }
+                Sound.levelUp();
+                confetti(65);
+                if (G.mode === 'classic') {
+                    showLevelUpModal(newL);
+                    return;
+                }
+                toast(`⬆️ LEVEL ${newL}!`, 'power');
+            }
+        }
+        setTimeout(nextCustomer, 380);
+        return;
+    }
+
+    // Fout
+    G.wrong++;
+    G.stats[sc.mod].wrong++;
+    G.combo = 0;
+    G.mistakes.push({
+        mod: sc.mod,
+        title: sc.title,
+        chosen: chosenLabel,
+        expected: expectedLabel,
+        why: extraNote ? `${extraNote} ${sc.why}` : sc.why
+    });
+    Sound.wrong();
+    flashDamage();
+
+    if (G.mode === 'classic') {
+        G.lives--;
+        renderHud();
+        if (G.lives <= 0) {
+            endGame('lives');
+            return;
+        }
+    } else if (G.mode === 'race') {
+        G.timeLeft = Math.max(0, G.timeLeft - 4000);
+        renderHud();
+    }
+
+    if (settings.explain === 'pause' || G.mode === 'practice') {
+        showExplainModal(sc, chosenLabel, expectedLabel, extraNote);
+    } else {
+        toast(`❌ Fout! Juist: ${expectedLabel}`, 'err');
+        setTimeout(nextCustomer, 950);
+    }
+}
+
+function startBoss() {
+    G.boss = { active: true, done: 0, total: 10 };
+    Sound.boss();
+    renderHud();
+    showModal(`
+        <div style="font-size:64px;line-height:1">👹🛒</div>
+        <div style="font-size:12px;font-weight:900;color:#dc2626;text-transform:uppercase;letter-spacing:0.1em;margin-top:6px">Level 10 · Eindbaas</div>
+        <h2 style="font-size:32px;font-weight:900;margin:6px 0 10px">Zaterdagmiddag-spitsuur!</h2>
+        <p style="color:#475569;font-weight:600;max-width:560px;margin:0 auto 16px">
+            Er staat een lange rij voor je kassa! Help <b>10 lastige klanten achter elkaar</b> (wisselgeld, kortingsacties, NIX18, biljetcontrole & kasopmaak) zonder al je levens te verliezen.
+        </p>
+        <div class="info-card" style="background:#fefce8;border-color:#fde047;margin-bottom:18px;text-align:center;font-weight:800;color:#854d0e">
+            💡 Tip: gebruik gerust je opgespaarde hints (${G.hints}×) als een klant een lastige vraag heeft!
+        </div>
+        <button class="btn btn-solid-red" style="width:100%;font-size:18px" onclick="hideModal();G.paused=false;nextCustomer()">🚀 Open kassa & versla de spits!</button>
+    `, 'boss');
+}
+
+// ---------------------------------------------------------------------
+//  HINTS
+// ---------------------------------------------------------------------
+function useHint() {
+    if (!G.running || G.paused || !G.current) return;
+    if (G.mode !== 'practice' && G.hints <= 0) {
+        toast('Geen hints meer!', 'err');
+        return;
+    }
+    if (G.mode !== 'practice' && !G.hintActive) G.hints--;
+    G.hintActive = true;
+    Sound.click();
+    renderHud();
+    renderStage();
+}
+
+// ---------------------------------------------------------------------
+//  RENDER SOLO KASSA STAGE
+// ---------------------------------------------------------------------
+function renderStage() {
+    const stage = $('stage');
+    const sc = G.current;
+    if (!sc) return;
+
+    if (sc.mod === 'change')  stage.innerHTML = buildChangeHtml(sc);
+    if (sc.mod === 'scan')    stage.innerHTML = buildScanHtml(sc);
+    if (sc.mod === 'check')   stage.innerHTML = buildCheckHtml(sc);
+    if (sc.mod === 'closing') stage.innerHTML = buildClosingHtml(sc);
+}
+
+function buildLeftColumnHtml(sc, extraTotalsHtml = '') {
+    const linesHtml = (sc.lines || []).map((l, idx) => `
+        <div class="r-line ${l.cls || ''}">
+            <span class="r-name">${esc(l.name)}</span>
+            <span class="r-amt">${eur(l.cents)}</span>
+        </div>`).join('');
+
+    return `
+        <div class="left-col">
+            <div class="customer-card">
+                <div class="avatar-badge">${sc.cust.avatar}</div>
+                <div class="speech-bubble">
+                    <div class="customer-name">${esc(sc.cust.name)}</div>
+                    <div class="customer-say">${esc(sc.say)}</div>
+                </div>
+            </div>
+            <div class="receipt-box">
+                <div class="receipt-head">
+                    <div class="shop">WESTPOORT MARKET</div>
+                    <div class="meta">Kassa 01 · MBO Retail Praktijk</div>
+                </div>
+                <div class="receipt-lines">
+                    ${linesHtml || '<div style="color:#94a3b8;text-align:center;padding:24px 8px;font-weight:700">Nog geen artikelen aangeslagen…</div>'}
+                </div>
+                <div class="receipt-totals">
+                    ${extraTotalsHtml}
+                </div>
+            </div>
+        </div>`;
+}
+
+// --- MODULE 1: WISSELGELD & DOORTELLEN ---
+function buildChangeHtml(sc) {
+    const givenSum = sc.givenCoins.reduce((a, b) => a + b, 0);
+    const nextOptimal = G.hintActive ? optimalNextDenom(givenSum, sc.expectedChange) : null;
+
+    const totalsHtml = `
+        <div class="r-total-row big"><span>Totaal bon</span><span>${eur(sc.rawTotal)}</span></div>
+        ${sc.roundConfirmed ? `<div class="r-total-row cash-round"><span>Contant (afgerond €0,05)</span><span>${eur(sc.cashRounded)}</span></div>` : ''}
+        ${sc.giftCard ? `<div class="r-total-row" style="color:#059669"><span>Cadeaubon verrekend</span><span>− ${eur(sc.giftCard)}</span></div>` : ''}
+        ${sc.roundConfirmed ? `<div class="r-total-row" style="font-weight:900;color:#0f172a"><span>Contant te betalen</span><span>${eur(sc.dueCash)}</span></div>` : ''}
+        <div class="r-total-row" style="color:#2563eb;font-weight:900"><span>Klant geeft contant</span><span>${eur(sc.given)}</span></div>
+    `;
+
+    // Stap A: eerst afronden op €0,05 als dat nog moet gebeuren!
+    if (!sc.roundConfirmed) {
+        const base10 = Math.floor(sc.rawTotal / 10) * 10;
+        const roundOpts = [base10, base10 + 5, base10 + 10];
+        return `
+        <div class="pos-layout">
+            ${buildLeftColumnHtml(sc, totalsHtml)}
+            <div class="work-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Stap 1: Rond het contante bedrag af op € 0,05</div>
+                        <div class="panel-sub">Het bonbedrag is <b>${eur(sc.rawTotal)}</b>. Wat moet de klant contant betalen volgens de afrondingsregel?</div>
+                    </div>
+                </div>
+                <div class="info-card" style="background:#eff6ff;border-color:#bfdbfe">
+                    <b>Nederlandse afrondingsregel (contant):</b> eindigt het bedrag op 1 of 2 cent → omlaag naar ,00 · op 3, 4, 6 of 7 cent → naar ,05 · op 8 of 9 cent → omhoog naar ,10.
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:6px">
+                    ${roundOpts.map(v => `
+                        <button class="btn ${G.hintActive && v === sc.cashRounded ? 'btn-green' : 'btn-dark'}" style="font-size:22px;padding:22px" onclick="pickCashRounding(${v})">
+                            ${eur(v)}
+                        </button>`).join('')}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    // Doortellen opbouwen
+    let runAmt = sc.dueCash;
+    const chipsHtml = sc.givenCoins.map((c, idx) => {
+        runAmt += c;
+        return `<span class="dt-chip" onclick="removeChangeCoin(${idx})" title="Tik om weg te halen">+ ${eur(c)} → <b>${eur(runAmt)}</b> ✕</span>`;
+    }).join('');
+
+    const bills = DENOMS.filter(d => d.type === 'bill');
+    const coins = DENOMS.filter(d => d.type === 'coin');
+
+    return `
+        <div class="pos-layout">
+            ${buildLeftColumnHtml(sc, totalsHtml)}
+            <div class="work-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">💶 Geef wisselgeld uit de kassalade</div>
+                        <div class="panel-sub">Tel door vanaf <b>${eur(sc.dueCash)}</b> naar <b>${eur(sc.given)}</b> (tik op biljetten en munten)</div>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                        <button class="btn btn-light" style="padding:8px 12px;font-size:13px" onclick="undoChangeCoin()">↩️ Laatste terug</button>
+                        <button class="btn btn-light" style="padding:8px 12px;font-size:13px" onclick="clearChangeCoins()">🗑️ Leegmaken</button>
+                    </div>
+                </div>
+
+                <div class="doortel-bar">
+                    <div class="doortel-top">
+                        <span style="font-size:13px;font-weight:900;color:#1e40af">
+                            ${settings.doortelHelper
+                                ? `Doortellen: start <b>${eur(sc.dueCash)}</b> → nu op <b>${eur(sc.dueCash + givenSum)}</b> (doel: <b>${eur(sc.given)}</b>)`
+                                : `Klaargelegd wisselgeld: <b>${eur(givenSum)}</b>`}
+                        </span>
+                        <span style="font-size:16px;font-weight:900;color:#0f172a">Wisselgeld: ${eur(givenSum)}</span>
+                    </div>
+                    <div class="doortel-steps">
+                        ${chipsHtml || '<span style="color:#64748b;font-size:13px">Tik hieronder op munten of biljetten om wisselgeld klaar te leggen…</span>'}
+                    </div>
+                    ${G.hintActive ? `<div style="font-size:12.5px;font-weight:800;color:#059669">💡 Hint: je moet in totaal ${eur(sc.expectedChange)} teruggeven.${nextOptimal ? ` Tip voor de volgende stap: <b>${eur(nextOptimal)}</b>.` : ' Bedrag klopt! Druk op Wisselgeld geven.'}</div>` : ''}
+                </div>
+
+                <div class="drawer-grid">
+                    <div class="money-row">
+                        ${bills.map(b => `
+                            <button class="euro-bill ${b.cls} ${nextOptimal === b.cents ? 'hint-glow' : ''}" onclick="addChangeCoin(${b.cents})">
+                                <span style="font-size:11px;opacity:0.8">BILJET</span>
+                                <span style="font-size:20px">${b.short}</span>
+                            </button>`).join('')}
+                    </div>
+                    <div class="money-row">
+                        ${coins.map(c => `
+                            <button class="euro-coin ${nextOptimal === c.cents ? 'hint-glow' : ''}" onclick="addChangeCoin(${c.cents})">
+                                <div class="coin-disc ${c.cls}">${c.short}</div>
+                            </button>`).join('')}
+                    </div>
+                </div>
+
+                <button class="btn btn-green" style="width:100%;font-size:18px;padding:15px;margin-top:auto" onclick="submitChange()">
+                    ✅ Wisselgeld (${eur(givenSum)}) aan klant geven
+                </button>
+            </div>
+        </div>`;
+}
+
+function pickCashRounding(val) {
+    const sc = G.current;
+    if (!sc) return;
+    if (val === sc.cashRounded) {
+        Sound.correct(G.combo);
+        sc.roundConfirmed = true;
+        toast(`✅ Goed afgerond naar ${eur(val)}!`, 'ok');
+        renderStage();
+    } else {
+        handleOutcome(false, `Afgerond op ${eur(val)}`, eur(sc.cashRounded), `Verkeerd afgerond op €0,05.`);
+    }
+}
+function addChangeCoin(cents) {
+    if (!G.current || G.current.mod !== 'change') return;
+    Sound.coin();
+    G.current.givenCoins.push(cents);
+    renderStage();
+}
+function removeChangeCoin(idx) {
+    if (!G.current || G.current.mod !== 'change') return;
+    Sound.click();
+    G.current.givenCoins.splice(idx, 1);
+    renderStage();
+}
+function undoChangeCoin() {
+    if (!G.current || !G.current.givenCoins.length) return;
+    Sound.click();
+    G.current.givenCoins.pop();
+    renderStage();
+}
+function clearChangeCoins() {
+    if (!G.current) return;
+    Sound.click();
+    G.current.givenCoins = [];
+    renderStage();
+}
+function submitChange() {
+    const sc = G.current;
+    if (!sc || sc.mod !== 'change') return;
+    const givenSum = sc.givenCoins.reduce((a, b) => a + b, 0);
+    if (givenSum === sc.expectedChange) {
+        const optCount = optimalChangeCount(sc.expectedChange);
+        const usedCount = sc.givenCoins.length;
+        if (usedCount <= optCount) {
+            handleOutcome(true, eur(givenSum), eur(sc.expectedChange), 'Gepast met minimaal aantal munten (+4 bonus)!', 4);
+        } else {
+            handleOutcome(true, eur(givenSum), eur(sc.expectedChange), `Bedrag klopt! (Kon ook met ${optCount} i.p.v. ${usedCount} munten/biljetten)`, 0);
+        }
+    } else {
+        handleOutcome(false, `${eur(givenSum)} teruggegeven`, `${eur(sc.expectedChange)} wisselgeld`);
+    }
+}
+
+// --- MODULE 2: AANSLAAN & KORTINGEN ---
+function buildScanHtml(sc) {
+    const curTotal = sc.scannedLines.reduce((s, l) => s + l.cents, 0);
+    const nextUnscanned = G.hintActive ? sc.belt.find(b => !b.scanned) : null;
+
+    const receiptSim = {
+        ...sc,
+        lines: sc.scannedLines
+    };
+    const totalsHtml = `
+        <div class="r-total-row big"><span>Subtotaal bon</span><span>${eur(curTotal)}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+            <span style="font-size:12px;color:#64748b;font-weight:700">${sc.belt.filter(b => b.scanned).length} van ${sc.belt.length} items gescand</span>
+            ${sc.scannedLines.length ? `<button class="btn btn-red" style="padding:5px 10px;font-size:12px" onclick="undoLastScan()">🗑️ Laatste wissen</button>` : ''}
+        </div>`;
+
+    let hintText = '';
+    if (nextUnscanned) {
+        const reqPromo = nextUnscanned.promoType === 'pct' ? `-${nextUnscanned.promoPct}%`
+            : nextUnscanned.promoType === 'bogo' ? '1+1 Gratis'
+            : (nextUnscanned.promoType === 'retour' || nextUnscanned.promoType === 'emballage') ? '↩️ Retour / Emballage (−)'
+            : 'Normaal';
+        const reqDep = nextUnscanned.depositUnit ? `+${eur(nextUnscanned.depositUnit)} statiegeld` : 'Geen statiegeld';
+        hintText = `<div class="info-card" style="background:#ecfdf5;border-color:#6ee7b7;font-size:13px;font-weight:800;color:#065f46">
+            💡 Hint voor <b>${esc(nextUnscanned.name)}</b>: kies Aantal <b>${nextUnscanned.qty}×</b> · Actie <b>${reqPromo}</b> · Statiegeld <b>${reqDep}</b> en tik daarna op het product!
+        </div>`;
+    } else if (G.hintActive) {
+        hintText = `<div class="info-card" style="background:#ecfdf5;border-color:#6ee7b7;font-size:13px;font-weight:800;color:#065f46">
+            💡 Alle artikelen zijn gescand (verwacht subtotaal: ${eur(sc.expectedTotal)}). Druk op <b>Subtotaal & Afrekenen</b>!
+        </div>`;
+    }
+
+    return `
+        <div class="pos-layout">
+            ${buildLeftColumnHtml(receiptSim, totalsHtml)}
+            <div class="work-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">🛒 Stap 1: Stel aantal/korting in · Stap 2: Tik op product</div>
+                        <div class="panel-sub">Let goed op aantallen, kortingsstickers, statiegeld (+€0,15 / +€0,25) en retouren!</div>
+                    </div>
+                </div>
+
+                ${hintText}
+
+                <div class="pos-actions-box">
+                    <div class="qty-row">
+                        <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:#64748b;min-width:78px">Aantal:</span>
+                        ${[1, 2, 3, 4].map(q => `
+                            <button class="pos-key ${sc.selQty === q ? 'active' : ''}" onclick="setScanOpt('qty', ${q})">${q}×</button>
+                        `).join('')}
+                    </div>
+                    <div class="action-keys">
+                        <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:#64748b;min-width:78px">Actie:</span>
+                        <button class="pos-key ${sc.selPromo === 'none' ? 'active' : ''}" onclick="setScanOpt('promo', 'none')">Normaal</button>
+                        <button class="pos-key amber ${sc.selPromo === 'pct20' ? 'active' : ''}" onclick="setScanOpt('promo', 'pct20')">🏷️ -20%</button>
+                        <button class="pos-key amber ${sc.selPromo === 'pct25' ? 'active' : ''}" onclick="setScanOpt('promo', 'pct25')">🏷️ -25%</button>
+                        <button class="pos-key amber ${sc.selPromo === 'pct50' ? 'active' : ''}" onclick="setScanOpt('promo', 'pct50')">🏷️ -50%</button>
+                        <button class="pos-key blue ${sc.selPromo === 'bogo' ? 'active' : ''}" onclick="setScanOpt('promo', 'bogo')">🎁 1+1 Gratis</button>
+                        <button class="pos-key orange ${sc.selPromo === 'minus' ? 'active' : ''}" onclick="setScanOpt('promo', 'minus')">↩️ Retour / Bon (−)</button>
+                    </div>
+                    <div class="action-keys">
+                        <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:#64748b;min-width:78px">Statiegeld:</span>
+                        <button class="pos-key ${sc.selDep === 0 ? 'active' : ''}" onclick="setScanOpt('dep', 0)">Geen</button>
+                        <button class="pos-key green ${sc.selDep === 15 ? 'active' : ''}" onclick="setScanOpt('dep', 15)">♻️ +€ 0,15 (blik/flesje)</button>
+                        <button class="pos-key green ${sc.selDep === 25 ? 'active' : ''}" onclick="setScanOpt('dep', 25)">♻️ +€ 0,25 (grote fles)</button>
+                    </div>
+                </div>
+
+                <div class="belt-grid">
+                    ${sc.belt.map((b, idx) => `
+                        <button class="belt-item ${b.scanned ? 'scanned' : ''} ${nextUnscanned === b ? 'hint-glow' : ''}" onclick="scanBeltItem(${idx})">
+                            <div class="belt-top">
+                                <span class="belt-emoji">${b.emoji}</span>
+                                <span class="belt-qty-badge">${b.qty}×</span>
+                            </div>
+                            <div class="belt-name">${esc(b.name)}</div>
+                            <div class="belt-price">${eur(b.unitPrice)} p/st${b.depositUnit ? ` (excl. ${eur(b.depositUnit)} statiegeld)` : ''}</div>
+                            ${b.badge ? `<span class="promo-sticker ${b.badgeCls}">${esc(b.badge)}</span>` : ''}
+                            ${b.scanned ? `<span style="font-size:11px;font-weight:900;color:#059669;margin-top:2px">✓ Gescand</span>` : ''}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <button class="btn btn-blue" style="width:100%;font-size:18px;padding:15px;margin-top:auto" onclick="submitScan()">
+                    ✅ Subtotaal bevestigen (${eur(curTotal)}) & Afrekenen
+                </button>
+            </div>
+        </div>`;
+}
+
+function setScanOpt(kind, val) {
+    const sc = G.current;
+    if (!sc || sc.mod !== 'scan') return;
+    Sound.click();
+    if (kind === 'qty') sc.selQty = val;
+    if (kind === 'promo') sc.selPromo = val;
+    if (kind === 'dep') sc.selDep = val;
+    renderStage();
+}
+
+function scanBeltItem(idx) {
+    const sc = G.current;
+    if (!sc || sc.mod !== 'scan') return;
+    const item = sc.belt[idx];
+    if (!item || item.scanned) return;
+
+    Sound.beep();
+    const q = sc.selQty;
+    let cents = item.unitPrice * q;
+    let labelSuffix = '';
+    let cls = 'newest';
+
+    if (sc.selPromo === 'pct20') { cents -= Math.round(cents * 0.20); labelSuffix = ' (-20%)'; cls = 'discount'; }
+    else if (sc.selPromo === 'pct25') { cents -= Math.round(cents * 0.25); labelSuffix = ' (-25%)'; cls = 'discount'; }
+    else if (sc.selPromo === 'pct50') { cents -= Math.round(cents * 0.50); labelSuffix = ' (-50%)'; cls = 'discount'; }
+    else if (sc.selPromo === 'bogo') { cents = item.unitPrice * Math.ceil(q / 2); labelSuffix = ' (1+1)'; cls = 'discount'; }
+    else if (sc.selPromo === 'minus') { cents = -cents; labelSuffix = ' (Retour/Bon)'; cls = 'retour'; }
+
+    const depCents = sc.selDep * q;
+    const totalLine = cents + depCents;
+    if (depCents > 0) labelSuffix += ` +${eur(depCents)} stat.`;
+
+    sc.scannedLines.push({
+        beltIdx: idx,
+        name: `${q}× ${item.emoji} ${item.name}${labelSuffix}`,
+        cents: totalLine,
+        cls
+    });
+    item.scanned = true;
+    // Reset toetsen voor het volgende artikel
+    sc.selQty = 1;
+    sc.selPromo = 'none';
+    sc.selDep = 0;
+    renderStage();
+}
+
+function undoLastScan() {
+    const sc = G.current;
+    if (!sc || !sc.scannedLines.length) return;
+    Sound.click();
+    const last = sc.scannedLines.pop();
+    if (sc.belt[last.beltIdx]) sc.belt[last.beltIdx].scanned = false;
+    renderStage();
+}
+
+function submitScan() {
+    const sc = G.current;
+    if (!sc || sc.mod !== 'scan') return;
+    const unscanned = sc.belt.filter(b => !b.scanned);
+    if (unscanned.length > 0) {
+        toast(`Scan eerst alle ${sc.belt.length} items op de band!`, 'err');
+        Sound.wrong();
+        return;
+    }
+    const curTotal = sc.scannedLines.reduce((s, l) => s + l.cents, 0);
+    // Controleer ook of elk individueel artikel het juiste bedrag kreeg
+    const allLinesMatch = sc.scannedLines.every(l => sc.belt[l.beltIdx].expectedCents === l.cents);
+    if (curTotal === sc.expectedTotal && allLinesMatch) {
+        handleOutcome(true, eur(curTotal), eur(sc.expectedTotal), 'Kassabon 100% foutloos aangeslagen!', 3);
+    } else {
+        handleOutcome(false, `Aangeslagen: ${eur(curTotal)}`, `Juiste bon: ${eur(sc.expectedTotal)}`);
+    }
+}
+
+// --- MODULE 3: KASSACONTROLES (NIX18 & VALS GELD) ---
+function buildCheckHtml(sc) {
+    const totalsHtml = `<div class="r-total-row big"><span>Totaal bon</span><span>${eur(sc.rawTotal)}</span></div>`;
+
+    if (sc.subType === 'nix18') {
+        return `
+        <div class="pos-layout">
+            ${buildLeftColumnHtml(sc, totalsHtml)}
+            <div class="work-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">🪪 NIX18 Leeftijdscontrole verplicht!</div>
+                        <div class="panel-sub">${esc(sc.item.rule)}</div>
+                    </div>
+                    <span class="step-pill active" style="font-size:13px;padding:6px 12px">📅 Datum vandaag: ${sc.todayStr}</span>
+                </div>
+
+                <div class="info-card" style="background:#eff6ff;border-color:#93c5fd;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                    <div>
+                        <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#1e40af">Kassasysteem NIX18-hulp</div>
+                        <div style="font-size:16px;font-weight:900;color:#0f172a">Klant is 18+ als geboortedatum op of vóór <span style="color:#2563eb;text-decoration:underline">${sc.cutoffStr}</span> ligt</div>
+                    </div>
+                </div>
+
+                <div class="check-card">
+                    ${sc.noId ? `
+                        <div style="padding:18px;background:#fef2f2;border:2px dashed #fca5a5;border-radius:14px;text-align:center">
+                            <div style="font-size:40px">🤷</div>
+                            <div style="font-weight:900;font-size:17px;color:#991b1b;margin-top:4px">Klant kan géén geldig legitimatiebewijs tonen</div>
+                            <div style="font-size:13.5px;color:#7f1d1d;margin-top:4px">Klant wordt geschat rond de 18–21 jaar.</div>
+                        </div>
+                    ` : `
+                        <div class="id-card-visual">
+                            <div class="id-header">
+                                <span>KONINKRIJK DER NEDERLANDEN · IDENTITEITSKAART</span>
+                                <span>NLD</span>
+                            </div>
+                            <div class="id-body">
+                                <div class="id-photo">${sc.cust.avatar}</div>
+                                <div class="id-fields">
+                                    <div><div class="k">Naam</div><div class="v">${esc(sc.cust.name)}</div></div>
+                                    <div><div class="k">Geldig document</div><div class="v" style="color:#059669">Ja ✓</div></div>
+                                    <div style="grid-column:span 2">
+                                        <div class="k">Geboortedatum</div>
+                                        <div class="v" style="font-size:21px;color:#1e3a8a">${sc.dobStr}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `}
+                    ${G.hintActive ? `<div style="font-size:13px;font-weight:800;color:#059669">💡 Hint: ${esc(sc.why)}</div>` : ''}
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto">
+                    <button class="btn btn-green ${G.hintActive && sc.expectedAllow ? 'hint-glow' : ''}" style="font-size:17px;padding:18px" onclick="submitCheck(true)">
+                        ✅ Verkopen (18+ in orde)
+                    </button>
+                    <button class="btn btn-solid-red ${G.hintActive && !sc.expectedAllow ? 'hint-glow' : ''}" style="font-size:17px;padding:18px" onclick="submitCheck(false)">
+                        🚫 Weigeren (NIX18)
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    // Banknote check
+    return `
+        <div class="pos-layout">
+            ${buildLeftColumnHtml(sc, totalsHtml)}
+            <div class="work-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">🔦 Echtheidscontrole: ${esc(sc.note.label)}</div>
+                        <div class="panel-sub">Gebruik Kijk – Voel – Kantel én zet de UV-lamp aan om het biljet te testen</div>
+                    </div>
+                    <button class="btn ${sc.uvOn ? 'btn-dark' : 'btn-blue'}" onclick="toggleUvLamp()">
+                        🔦 ${sc.uvOn ? 'UV-lamp UIT' : 'UV-lamp AAN'}
+                    </button>
+                </div>
+
+                <div class="note-inspect-box ${sc.uvOn ? 'uv-on' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span style="font-size:12px;font-weight:900;text-transform:uppercase;opacity:0.8">Eurobiljet in scanner (${sc.uvOn ? 'UV-LICHT ACTIEF' : 'DAGLICHT'})</span>
+                        <span style="font-size:28px;font-weight:900">${esc(sc.note.label)}</span>
+                    </div>
+                    <div class="note-features">
+                        <div class="note-feat">✋ <b>Voelen:</b><br>${esc(sc.note.feel)}</div>
+                        <div class="note-feat">👀 <b>Kijken (tegenlicht):</b><br>${esc(sc.note.look)}</div>
+                        <div class="note-feat">🔄 <b>Kantelen:</b><br>${esc(sc.note.tilt)}</div>
+                        <div class="note-feat">🔦 <b>UV-lamp:</b><br>${sc.uvOn ? esc(sc.note.uv) : '<i>Klik rechtsboven op "UV-lamp AAN" om te testen…</i>'}</div>
+                    </div>
+                </div>
+
+                ${G.hintActive ? `<div class="info-card" style="background:#ecfdf5;border-color:#6ee7b7;font-size:13px;font-weight:800;color:#065f46">💡 Hint: ${esc(sc.why)}</div>` : ''}
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto">
+                    <button class="btn btn-green" style="font-size:17px;padding:18px" onclick="submitCheck(true)">
+                        ✅ Echt biljet – Accepteren
+                    </button>
+                    <button class="btn btn-solid-red" style="font-size:17px;padding:18px" onclick="submitCheck(false)">
+                        🚫 Vals / verdacht – Weigeren
+                    </button>
+                </div>
+            </div>
+        </div>`;
+}
+
+function toggleUvLamp() {
+    if (!G.current || G.current.subType !== 'banknote') return;
+    Sound.click();
+    G.current.uvOn = !G.current.uvOn;
+    renderStage();
+}
+
+function submitCheck(allowChosen) {
+    const sc = G.current;
+    if (!sc || sc.mod !== 'check') return;
+    const ok = allowChosen === sc.expectedAllow;
+    const chosenTxt = allowChosen ? 'Geaccepteerd / Verkocht' : 'Geweigerd';
+    const expTxt = sc.expectedAllow ? 'Accepteren / Verkopen' : 'Weigeren';
+    handleOutcome(ok, chosenTxt, expTxt);
+}
+
+// --- MODULE 4: KASOPMAAK (EINDE DIENST) ---
+function buildClosingHtml(sc) {
+    const totalsHtml = `
+        <div class="r-total-row"><span>Kasbegin (startgeld)</span><span>${eur(sc.startFloat)}</span></div>
+        <div class="r-total-row"><span>Z-rapport contant</span><span>+ ${eur(sc.zReportSales)}</span></div>
+        ${G.hintActive ? `<div class="r-total-row cash-round"><span>Verwacht in lade</span><span>${eur(sc.expectedDrawer)}</span></div>` : ''}
+    `;
+
+    return `
+        <div class="pos-layout">
+            ${buildLeftColumnHtml(sc, totalsHtml)}
+            <div class="work-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">🧮 Kasopmaak aan het eind van je dienst</div>
+                        <div class="panel-sub">Tel de kassalade op, vergelijk met <b>Kasbegin (${eur(sc.startFloat)}) + Z-rapport (${eur(sc.zReportSales)})</b> en kies de juiste conclusie</div>
+                    </div>
+                </div>
+
+                <div class="closing-grid">
+                    <div class="info-card" style="padding:10px 14px">
+                        <div style="font-weight:900;font-size:13px;margin-bottom:6px;color:#1e293b">Getelde biljetten & munten in kassalade</div>
+                        <table class="count-table">
+                            <tr><th>Coupure</th><th>Aantal</th><th>Subtotaal</th></tr>
+                            ${sc.counts.filter(r => r.n > 0).map(r => `
+                                <tr>
+                                    <td><b>${r.label}</b></td>
+                                    <td>${r.n}×</td>
+                                    <td>${sc.showRowSubtotals || G.hintActive ? `<b>${eur(r.cents * r.n)}</b>` : '<span style="color:#94a3b8">zelf rekenen</span>'}</td>
+                                </tr>
+                            `).join('')}
+                            ${G.hintActive ? `<tr style="background:#ecfdf5"><td colspan="2"><b>💡 Totaal geteld in lade</b></td><td><b>${eur(sc.countedTotal)}</b></td></tr>` : ''}
+                        </table>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                        <div class="info-card" style="background:#eff6ff;border-color:#bfdbfe;font-size:13px">
+                            <b>Formule kasverschil:</b><br>
+                            1. Verwacht in lade = Kasbegin + Z-rapport contant<br>
+                            2. Vergelijk <b>Geteld in lade</b> met <b>Verwacht in lade</b>:<br>
+                            • Minder in lade = <b>Kastekort</b><br>
+                            • Meer in lade = <b>Kasoverschot</b>
+                        </div>
+                        <div style="font-weight:900;font-size:14px;margin-top:4px">Kies jouw kasopmaak-conclusie:</div>
+                        ${sc.choices.map((ch, i) => `
+                            <button class="btn ${G.hintActive && ch.ok ? 'btn-green' : 'btn-light'}" style="justify-content:flex-start;text-align:left;padding:13px 15px" onclick="submitClosing(${i})">
+                                ${esc(ch.label)}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>`;
+}
+
+function submitClosing(idx) {
+    const sc = G.current;
+    if (!sc || sc.mod !== 'closing') return;
+    const picked = sc.choices[idx];
+    const right = sc.choices.find(c => c.ok);
+    handleOutcome(picked.ok, picked.label, right.label, '', 5);
+}
+
+// ---------------------------------------------------------------------
+//  DUO-BATTLE OP HET SMARTBOARD (Gedeelde vragenreeks, multi-touch)
+// ---------------------------------------------------------------------
+function duoQuestionAt(i) {
+    const diff = Math.min(3, 1 + Math.floor(i / 5));
+    const mods = settings.mods.length ? settings.mods : MODULES.map(m => m.id);
+    while (G.duoSeq.length <= i) {
+        G.duoSeq.push(makeDuoQuestion(diff, mods));
+    }
+    return G.duoSeq[i];
+}
+
+function renderDuoStage() {
+    const stage = $('stage');
+    stage.innerHTML = `<div class="duo-grid">${G.lanes.map(lane => buildDuoLaneHtml(lane)).join('')}</div>`;
+}
+
+function buildDuoLaneHtml(lane) {
+    const q = duoQuestionAt(lane.seq);
+    return `
+        <div class="duo-lane ${lane.cls}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-weight:900;font-size:16px;color:${lane.color}">${esc(lane.name)} · Klant #${lane.seq + 1}</span>
+                <span class="step-pill active">${q.badge} · Combo x${lane.combo}</span>
+            </div>
+            <div class="info-card" style="background:#f8fafc">
+                <div style="font-size:15px;line-height:1.45;color:#0f172a">${q.prompt}</div>
+                <div style="font-size:16px;font-weight:900;color:${lane.color};margin-top:8px">${esc(q.question)}</div>
+            </div>
+            ${lane.feedback ? `<div class="info-card" style="background:${lane.feedback.ok ? '#ecfdf5' : '#fef2f2'};border-color:${lane.feedback.ok ? '#6ee7b7' : '#fca5a5'};font-size:12.5px;font-weight:800;color:${lane.feedback.ok ? '#065f46' : '#991b1b'}">${esc(lane.feedback.text)}</div>` : ''}
+            <div style="display:grid;grid-template-columns:1fr;gap:9px;margin-top:auto">
+                ${q.options.map((opt, oi) => `
+                    <button class="btn btn-light" style="font-size:17px;padding:15px;border-width:2px" onpointerdown="answerDuo(${lane.id}, ${oi}, event)">
+                        ${esc(opt.label)}
+                    </button>
+                `).join('')}
+            </div>
+        </div>`;
+}
+
+function answerDuo(laneId, optIdx, ev) {
+    if (ev) ev.preventDefault();
+    if (!G.running || G.paused || G.mode !== 'duo') return;
+    const lane = G.lanes[laneId];
+    const q = duoQuestionAt(lane.seq);
+    const chosen = q.options[optIdx];
+    const right = q.options.find(o => o.ok);
+
+    if (chosen.ok) {
+        lane.correct++;
+        lane.stats[q.mod].correct++;
+        lane.combo++;
+        lane.bestCombo = Math.max(lane.bestCombo, lane.combo);
+        const pts = 10 + Math.min(10, lane.combo * 2);
+        lane.score += pts;
+        lane.feedback = { ok: true, text: `✅ Goed! +${pts} punten` };
+        Sound.correct(lane.combo);
+    } else {
+        lane.wrong++;
+        lane.stats[q.mod].wrong++;
+        lane.combo = 0;
+        lane.score = Math.max(0, lane.score - 5);
+        lane.mistakes.push({ mod: q.mod, title: q.title, chosen: chosen.label, expected: right.label, why: q.why });
+        lane.feedback = { ok: false, text: `❌ Fout (-5 pt) · Juist: ${right.label}` };
+        Sound.wrong();
+    }
+    lane.seq++;
+    renderHud();
+    renderDuoStage();
+}
+
+// ---------------------------------------------------------------------
+//  KLOK & CONFETTI CANVAS LOOP
+// ---------------------------------------------------------------------
+const fxCanvas = $('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+
+function resizeFx() {
+    const app = $('app');
+    fxCanvas.width = app.clientWidth;
+    fxCanvas.height = app.clientHeight;
+}
+window.addEventListener('resize', resizeFx);
+
+function burst(x, y, n = 20) {
+    const colors = ['#10b981', '#2563eb', '#f59e0b', '#fbbf24', '#ec4899'];
+    for (let i = 0; i < n; i++) {
+        G.particles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -Math.random() * 7 - 2,
+            g: 0.26,
+            s: 5 + Math.random() * 5,
+            c: colors[i % colors.length],
+            life: 55 + Math.random() * 25,
+            rot: Math.random() * 6,
+            vr: (Math.random() - 0.5) * 0.3
+        });
+    }
+}
+
+function confetti(n = 80) {
+    const colors = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#fbbf24'];
+    for (let i = 0; i < n; i++) {
+        G.particles.push({
+            x: Math.random() * fxCanvas.width,
+            y: -15 - Math.random() * 60,
+            vx: (Math.random() - 0.5) * 3,
+            vy: 2 + Math.random() * 3.5,
+            g: 0.05,
+            s: 6 + Math.random() * 6,
+            c: colors[i % colors.length],
+            life: 150 + Math.random() * 60,
+            rot: Math.random() * 6,
+            vr: (Math.random() - 0.5) * 0.25
+        });
+    }
+}
+
+function mainLoop(now) {
+    if (!G.lastFrame) G.lastFrame = now;
+    const dtMs = Math.min(50, now - G.lastFrame);
+    G.lastFrame = now;
+    const f = dtMs / 16.667;
+
+    if (G.running && !G.paused && (G.mode === 'race' || G.mode === 'duo')) {
+        G.timeLeft -= dtMs;
+        G.elapsed += dtMs;
+        const sec = Math.max(0, Math.ceil(G.timeLeft / 1000));
+        const tv = $('timer-val');
+        if (tv) tv.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        const tp = $('timer-pill');
+        if (tp) tp.classList.toggle('urgent', sec <= 10);
+        if (sec <= 10 && sec > 0 && sec !== G.lastTick) {
+            G.lastTick = sec;
+            Sound.tick();
+        }
+        if (G.timeLeft <= 0) {
+            G.timeLeft = 0;
+            endGame('time');
+        }
+    }
+
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = G.particles.length - 1; i >= 0; i--) {
+        const p = G.particles[i];
+        p.vy += p.g * f;
+        p.x += p.vx * f;
+        p.y += p.vy * f;
+        p.rot += p.vr * f;
+        p.life -= f;
+        if (p.life <= 0 || p.y > fxCanvas.height + 20) {
+            G.particles.splice(i, 1);
+            continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.min(1, p.life / 30);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.c;
+        fxCtx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66);
+        fxCtx.restore();
+    }
+
+    requestAnimationFrame(mainLoop);
+}
+
+window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    if (!G.running) return;
+    if (e.key === 'p' || e.key === 'Escape') {
+        if (G.paused && G.modalKind === 'pause') resumeGame();
+        else if (!G.paused) showPause();
+    } else if (!G.paused && (e.key === 'h' || e.key === 'H')) {
+        useHint();
+    }
+});
+
+
+// =====================================================================
+//  KASSA TRAINER PRO – Menu's, Uitleg, Spiekbriefje, Highscores & Docent
+// =====================================================================
+
+function showModal(html, kind = '') {
+    $('modal').innerHTML = html;
+    $('modal').scrollTop = 0;
+    $('modal-backdrop').style.display = 'flex';
+    G.modalKind = kind;
+    if (G.running) G.paused = true;
+}
+
+function hideModal() {
+    $('modal-backdrop').style.display = 'none';
+    G.modalKind = '';
+}
+
+function resumeGame() {
+    hideModal();
+    G.paused = false;
+    G.lastFrame = 0;
+    Sound.click();
+}
+
+function toggleSound() {
+    settings.sound = !settings.sound;
+    saveSettings();
+    Sound.init();
+    Sound.click();
+    renderHud();
+}
+
+// ---------------------------------------------------------------------
+//  HOOFDMENU & VRIJ OEFENEN KEUZE
+// ---------------------------------------------------------------------
+function showMenu() {
+    G.running = false;
+    G.paused = false;
+    G.boss = { active: false, done: 0, total: 10 };
+    renderHud();
+    $('stage').innerHTML = '';
+
+    showModal(`
+        <img src="assets/logo-westpoort.png" onerror="this.style.display='none'" alt="MBO College Westpoort" style="width:92px;height:92px;border-radius:18px;box-shadow:0 10px 25px rgba(15,23,42,0.16);margin-bottom:10px">
+        <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:#dc2626;margin-bottom:2px">MBO College Westpoort · Retail</div>
+        <h1 style="font-size:36px;font-weight:900;margin:0 0 4px;color:#0f172a">Kassa Trainer PRO</h1>
+        <p style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.16em;color:#2563eb;margin:0 0 20px">Wisselgeld · Aanslaan & Korting · NIX18 & Biljetcheck · Kasopmaak</p>
+
+        <div class="mode-cards">
+            <div class="mode-card" style="background:linear-gradient(135deg,#2563eb,#1e40af)" onclick="startGame('classic')">
+                <div style="font-size:34px;margin-bottom:6px">🎓</div>
+                <div style="font-size:19px;font-weight:900">Klassiek</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">10 oplopende levels met aan het eind de <b>eindbaas: Zaterdagdrukte</b>. Je hebt ${settings.lives} ${settings.lives === 1 ? 'leven' : 'levens'}.</div>
+            </div>
+            <div class="mode-card" style="background:linear-gradient(135deg,#059669,#047857)" onclick="showPracticePicker()">
+                <div style="font-size:34px;margin-bottom:6px">🎯</div>
+                <div style="font-size:19px;font-weight:900">Vrij Oefenen</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">Kies zelf één kassa-onderdeel en oefen rustig zonder tijdslimiet, met onbeperkte hints.</div>
+            </div>
+            <div class="mode-card" style="background:linear-gradient(135deg,#f97316,#c2410c)" onclick="startGame('race')">
+                <div style="font-size:34px;margin-bottom:6px">⏱️</div>
+                <div style="font-size:19px;font-weight:900">Tijdrace</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">${settings.raceTime} seconden de tijd! Help zoveel mogelijk klanten. Een fout kost <b>4 seconden</b>.</div>
+            </div>
+            <div class="mode-card" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)" onclick="startGame('duo')">
+                <div style="font-size:34px;margin-bottom:6px">⚔️</div>
+                <div style="font-size:19px;font-weight:900">Duo-battle</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">Twee kassa’s naast elkaar op het smartboard met exact dezelfde klanten (${settings.duoTime} sec).</div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+            <button class="btn btn-light" onclick="showHelp()">❓ Hoe speel je?</button>
+            <button class="btn btn-light" onclick="showCheatSheet('menu')">📒 Spiekbriefje</button>
+            <button class="btn btn-light" onclick="showHighscores('classic')">🏆 Highscores</button>
+            <button class="btn btn-light" onclick="showSettings()">⚙️ Docent</button>
+        </div>
+    `, 'menu');
+}
+
+function showPracticePicker() {
+    Sound.init();
+    Sound.click();
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 6px">🎯 Kies een onderdeel om vrij te oefenen</h2>
+        <p style="color:#64748b;font-weight:600;margin:0 0 18px">Geen tijdsdruk, geen levensverlies en onbeperkt hints met stap-voor-stap uitleg.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:18px">
+            ${MODULES.map(m => `
+                <div class="info-card" style="border-left:6px solid ${m.color};cursor:pointer" onclick="startGame('practice','${m.id}')">
+                    <div style="font-size:28px;margin-bottom:4px">${m.icon}</div>
+                    <div style="font-size:17px;font-weight:900;color:${m.color}">${m.label}</div>
+                    <p style="font-size:13px;color:#475569;margin:6px 0 10px;line-height:1.4">${m.info}</p>
+                    <span class="btn btn-dark" style="padding:8px 14px;font-size:13px">Start oefenen →</span>
+                </div>
+            `).join('')}
+        </div>
+        <button class="btn btn-light" style="width:100%" onclick="showMenu()">← Terug naar hoofdmenu</button>
+    `, 'practice-pick');
+}
+
+// ---------------------------------------------------------------------
+//  PAUZE, UITLEG BIJ FOUT & LEVEL UP
+// ---------------------------------------------------------------------
+function showPause() {
+    if (!G.running) return;
+    showModal(`
+        <h2 style="font-size:32px;font-weight:900;margin:0 0 18px">⏸ Kassa gepauzeerd</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto">
+            <button class="btn btn-dark" style="font-size:18px" onclick="resumeGame()">▶ Verder spelen</button>
+            <button class="btn btn-light" onclick="showCheatSheet('pause')">📒 Spiekbriefje bekijken</button>
+            <button class="btn btn-light" onclick="startGame(G.mode, G.practiceMod)">↻ Opnieuw beginnen</button>
+            <button class="btn btn-red" onclick="G.mode==='practice' ? endGame('stop') : showMenu()">Stoppen / Hoofdmenu</button>
+        </div>
+    `, 'pause');
+}
+
+function showExplainModal(sc, chosenLabel, expectedLabel, extraNote = '') {
+    const mod = MODULES.find(m => m.id === sc.mod);
+    showModal(`
+        <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;color:#dc2626;margin-bottom:4px">Oeps, even controleren!</div>
+        <div style="font-size:46px;line-height:1">${mod ? mod.icon : '🧾'}</div>
+        <h2 style="font-size:26px;font-weight:900;margin:8px 0 14px">${esc(sc.title)}</h2>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+            <div class="info-card" style="background:#fef2f2;border-color:#fecaca;text-align:center">
+                <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#dc2626">Jouw invoer</div>
+                <div style="font-size:18px;font-weight:900;color:#991b1b;margin-top:4px">${esc(chosenLabel)}</div>
+            </div>
+            <div class="info-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center">
+                <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#059669">Juiste oplossing</div>
+                <div style="font-size:18px;font-weight:900;color:#065f46;margin-top:4px">${esc(expectedLabel)}</div>
+            </div>
+        </div>
+
+        <div class="info-card" style="background:#eff6ff;border-color:#bfdbfe;margin-bottom:18px">
+            <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#1d4ed8;margin-bottom:4px">💡 Uitleg voor de praktijk</div>
+            <div style="font-size:14.5px;font-weight:600;color:#1e3a8a;line-height:1.45">${extraNote ? `<b>${esc(extraNote)}</b><br>` : ''}${esc(sc.why)}</div>
+        </div>
+
+        <button class="btn btn-dark" style="width:100%;font-size:18px" onclick="hideModal();G.paused=false;nextCustomer()">Begrepen, volgende klant! →</button>
+    `, 'explain');
+}
+
+function showLevelUpModal(L) {
+    const d = diffForLevel(L);
+    const desc = d === 1
+        ? 'Basisbedragen en overzichtelijke boodschappen.'
+        : d === 2
+            ? 'Let op afronden op €0,05, kortingsstickers (%), bijgepaste bedragen en NIX18!'
+            : 'Volledige praktijk: retouren, grote biljetten (€100), cadeaubonnen en kasopmaak zonder tussenstappen!';
+    showModal(`
+        <div style="font-size:56px;line-height:1">🎉</div>
+        <h2 style="font-size:38px;font-weight:900;margin:6px 0 2px">LEVEL ${L}!</h2>
+        <p style="font-size:16px;font-weight:800;color:#2563eb;margin:0 0 16px">Je bent gepromoveerd achter de kassa (+1 💡 Hint verdiend)</p>
+        <div class="info-card" style="margin-bottom:16px;text-align:center;font-weight:700;color:#334155">
+            ${desc}
+        </div>
+        ${L === 9 ? `<div class="info-card" style="background:#fef2f2;border-color:#fecaca;text-align:center;font-weight:900;color:#dc2626;margin-bottom:16px">👹 Let op: na dit level wacht de EINDBAAS (Zaterdagmiddag-spitsuur)!</div>` : ''}
+        <button class="btn btn-dark" style="width:100%;font-size:18px" onclick="hideModal();G.paused=false;nextCustomer()">Door naar level ${L} →</button>
+    `, 'level');
+}
+
+// ---------------------------------------------------------------------
+//  UITLEG & SPIEKBRIEFJE
+// ---------------------------------------------------------------------
+function showHelp() {
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 14px">❓ Hoe werkt Kassa Trainer PRO?</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px">
+            <div class="info-card">
+                <div style="font-weight:900;color:#059669;margin-bottom:4px">💶 1. Wisselgeld & Doortellen</div>
+                <p style="font-size:13.5px;color:#475569;margin:0">Rond contante bedragen eerst af op €0,05. Tik daarna in de kassalade op munten en biljetten om <b>door te tellen</b> vanaf het te betalen bedrag naar wat de klant gaf. Zo min mogelijk munten levert +4 bonuspunten op!</p>
+            </div>
+            <div class="info-card">
+                <div style="font-weight:900;color:#2563eb;margin-bottom:4px">🛒 2. Aanslaan & Kortingen</div>
+                <p style="font-size:13.5px;color:#475569;margin:0">Stel eerst het <b>Aantal</b>, eventuele <b>Korting/Actie/Retour</b> en <b>Statiegeld</b> in op de kassatoetsen en tik daarna op het artikel op de band om het te scannen.</p>
+            </div>
+            <div class="info-card">
+                <div style="font-weight:900;color:#7c3aed;margin-bottom:4px">🪪 3. NIX18 & Biljetcontrole</div>
+                <p style="font-size:13.5px;color:#475569;margin:0">Vergelijk de geboortedatum op het ID met de 18-jaarsgrens (geen ID onder 25 = weigeren!). Controleer biljetten met Kijk-Voel-Kantel én de <b>🔦 UV-lamp</b>.</p>
+            </div>
+            <div class="info-card">
+                <div style="font-weight:900;color:#ea580c;margin-bottom:4px">🧮 4. Kasopmaak</div>
+                <p style="font-size:13.5px;color:#475569;margin:0">Tel al het geld in de kassalade op en vergelijk dit met <b>Kasbegin + Z-rapport contante omzet</b>. Bepaal of de kas klopt of dat er een tekort/overschot is.</p>
+            </div>
+        </div>
+        <p style="font-size:12.5px;color:#64748b;margin-bottom:16px">Sneltoetsen: <b>H</b> = Hint · <b>P</b> of <b>Esc</b> = Pauze</p>
+        <button class="btn btn-dark" style="width:100%" onclick="showMenu()">Terug naar hoofdmenu</button>
+    `, 'help');
+}
+
+function showCheatSheet(back = 'menu') {
+    const backCall = back === 'pause' ? 'showPause()' : back === 'game' ? 'resumeGame()' : 'showMenu()';
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 4px">📒 Spiekbriefje Kassamedewerker</h2>
+        <p style="color:#64748b;font-weight:600;margin:0 0 16px">Alle reken- en kassaregels voor MBO Retail op één plek</p>
+
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">
+            <div class="info-card" style="border-left:6px solid #059669">
+                <div style="font-weight:900;color:#059669;margin-bottom:4px">💶 Afronden op € 0,05 & Doortellen (Contant)</div>
+                <div style="font-size:13.5px;color:#334155;line-height:1.45">
+                    • Eindigt het totaal op <b>,01 of ,02</b> → afronden naar <b>,00</b> · op <b>,03 / ,04 / ,06 / ,07</b> → naar <b>,05</b> · op <b>,08 of ,09</b> → naar <b>,10</b>.<br>
+                    • <b>Doortellen:</b> Moet de klant € 13,65 betalen en geeft hij € 20,00? Leg eerst klein geld neer: +€0,05 (13,70) → +€0,10 (13,80) → +€0,20 (14,00) → +€1,00 (15,00) → +€5,00 (20,00) = € 6,35 terug.<br>
+                    • <b>Bijpassen:</b> Geeft de klant € 20,65 bij € 13,65? Dan trek je de € 0,65 weg en geef je in één keer € 7,00 (€5 + €2) terug!
+                </div>
+            </div>
+            <div class="info-card" style="border-left:6px solid #2563eb">
+                <div style="font-weight:900;color:#2563eb;margin-bottom:4px">🛒 Korting, Statiegeld & Retouren</div>
+                <div style="font-size:13.5px;color:#334155;line-height:1.45">
+                    • <b>Percentagekorting:</b> 25% korting op € 8,00 = € 2,00 korting → klant betaalt € 6,00.<br>
+                    • <b>1+1 Gratis:</b> Bij 2 stuks betaalt de klant er 1; bij 3 stuks betaalt de klant er 2; bij 4 stuks betaalt de klant er 2.<br>
+                    • <b>Statiegeld:</b> Blikje of klein plastic flesje = <b>+€ 0,15</b> · Grote plastic fles (1L/1,5L) = <b>+€ 0,25</b>. Emballagebon en retourartikelen gaan <b>eraf (−)</b>.
+                </div>
+            </div>
+            <div class="info-card" style="border-left:6px solid #7c3aed">
+                <div style="font-weight:900;color:#7c3aed;margin-bottom:4px">🪪 NIX18 & Vals Geld (Kijk – Voel – Kantel + UV)</div>
+                <div style="font-size:13.5px;color:#334155;line-height:1.45">
+                    • <b>NIX18:</b> Jonger dan 25? Altijd ID vragen bij alcohol, tabak en kansspelen. Geen ID = weigeren! De geboortedatum moet <b>op of vóór</b> de 18-jaarsgrens liggen.<br>
+                    • <b>Echt eurobiljet:</b> Knisperend katoenpapier met voelbare ribbels, scherp Europa-watermerk bij tegenlicht, verkleurend smaragdgroen waardegetal bij kantelen, en onder de <b>UV-lamp blijft het papier donker</b> (alleen kleine vezels lichten op). Gloeit het hele biljet fel wit/blauw op? Dan is het vals!
+                </div>
+            </div>
+            <div class="info-card" style="border-left:6px solid #ea580c">
+                <div style="font-weight:900;color:#ea580c;margin-bottom:4px">🧮 Kasopmaak aan het eind van de dienst</div>
+                <div style="font-size:13.5px;color:#334155;line-height:1.45">
+                    • <b>Verwacht bedrag in lade</b> = Kasbegin (wisselgeld bij start) + Contante omzet op het Z-rapport.<br>
+                    • Zit er <b>minder</b> in de lade dan verwacht? → <b>Kastekort</b>. Zit er <b>meer</b> in? → <b>Kasoverschot</b>.
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-dark" style="width:100%" onclick="${backCall}">Sluiten</button>
+    `, 'cheat');
+}
+
+// ---------------------------------------------------------------------
+//  EINDSCHERM, FOUTENOVERZICHT & HIGHSCORES
+// ---------------------------------------------------------------------
+function endGame(reason) {
+    if (!G.running) return;
+    G.running = false;
+    G.paused = false;
+    G.endReason = reason;
+    renderHud();
+
+    if (reason === 'victory' || G.mode === 'duo') {
+        Sound.victory();
+        confetti(160);
+    } else if (reason === 'time' || reason === 'stop') {
+        Sound.levelUp();
+        confetti(70);
+    } else {
+        Sound.gameOver();
+    }
+
+    if (G.mode === 'duo') showDuoEndModal();
+    else showEndModal(reason);
+}
+
+function buildModuleBarsHtml(statsObj) {
+    return MODULES.map(m => {
+        const s = statsObj[m.id] || { correct: 0, wrong: 0 };
+        const tot = s.correct + s.wrong;
+        const pctOk = tot ? (s.correct / tot) * 100 : 0;
+        const pctErr = tot ? (s.wrong / tot) * 100 : 0;
+        return `
+            <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                <span style="width:195px;font-weight:800;text-align:left;color:${m.color}">${m.icon} ${m.label}</span>
+                <div style="flex:1;height:14px;background:#f1f5f9;border-radius:999px;overflow:hidden;display:flex">
+                    ${tot ? `<div style="width:${pctOk}%;background:#10b981"></div><div style="width:${pctErr}%;background:#ef4444"></div>` : ''}
+                </div>
+                <span style="width:74px;text-align:right;font-weight:800;color:#475569">${tot ? `${s.correct}✓ ${s.wrong}✗` : '–'}</span>
+            </div>`;
+    }).join('');
+}
+
+function buildMistakesHtml(mistakes) {
+    if (!mistakes.length) {
+        return `<div class="info-card" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;font-weight:800;margin-top:12px">🌟 Foutloos gewerkt achter de kassa! Topprestatie!</div>`;
+    }
+    return `
+        <div style="text-align:left;margin-top:14px">
+            <div style="font-weight:900;color:#1e293b;margin-bottom:6px">📋 Leerpunten uit deze dienst (${Math.min(6, mistakes.length)} weergegeven)</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+                ${mistakes.slice(0, 6).map(m => {
+                    const mod = MODULES.find(x => x.id === m.mod);
+                    return `
+                        <div class="info-card" style="padding:10px 14px">
+                            <div style="font-weight:900;font-size:13.5px">${mod ? mod.icon : ''} ${esc(m.title)}</div>
+                            <div style="font-size:12.5px;font-weight:800;margin:3px 0"><span style="color:#dc2626">✗ ${esc(m.chosen)}</span> &nbsp;→&nbsp; <span style="color:#059669">✓ ${esc(m.expected)}</span></div>
+                            <div style="font-size:12.5px;color:#475569">${esc(m.why)}</div>
+                        </div>`;
+                }).join('')}
+            </div>
+        </div>`;
+}
+
+function showEndModal(reason) {
+    const tot = G.correct + G.wrong;
+    const acc = tot ? Math.round((G.correct / tot) * 100) : 0;
+    const title = reason === 'victory' ? '🏆 Zaterdagdrukte verslagen!'
+        : reason === 'time' ? '⏱️ Dienst zit erop!'
+        : reason === 'stop' ? '🎯 Oefensessie afgerond'
+        : '🧾 Dienst beëindigd';
+    const sub = reason === 'victory' ? 'Je hebt alle 10 levels én het spitsuur overleefd. Echte kassapro!'
+        : reason === 'time' ? 'Mooi gewerkt onder tijdsdruk! Bekijk hieronder je resultaat.'
+        : 'Bekijk hieronder per kassa-onderdeel wat goed ging en wat je nog kunt oefenen.';
+    const lastName = localStorage.getItem('kassa-lastname') || '';
+
+    showModal(`
+        <h2 style="font-size:34px;font-weight:900;margin:0 0 4px">${title}</h2>
+        <p style="color:#64748b;font-weight:600;margin:0 0 16px">${sub}</p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-bottom:16px">
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">SCORE</div><div style="font-size:24px;font-weight:900;color:#2563eb">${G.score}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">GOED</div><div style="font-size:24px;font-weight:900;color:#059669">${G.correct}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">FOUT</div><div style="font-size:24px;font-weight:900;color:#dc2626">${G.wrong}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">SCORE %</div><div style="font-size:24px;font-weight:900">${acc}%</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">BESTE COMBO</div><div style="font-size:24px;font-weight:900;color:#f97316">x${G.bestCombo}</div></div>
+        </div>
+
+        ${qualifiesScore(G.mode, G.score) ? `
+            <div id="hs-box" class="info-card" style="background:#fefce8;border-color:#fde047;margin-bottom:16px">
+                <div style="font-weight:900;color:#854d0e;margin-bottom:6px">🏆 Nieuwe Top-10 Highscore! Vul je naam in:</div>
+                <div style="display:flex;gap:8px">
+                    <input id="hs-name" type="text" maxlength="18" value="${esc(lastName)}" placeholder="Jouw naam" style="flex:1;padding:10px 12px;border:2px solid #eab308;border-radius:10px;font-weight:800;font-size:16px">
+                    <button class="btn btn-dark" onclick="submitHighscore()">Opslaan</button>
+                </div>
+            </div>
+        ` : ''}
+
+        <div style="text-align:left;font-weight:900;margin-bottom:6px">Resultaat per onderdeel</div>
+        <div style="display:flex;flex-direction:column;gap:7px">${buildModuleBarsHtml(G.stats)}</div>
+
+        ${buildMistakesHtml(G.mistakes)}
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:18px">
+            <button class="btn btn-blue" onclick="startGame(G.mode, G.practiceMod)">↻ Opnieuw spelen</button>
+            <button class="btn btn-light" onclick="showHighscores(G.mode === 'race' ? 'race' : 'classic')">🏆 Highscores</button>
+            <button class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+        </div>
+    `, 'end');
+}
+
+function submitHighscore() {
+    const inp = $('hs-name');
+    if (!inp) return;
+    const name = (inp.value.trim() || 'Kassatoppertje').slice(0, 18);
+    try { localStorage.setItem('kassa-lastname', name); } catch (e) {}
+    const tot = G.correct + G.wrong;
+    const entry = {
+        name,
+        score: G.score,
+        level: G.endReason === 'victory' ? 10 : G.level,
+        acc: tot ? Math.round((G.correct / tot) * 100) : 0,
+        date: new Date().toLocaleDateString('nl-NL'),
+        win: G.endReason === 'victory'
+    };
+    const idx = addHighscore(G.mode, entry);
+    Sound.kaching();
+    $('hs-box').innerHTML = `<div style="font-weight:900;color:#854d0e;margin-bottom:6px">✅ Opgeslagen op plek #${idx + 1}!</div>${buildScoreTableHtml(G.mode, idx)}`;
+}
+
+function showDuoEndModal() {
+    const [a, b] = G.lanes;
+    const winner = a.score === b.score ? null : (a.score > b.score ? a : b);
+    const cardFor = l => {
+        const tot = l.correct + l.wrong;
+        const acc = tot ? Math.round((l.correct / tot) * 100) : 0;
+        return `
+            <div class="info-card" style="border:3px solid ${l.color}">
+                <div style="font-weight:900;color:${l.color};text-transform:uppercase">${esc(l.name)} ${winner === l ? '🏆' : ''}</div>
+                <div style="font-size:40px;font-weight:900;margin:4px 0">${l.score} pt</div>
+                <div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:10px">${l.correct} goed · ${l.wrong} fout · ${acc}% · beste combo x${l.bestCombo}</div>
+                <div style="display:flex;flex-direction:column;gap:5px">${buildModuleBarsHtml(l.stats)}</div>
+            </div>`;
+    };
+
+    showModal(`
+        <h2 style="font-size:34px;font-weight:900;margin:0 0 4px">${winner ? `🏆 ${esc(winner.name)} wint de kassastrijd!` : '🤝 Gelijkspel aan de kassa!'}</h2>
+        <p style="color:#64748b;font-weight:600;margin:0 0 16px">Beide teams kregen exact dezelfde klantenreeks.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+            ${cardFor(a)}${cardFor(b)}
+        </div>
+        ${buildMistakesHtml([...a.mistakes, ...b.mistakes])}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+            <button class="btn btn-blue" onclick="startGame('duo')">↻ Revanche!</button>
+            <button class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+        </div>
+    `, 'duo-end');
+}
+
+function buildScoreTableHtml(mode, hi = -1) {
+    const list = loadScores()[mode] || [];
+    if (!list.length) return `<p style="color:#94a3b8;font-weight:700;padding:18px 0">Nog geen highscores in deze modus. Speel een ronde!</p>`;
+    return `
+        <table class="hs">
+            <tr><th>#</th><th>Naam</th><th>Score</th><th>Level</th><th>Goed %</th><th>Datum</th></tr>
+            ${list.map((e, i) => `
+                <tr class="${i === hi ? 'me' : ''}">
+                    <td>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+                    <td>${esc(e.name)}${e.win ? ' 🏆' : ''}</td>
+                    <td>${e.score}</td>
+                    <td>${e.level}</td>
+                    <td>${e.acc}%</td>
+                    <td style="font-size:12px;color:#64748b">${esc(e.date)}</td>
+                </tr>`).join('')}
+        </table>`;
+}
+
+function showHighscores(mode = 'classic') {
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 14px">🏆 Highscores</h2>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+            <button class="btn ${mode === 'classic' ? 'btn-dark' : 'btn-light'}" style="flex:1" onclick="showHighscores('classic')">🎓 Klassiek</button>
+            <button class="btn ${mode === 'race' ? 'btn-dark' : 'btn-light'}" style="flex:1" onclick="showHighscores('race')">⏱️ Tijdrace</button>
+        </div>
+        ${buildScoreTableHtml(mode)}
+        <p style="font-size:12px;color:#94a3b8;margin-top:10px">Scores worden lokaal in deze browser bewaard.</p>
+        <button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="showMenu()">Terug</button>
+    `, 'scores');
+}
+
+// ---------------------------------------------------------------------
+//  DOCENTINSTELLINGEN (⚙️)
+// ---------------------------------------------------------------------
+function showSettings() {
+    const opt = (v, cur, lbl) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${lbl}</option>`;
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 4px">⚙️ Docentinstellingen</h2>
+        <p style="color:#64748b;font-weight:600;margin:0 0 16px">Stel in welke kassa-onderdelen meedoen in Klassiek, Tijdrace en Duo-battle.</p>
+
+        <div class="field" style="margin-bottom:14px">
+            <label>Actieve kassa-onderdelen (minimaal 1)</label>
+            <div id="set-mods" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+                ${MODULES.map(m => `
+                    <label class="chip-check" style="border-color:${m.color}">
+                        <input type="checkbox" value="${m.id}" ${settings.mods.includes(m.id) ? 'checked' : ''}>
+                        <span style="color:${m.color}">${m.icon} ${m.label}</span>
+                    </label>
+                `).join('')}
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px">
+            <div class="field"><label>Startlevel (Klassiek)</label>
+                <select id="set-level">${[1,2,3,4,5,6,7,8,9].map(n => opt(n, settings.startLevel, `Level ${n}`)).join('')}</select>
+            </div>
+            <div class="field"><label>Levens (Klassiek)</label>
+                <select id="set-lives">${[1,2,3,4,5].map(n => opt(n, settings.lives, `${n} ❤️`)).join('')}</select>
+            </div>
+            <div class="field"><label>Uitleg na fout</label>
+                <select id="set-explain">${opt('pause', settings.explain, 'Pauze + uitgebreide uitleg')}${opt('short', settings.explain, 'Korte melding (doorspelen)')}</select>
+            </div>
+            <div class="field"><label>Tijdrace-duur</label>
+                <select id="set-race">${[60,90,120,180,240].map(n => opt(n, settings.raceTime, `${n} seconden`)).join('')}</select>
+            </div>
+            <div class="field"><label>Duo-battle-duur</label>
+                <select id="set-duo">${[60,120,180,300].map(n => opt(n, settings.duoTime, `${n} seconden`)).join('')}</select>
+            </div>
+            <div class="field"><label>Hulpopties</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <label class="chip-check"><input type="checkbox" id="set-doortel" ${settings.doortelHelper ? 'checked' : ''}> 🔢 Doortel-teller</label>
+                    <label class="chip-check"><input type="checkbox" id="set-sound" ${settings.sound ? 'checked' : ''}> 🔊 Geluid</label>
+                </div>
+            </div>
+            <div class="field"><label>Naam Team 1</label><input type="text" id="set-t1" maxlength="16" value="${esc(settings.team1)}"></div>
+            <div class="field"><label>Naam Team 2</label><input type="text" id="set-t2" maxlength="16" value="${esc(settings.team2)}"></div>
+        </div>
+
+        <div id="set-err" style="color:#dc2626;font-weight:800;font-size:13px;margin-bottom:10px"></div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+            <button class="btn btn-dark" onclick="saveSettingsForm()">💾 Opslaan</button>
+            <button class="btn btn-light" onclick="showMenu()">Annuleren</button>
+            <button class="btn btn-light" onclick="settings={...DEFAULT_SETTINGS,mods:DEFAULT_SETTINGS.mods.slice()};saveSettings();showSettings()">Standaardwaarden</button>
+            <button class="btn btn-red" onclick="clearScoresConfirm(this)">🗑️ Highscores wissen</button>
+        </div>
+    `, 'settings');
+}
+
+function saveSettingsForm() {
+    const mods = [...document.querySelectorAll('#set-mods input:checked')].map(i => i.value);
+    if (!mods.length) {
+        $('set-err').textContent = 'Kies minimaal 1 kassa-onderdeel.';
+        return;
+    }
+    settings = {
+        ...settings,
+        mods,
+        startLevel: parseInt($('set-level').value, 10),
+        lives: parseInt($('set-lives').value, 10),
+        explain: $('set-explain').value,
+        raceTime: parseInt($('set-race').value, 10),
+        duoTime: parseInt($('set-duo').value, 10),
+        doortelHelper: $('set-doortel').checked,
+        sound: $('set-sound').checked,
+        team1: $('set-t1').value.trim() || 'Team Blauw',
+        team2: $('set-t2').value.trim() || 'Team Oranje'
+    };
+    saveSettings();
+    Sound.init();
+    Sound.click();
+    showMenu();
+}
+
+function clearScoresConfirm(btn) {
+    if (btn.dataset.ok) {
+        saveScores({ classic: [], race: [] });
+        btn.textContent = '✅ Highscores gewist';
+        delete btn.dataset.ok;
+        return;
+    }
+    btn.dataset.ok = '1';
+    btn.textContent = 'Zeker weten? Tik nogmaals';
+}
+
+// Initialisatie
+resizeFx();
+showMenu();
+requestAnimationFrame(mainLoop);
+
+</script>
 </body>
 </html>
