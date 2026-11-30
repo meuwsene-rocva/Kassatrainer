@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Oefen NIX18 leeftijdscontrole op ID-bewijzen en echtheidscontrole van eurobiljetten (Kijk-Voel-Kantel & UV-lamp).">
+    <title>Kassacontroles PRO (NIX18 & Vals Geld) – MBO College Westpoort · Retail</title>
+    <link rel="icon" type="image/png" href="assets/logo-westpoort.png">
+    <link rel="apple-touch-icon" href="assets/logo-westpoort.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+/* =====================================================================
+   KASSA TRAINER PRO – MBO College Westpoort · Retail
+   Vanilla CSS Design System (Smartboard, Tablet & Desktop)
+   ===================================================================== */
+:root {
+    --bg-top: #f8fafc;
+    --bg-bot: #e2e8f0;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --ink-soft: #64748b;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --orange: #ea580c;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --slate-dark: #1e293b;
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
+    --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--bg-bot);
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 1680px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 50px rgba(15, 23, 42, 0.08);
+}
+
+#fx-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 180;
+}
+
+#damage-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(220, 38, 38, 0.26);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 170;
+    transition: opacity 0.14s ease;
+}
+
+/* Top HUD */
+.hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-light);
+    z-index: 40;
+    flex-shrink: 0;
+}
+.hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.hud-pill {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 13px;
+    padding: 5px 13px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    min-width: 72px;
+}
+.hud-pill .lbl {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.72;
+}
+.hud-pill .val {
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.hud-pill.blue { background: var(--blue); color: #fff; border-color: #60a5fa; }
+.hud-pill.orange { background: #f97316; color: #fff; border-color: #fb923c; }
+.hud-pill.dark { background: var(--slate-dark); color: #fff; border-color: #334155; }
+.hud-pill.urgent { background: var(--red); color: #fff; animation: pulseUrgent 0.45s ease-in-out infinite alternate; }
+@keyframes pulseUrgent { to { transform: scale(1.07); } }
+
+.icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    font-size: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s, background 0.15s;
+}
+.icon-btn:hover { background: var(--surface-alt); }
+.icon-btn:active { transform: scale(0.93); }
+
+.hint-btn {
+    background: #facc15;
+    border: 2px solid #eab308;
+    color: var(--ink);
+    font-weight: 900;
+    border-radius: 13px;
+    padding: 6px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s;
+}
+.hint-btn:active { transform: scale(0.94); }
+
+/* Boss Progress Bar */
+.boss-strip {
+    background: #fef2f2;
+    border-bottom: 2px solid #fecaca;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--red);
+    flex-shrink: 0;
+}
+.boss-track {
+    flex: 1;
+    height: 10px;
+    background: #fee2e2;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.boss-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #b91c1c);
+    transition: width 0.3s ease;
+}
+
+/* Main Workspace */
+#stage {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 16px;
+    display: flex;
+    gap: 14px;
+    overflow-y: auto;
+}
+
+/* Solo POS Layout */
+.pos-layout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(290px, 370px) 1fr;
+    gap: 16px;
+    min-height: 0;
+    align-items: stretch;
+}
+@media (max-width: 920px) {
+    #stage { overflow-y: auto; }
+    .pos-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+}
+
+/* Customer + Thermal Receipt Column */
+.left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+.customer-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.avatar-badge {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #eff6ff;
+    border: 2px solid #bfdbfe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    flex-shrink: 0;
+}
+.speech-bubble {
+    flex: 1;
+    min-width: 0;
+}
+.customer-name {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--blue);
+    margin-bottom: 2px;
+}
+.customer-say {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+}
+.step-pills {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+.step-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    color: var(--ink-soft);
+    border: 1px solid var(--border-light);
+}
+.step-pill.active {
+    background: #dbeafe;
+    color: var(--blue-dark);
+    border-color: #93c5fd;
+}
+.step-pill.done {
+    background: var(--green-light);
+    color: var(--green);
+    border-color: #6ee7b7;
+}
+
+/* Thermal Receipt */
+.receipt-box {
+    flex: 1;
+    min-height: 200px;
+    background: #fffef9;
+    border: 1px solid #e5e0d0;
+    border-top: 6px solid var(--slate-dark);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+}
+.receipt-head {
+    text-align: center;
+    border-bottom: 2px dashed #cbd5e1;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+}
+.receipt-head .shop {
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.receipt-head .meta {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+.receipt-lines {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 4px;
+    font-size: 13.5px;
+}
+.r-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 3px 4px;
+    border-radius: 6px;
+}
+.r-line.newest {
+    background: #ecfdf5;
+    animation: flashGreen 0.5s ease;
+}
+@keyframes flashGreen { from { background: #a7f3d0; } to { background: #ecfdf5; } }
+.r-line .r-name { font-weight: 600; color: var(--ink); }
+.r-line .r-amt { font-weight: 800; white-space: nowrap; }
+.r-line.discount { color: var(--green); font-size: 12.5px; }
+.r-line.deposit { color: var(--ink-muted); font-size: 12.5px; }
+.r-line.retour { color: var(--orange); }
+
+.receipt-totals {
+    border-top: 2px dashed #cbd5e1;
+    margin-top: 8px;
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.r-total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+.r-total-row.big {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+}
+.r-total-row.cash-round {
+    background: #eff6ff;
+    color: var(--blue-dark);
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+/* Right Action Panel */
+.work-panel {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    overflow-y: auto;
+}
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 10px;
+}
+.panel-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--ink);
+}
+.panel-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+/* Conveyor Belt / Basket Items (Scan Module) */
+.belt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 10px;
+}
+.belt-item {
+    background: var(--surface-alt);
+    border: 2px solid var(--border-light);
+    border-radius: 16px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.belt-item:hover:not(.scanned) {
+    border-color: var(--blue);
+    background: #eff6ff;
+}
+.belt-item:active:not(.scanned) { transform: scale(0.95); }
+.belt-item.selected {
+    border-color: var(--blue);
+    background: #dbeafe;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+.belt-item.scanned {
+    opacity: 0.45;
+    background: #f8fafc;
+    border-style: dashed;
+    cursor: default;
+}
+.belt-item.hint-glow {
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
+}
+.belt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.belt-emoji { font-size: 30px; }
+.belt-qty-badge {
+    background: var(--slate-dark);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.belt-name { font-size: 14px; font-weight: 800; color: var(--ink); }
+.belt-price { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+.promo-sticker {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    width: fit-content;
+}
+.promo-sticker.pct { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+.promo-sticker.deal { background: #fce7f3; color: #be185d; border: 1px solid #f9a8d4; }
+.promo-sticker.dep { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+.promo-sticker.ret { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+
+/* POS Function Buttons */
+.pos-actions-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.qty-row, .action-keys {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.pos-key {
+    border: 2px solid var(--border-light);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 13.5px;
+    padding: 9px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.12s, background 0.12s;
+}
+.pos-key:hover { border-color: #94a3b8; }
+.pos-key:active { transform: scale(0.94); }
+.pos-key.active {
+    background: var(--slate-dark);
+    color: #fff;
+    border-color: var(--slate-dark);
+}
+.pos-key.green { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.pos-key.amber { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.pos-key.blue { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+.pos-key.orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+.pos-key.hint-glow {
+    border-color: var(--green) !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.32);
+}
+
+/* Check Cards (NIX18 & Banknote UV) */
+.check-card {
+    background: #f8fafc;
+    border: 2px solid var(--border-light);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.id-card-visual {
+    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 55%, #fce7f3 100%);
+    border: 2px solid #93c5fd;
+    border-radius: 16px;
+    padding: 14px 18px;
+    max-width: 440px;
+    box-shadow: var(--shadow-sm);
+}
+.id-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #1e3a8a;
+    border-bottom: 1px solid rgba(30, 58, 138, 0.18);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+}
+.id-body {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+.id-photo {
+    width: 64px;
+    height: 76px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid #bfdbfe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+}
+.id-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    font-size: 13px;
+}
+.id-fields .k { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #475569; }
+.id-fields .v { font-size: 15px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.note-inspect-box {
+    border-radius: 16px;
+    padding: 18px;
+    border: 2px solid var(--border);
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    max-width: 480px;
+    transition: all 0.25s ease;
+}
+.note-inspect-box.uv-on {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    color: #e0e7ff;
+    border-color: #6366f1;
+    box-shadow: inset 0 0 28px rgba(99, 102, 241, 0.45);
+}
+.note-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+}
+.note-feat {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+    font-weight: 700;
+}
+.note-inspect-box.uv-on .note-feat {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    border: 1px solid rgba(165, 180, 252, 0.35);
+}
+
+/* Cash Drawer & Doortellen */
+.doortel-bar {
+    background: #eff6ff;
+    border: 2px solid #bfdbfe;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.doortel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.doortel-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.dt-chip {
+    background: #fff;
+    border: 1px solid #93c5fd;
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: var(--blue-dark);
+    cursor: pointer;
+    transition: transform 0.1s, background 0.12s;
+}
+.dt-chip:hover { background: #fee2e2; border-color: #fca5a5; color: var(--red); }
+
+.drawer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.money-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+    gap: 8px;
+}
+
+/* Euro Bills & Coins */
+.euro-bill {
+    height: 64px;
+    border-radius: 11px;
+    border: 2px solid rgba(0, 0, 0, 0.14);
+    padding: 6px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-weight: 900;
+    box-shadow: 0 4px 8px rgba(15, 23, 42, 0.1);
+    transition: transform 0.1s, box-shadow 0.12s;
+    position: relative;
+    overflow: hidden;
+}
+.euro-bill::after {
+    content: '€';
+    position: absolute;
+    right: 6px;
+    bottom: -6px;
+    font-size: 38px;
+    opacity: 0.14;
+    font-weight: 900;
+}
+.euro-bill:active { transform: scale(0.94); }
+.bill-50 { background: linear-gradient(135deg, #fed7aa, #fb923c); color: #7c2d12; }
+.bill-20 { background: linear-gradient(135deg, #bfdbfe, #60a5fa); color: #1e3a8a; }
+.bill-10 { background: linear-gradient(135deg, #fecdd3, #fb7185); color: #881337; }
+.bill-5  { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+
+.euro-coin {
+    height: 66px;
+    border-radius: 14px;
+    background: var(--surface-alt);
+    border: 2px solid var(--border-light);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px;
+    transition: transform 0.1s, border-color 0.12s;
+}
+.euro-coin:hover { border-color: #94a3b8; }
+.euro-coin:active { transform: scale(0.93); }
+.coin-disc {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.65), 0 3px 6px rgba(15,23,42,0.16);
+    flex-shrink: 0;
+}
+.coin-200 { background: radial-gradient(circle, #fef08a 54%, #cbd5e1 56%, #94a3b8 100%); color: #1e293b; border: 2px solid #94a3b8; }
+.coin-100 { background: radial-gradient(circle, #e2e8f0 54%, #fde047 56%, #ca8a04 100%); color: #1e293b; border: 2px solid #ca8a04; }
+.coin-gold { background: radial-gradient(circle at 30% 30%, #fef08a, #eab308); color: #713f12; border: 2px solid #ca8a04; }
+.coin-copper { background: radial-gradient(circle at 30% 30%, #fed7aa, #ea580c); color: #fff; border: 2px solid #c2410c; }
+.euro-bill.hint-glow, .euro-coin.hint-glow {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.55) !important;
+    border-color: var(--green) !important;
+}
+
+/* Kasopmaak Table */
+.closing-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 14px;
+}
+@media (max-width: 820px) {
+    .closing-grid { grid-template-columns: 1fr; }
+}
+.count-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+}
+.count-table th, .count-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border-light);
+    text-align: left;
+}
+.count-input {
+    width: 96px;
+    padding: 6px 8px;
+    border: 2px solid var(--border);
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+    text-align: right;
+}
+
+/* Primary Buttons */
+.btn {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.12s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.btn:active { transform: scale(0.95); filter: brightness(0.94); }
+.btn-dark { background: var(--slate-dark); color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+.btn-solid-red { background: var(--red); color: #fff; }
+.btn-light { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border-light); }
+
+/* Duo Split-Screen Layout */
+.duo-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    min-height: 0;
+}
+.duo-lane {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-md);
+    border: 3px solid var(--blue);
+    min-height: 0;
+    overflow-y: auto;
+}
+.duo-lane.orange { border-color: #f97316; }
+
+/* Toast */
+.toast {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    padding: 14px 26px;
+    border-radius: 16px;
+    font-weight: 900;
+    font-size: 26px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 190;
+    box-shadow: var(--shadow-lg);
+    transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.toast.ok { background: var(--green); color: #fff; }
+.toast.err { background: var(--red); color: #fff; }
+.toast.info { background: var(--slate-dark); color: #fff; }
+.toast.power { background: #fbbf24; color: var(--ink); }
+
+/* Modal */
+#modal-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.modal {
+    background: var(--surface);
+    border-radius: 28px;
+    padding: 26px 28px;
+    width: 100%;
+    max-width: 920px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-light);
+    text-align: center;
+    animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes modalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.mode-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.mode-card {
+    border-radius: 20px;
+    padding: 16px;
+    text-align: left;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.12s, filter 0.12s;
+}
+.mode-card:hover { transform: translateY(-2px); }
+.mode-card:active { transform: scale(0.96); }
+
+.info-card {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 14px 16px;
+    text-align: left;
+}
+
+.chip-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 2px solid var(--border-light);
+    background: #fff;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+}
+.field { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.field label { font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--ink-soft); }
+.field select, .field input[type="text"] {
+    border: 2px solid var(--border-light);
+    border-radius: 11px;
+    padding: 9px 11px;
+    font-weight: 700;
+    font-size: 15px;
+    background: #fff;
+}
+
+table.hs { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.hs th { font-size: 11px; text-transform: uppercase; color: var(--ink-soft); padding: 7px 6px; text-align: left; }
+table.hs td { padding: 8px 6px; border-top: 1px solid var(--surface-alt); text-align: left; font-weight: 700; }
+table.hs tr.me td { background: #fef9c3; font-weight: 900; }
+    </style>
+</head>
+<body>
+
+<main id="app">
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+    <div id="damage-flash" aria-hidden="true"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <header id="hud-bar" class="hud-bar" style="display:none"></header>
+
+    <div id="boss-strip" class="boss-strip" style="display:none">
+        <span>👹 EINDBAAS: Mysteryshopper Controle-avond!</span>
+        <div class="boss-track"><div id="boss-fill" class="boss-fill" style="width:0%"></div></div>
+        <span id="boss-count">0 / 10</span>
+    </div>
+
+    <section id="stage" aria-label="Kassa werkveld"></section>
+
+    <div id="modal-backdrop" style="display:none">
+        <div id="modal" class="modal" role="dialog" aria-modal="true"></div>
+    </div>
+</main>
+
+<script>
+// =====================================================================
+//  KASSACONTROLES PRO – MBO College Westpoort · Retail
+//  Zelfstandig alles-in-één HTML-bestand (controles.html)
+// =====================================================================
+const $ = id => document.getElementById(id);
+const STORAGE_PREFIX = 'kassa-controles';
+
+function eur(cents, sign = false) {
+    const neg = cents < 0;
+    const abs = Math.abs(Math.round(cents));
+    const whole = Math.floor(abs / 100);
+    const rem = String(abs % 100).padStart(2, '0');
+    const prefix = neg ? '− € ' : (sign && cents > 0 ? '+ € ' : '€ ');
+    return prefix + whole + ',' + rem;
+}
+function roundCash(cents) { return Math.round(cents / 5) * 5; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+const esc = str => String(str).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+function buildUniqueCentsOpts(right, candidates) {
+    const wrongs = [];
+    const seen = new Set([right]);
+    for (const v of candidates) {
+        const val = Math.max(5, Math.round(v));
+        if (!seen.has(val)) {
+            seen.add(val);
+            wrongs.push(val);
+            if (wrongs.length === 3) break;
+        }
+    }
+    let step = 25;
+    while (wrongs.length < 3) {
+        const cand = right + step;
+        if (!seen.has(cand)) { seen.add(cand); wrongs.push(cand); }
+        step += 35;
+    }
+    return shuffle([
+        { label: eur(right), ok: true },
+        ...wrongs.map(w => ({ label: eur(w), ok: false }))
+    ]);
+}
+
+const CUSTOMERS = [
+    { name: 'Mevr. De Vries', avatar: '👩🏽‍🦱' },
+    { name: 'Dhr. Bakker',    avatar: '👨🏼‍🦳' },
+    { name: 'Sanne',          avatar: '👱🏻‍♀️' },
+    { name: 'Youssef',        avatar: '🧑🏽‍💻' },
+    { name: 'Oma Hendriks',   avatar: '👵🏼' },
+    { name: 'Kevin',          avatar: '🧑🏻‍🎤' },
+    { name: 'Fatima',         avatar: '🧕🏽' },
+    { name: 'Dhr. Jansen',    avatar: '👨🏾‍💼' },
+    { name: 'Mila',           avatar: '👧🏽' },
+    { name: 'Bram',           avatar: '🧔🏼' }
+];
+
+const Sound = {
+    ctx: null,
+    init() {
+        if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, dur = 0.12, type = 'sine', vol = 0.14, delay = 0, slideTo = null) {
+        if (!settings.sound || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(t); o.stop(t + dur + 0.04);
+    },
+    beep() { this.tone(1850, 0.075, 'square', 0.07); },
+    coin() { this.tone(1320, 0.06, 'sine', 0.1); this.tone(1980, 0.09, 'sine', 0.08, 0.03); },
+    kaching() { this.tone(988, 0.08, 'triangle', 0.15); this.tone(1319, 0.22, 'triangle', 0.16, 0.07); this.tone(1976, 0.18, 'sine', 0.10, 0.11); },
+    click() { this.tone(760, 0.045, 'square', 0.045); },
+    correct(combo = 1) { const b = 520 + Math.min(combo, 10) * 26; this.tone(b, 0.09, 'triangle', 0.15); this.tone(b * 1.5, 0.15, 'triangle', 0.14, 0.07); },
+    wrong() { this.tone(220, 0.24, 'sawtooth', 0.11, 0, 115); this.tone(160, 0.28, 'square', 0.06, 0.05, 95); },
+    levelUp() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.15, 'triangle', 0.14, i * 0.09)); },
+    boss() { [196, 185, 175, 165].forEach((f, i) => this.tone(f, 0.28, 'sawtooth', 0.09, i * 0.2)); },
+    victory() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.15, i * 0.12)); },
+    tick() { this.tone(1000, 0.04, 'square', 0.04); },
+    gameOver() { [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.24, 'triangle', 0.13, i * 0.17)); }
+};
+
+
+const DEFAULT_SETTINGS = {
+    startLevel: 1, lives: 3, explain: 'pause', raceTime: 120, duoTime: 120, sound: true,
+    team1: 'Team Blauw', team2: 'Team Oranje',
+    allowNix18: true, allowBanknote: true
+};
+
+const NIX18_ITEMS = [
+    { name: 'Sixpack speciaalbier (6×33cl)', emoji: '🍺', price: 879, rule: 'Alcoholwet – NIX18 (minimaal 18 jaar)' },
+    { name: 'Fles witte wijn Pinot Grigio', emoji: '🍷', price: 699, rule: 'Alcoholwet – NIX18 (minimaal 18 jaar)' },
+    { name: 'Krat pilsener', emoji: '🍻', price: 1749, rule: 'Alcoholwet – NIX18 (minimaal 18 jaar)' },
+    { name: 'Pakje sigaretten / vape', emoji: '🚬', price: 1150, rule: 'Tabaks- en rookwarenwet – NIX18 (minimaal 18 jaar)' },
+    { name: 'Krasloten Cadeaupakket', emoji: '🎟️', price: 1000, rule: 'Kansspelen – minimaal 18 jaar' },
+    { name: 'Fles prosecco 0,75L', emoji: '🍾', price: 799, rule: 'Alcoholwet – NIX18 (minimaal 18 jaar)' }
+];
+
+const NOTE_CASES = [
+    {
+        denom: 5000, label: '€ 50 biljet', genuine: true,
+        feel: 'Duidelijk voelbare ribbels langs de linker- en rechterrand',
+        look: 'Portret van Europa zichtbaar in het watermerk én doorlopende veiligheidsdraad',
+        tilt: 'Smaragdgroen cijfer 50 verandert bij kantelen naar diepblauw',
+        uv: 'Papier blijft donker; alleen kleine gekleurde vezeltjes lichten op',
+        why: 'Alle echtheidskenmerken kloppen (voelbaar reliëf, Europa-watermerk, verkleurend cijfer en donker UV-papier). Echt biljet!'
+    },
+    {
+        denom: 2000, label: '€ 20 biljet', genuine: true,
+        feel: 'Knisperend katoenpapier met voelbare inkt op de hoofdlettering',
+        look: 'Doorkijkvenster in het hologram toont portret van Europa tegen het licht',
+        tilt: 'Cijfer 20 linksonder heeft een verschuivende lichtbaan (smaragdgroen/blauw)',
+        uv: 'Het biljetpapier gloeit NIET fel op onder de UV-lamp; vezels lichten wel op',
+        why: 'Katoenpapier, portretvenster en UV-test kloppen allemaal. Dit €20-biljet is echt.'
+    },
+    {
+        denom: 5000, label: '€ 50 biljet', genuine: false,
+        feel: 'Glad, slap papier zonder voelbare ribbels aan de randen',
+        look: 'Geen watermerk zichtbaar als je het biljet tegen het licht houdt',
+        tilt: 'Het cijfer 50 linksonder blijft dof groen en verandert niet van kleur',
+        uv: 'Het hele biljet licht fel wit/blauw op onder de UV-lamp!',
+        why: 'Vals biljet! Echt eurobiljetpapier is van katoen en licht NIET helemaal fel op onder UV. Ook ontbreken watermerk en reliëf.'
+    },
+    {
+        denom: 10000, label: '€ 100 biljet', genuine: false,
+        feel: 'Voelt aan als dik printpapier; inkt heeft geen voelbaar reliëf',
+        look: 'Watermerk lijkt er grijs op gedrukt (ook zichtbaar zonder tegenlicht)',
+        tilt: 'Hologramstrip is een simpele zilveren folie zonder bewegend symbool',
+        uv: 'Geen gekleurde vezeltjes zichtbaar en het hele papier gloeit fel op',
+        why: 'Vals biljet! Een opgedrukt watermerk en zilverfolie zonder hologram-effect wijzen op vervalsing. Weigeren!'
+    },
+    {
+        denom: 2000, label: '€ 20 biljet', genuine: false,
+        feel: 'Randen zijn helemaal glad; lijkt op gewassen kopieerpapier',
+        look: 'Veiligheidsdraad is een onderbroken zwarte stippellijn zonder tekst',
+        tilt: 'Cijfer 20 heeft geen bewegende lichtbaan als je kantelt',
+        uv: 'Biljet gloeit helder paarswit op onder de UV-lamp',
+        why: 'Vals biljet! De veiligheidsdraad hoort een doorlopende donkere lijn te zijn en echt katoenpapier gloeit niet fel op onder UV.'
+    },
+    {
+        denom: 10000, label: '€ 100 biljet', genuine: true,
+        feel: 'Stevig katoenpapier met voelbare ribbels langs de korte zijden',
+        look: 'Scherp watermerk met Europa + waardegetal 100 bij tegenlicht',
+        tilt: 'Smaragdgroen getal 100 met €-symbooltjes en bewegende lichtbaan',
+        uv: 'Papier blijft dof onder UV; kleine rode, blauwe en groene vezels lichten op',
+        why: 'Grote coupure (€100), maar alle kenmerken van Kijk-Voel-Kantel en UV zijn in orde. Echt biljet!'
+    }
+];
+
+function formatDateNL(d) {
+    return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+}
+
+function makeScenario(diff = 1) {
+    let sub = 'nix18';
+    if (settings.allowNix18 && settings.allowBanknote) sub = Math.random() < 0.52 ? 'nix18' : 'banknote';
+    else if (!settings.allowNix18) sub = 'banknote';
+
+    if (sub === 'nix18') {
+        const item = pick(NIX18_ITEMS);
+        const cust = pick([{ name: 'Sem', avatar: '🧑🏻' }, { name: 'Luna', avatar: '👩🏼' }, { name: 'Jayden', avatar: '🧑🏽' }, { name: 'Noa', avatar: '👱🏻‍♀️' }, { name: 'Milan', avatar: '👦🏼' }]);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const cutoff18 = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+
+        const noId = diff >= 2 && Math.random() < 0.2;
+        const expiredId = !noId && diff >= 3 && Math.random() < 0.2;
+        let allowed = false, dob = null, why = '';
+
+        if (noId) {
+            allowed = false;
+            why = 'Onder de 25 jaar is een geldig legitimatiebewijs tonen verplicht (NIX18). Geen ID = verkoop altijd weigeren!';
+        } else if (expiredId) {
+            allowed = false;
+            dob = new Date(cutoff18); dob.setDate(dob.getDate() - randInt(60, 400));
+            why = 'Let op het veld Geldig document: dit ID-bewijs is VERLOPEN! Een verlopen ID is geen geldig legitimatiebewijs voor NIX18 → weigeren.';
+        } else {
+            allowed = Math.random() < 0.5;
+            dob = new Date(cutoff18);
+            if (allowed) {
+                dob.setDate(dob.getDate() - (diff === 1 ? randInt(120, 600) : diff === 2 ? randInt(5, 90) : randInt(0, 14)));
+                why = 'NIX18-grensdatum vandaag is ' + formatDateNL(cutoff18) + '. Geboren op ' + formatDateNL(dob) + ' ligt op of vóór deze datum → klant is 18+, dus verkopen mag.';
+            } else {
+                dob.setDate(dob.getDate() + (diff === 1 ? randInt(90, 500) : diff === 2 ? randInt(10, 60) : randInt(1, 10)));
+                why = 'NIX18-grensdatum is ' + formatDateNL(cutoff18) + '. Geboren op ' + formatDateNL(dob) + ' is ná deze datum → klant is nog 17 jaar! Altijd weigeren.';
+            }
+        }
+
+        return {
+            subType: 'nix18', cust, title: cust.name + ' – NIX18 Leeftijdscontrole',
+            say: noId ? '“Mijn ID zit nog in mijn andere jas, maar ik ben echt al 19 hoor!”' : '“Alsjeblieft, hier is mijn ID-kaart!”',
+            item, lines: [{ name: '1× ' + item.emoji + ' ' + item.name, cents: item.price }],
+            rawTotal: item.price, todayStr: formatDateNL(today), cutoffStr: formatDateNL(cutoff18),
+            noId, expiredId, dobStr: dob ? formatDateNL(dob) : null, expectedAllow: allowed, why
+        };
+    }
+
+    const cust = pick(CUSTOMERS);
+    const note = pick(NOTE_CASES);
+    const total = note.denom >= 5000 ? 1895 : 845;
+    return {
+        subType: 'banknote', cust, title: cust.name + ' – Biljetcontrole (' + note.label + ')',
+        say: '“Ik betaal graag contant met dit ' + note.label + '.”',
+        lines: [{ name: '🛒 Boodschappenpakket', cents: total }],
+        rawTotal: total, note, uvOn: false, expectedAllow: note.genuine, why: note.why
+    };
+}
+
+function makeDuoQuestion(diff = 1) {
+    const sc = makeScenario(diff);
+    if (sc.subType === 'nix18') {
+        const extra = sc.noId ? '❌ Klant heeft géén ID bij zich'
+            : 'Geboortedatum: <b>' + sc.dobStr + '</b> · Geldig ID: <b>' + (sc.expiredId ? 'NEE (verlopen!)' : 'Ja ✓') + '</b><br>18j-grensdatum: <b>' + sc.cutoffStr + '</b>';
+        return {
+            badge: '🪪 NIX18 Check',
+            prompt: 'Artikel: <b>' + sc.item.emoji + ' ' + sc.item.name + '</b><br>' + extra,
+            question: 'Verkopen of weigeren?',
+            options: [
+                { label: '✅ Verkopen (18+ en geldig ID)', ok: sc.expectedAllow },
+                { label: '🚫 Weigeren (NIX18-regel)', ok: !sc.expectedAllow }
+            ],
+            title: sc.title, why: sc.why
+        };
+    }
+    return {
+        badge: '🔦 Biljetcontrole',
+        prompt: '<b>' + sc.note.label + '</b> · Kijken: ' + sc.note.look + '<br>UV-lamp: <i>' + sc.note.uv + '</i>',
+        question: 'Accepteer je dit biljet?',
+        options: [
+            { label: '✅ Echt biljet – Accepteren', ok: sc.expectedAllow },
+            { label: '🚫 Vals / verdacht – Weigeren', ok: !sc.expectedAllow }
+        ],
+        title: sc.title, why: sc.why
+    };
+}
+
+function renderStage() {
+    const sc = G.current; if (!sc) return;
+    const totalsHtml = `<div class="r-total-row big"><span>Totaal bon</span><span>${eur(sc.rawTotal)}</span></div>`;
+
+    if (sc.subType === 'nix18') {
+        $('stage').innerHTML = `
+        <div class="pos-layout">
+            ${buildLeftColumnHtml(sc, totalsHtml)}
+            <div class="work-panel">
+                <div class="panel-header">
+                    <div><div class="panel-title">🪪 NIX18 Leeftijdscontrole verplicht!</div><div class="panel-sub">${esc(sc.item.rule)}</div></div>
+                    <span class="step-pill active" style="font-size:13px;padding:6px 12px">📅 Vandaag: ${sc.todayStr}</span>
+                </div>
+                <div class="info-card" style="background:#eff6ff;border-color:#93c5fd">
+                    <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#1e40af">Kassasysteem NIX18-grensdatum</div>
+                    <div style="font-size:16px;font-weight:900;color:#0f172a">Klant is 18+ als geboortedatum op of vóór <span style="color:#2563eb;text-decoration:underline">${sc.cutoffStr}</span> ligt (én het ID geldig is)</div>
+                </div>
+                <div class="check-card">
+                    ${sc.noId ? `
+                        <div style="padding:18px;background:#fef2f2;border:2px dashed #fca5a5;border-radius:14px;text-align:center">
+                            <div style="font-size:40px">🤷</div>
+                            <div style="font-weight:900;font-size:17px;color:#991b1b;margin-top:4px">Klant kan géén legitimatiebewijs tonen</div>
+                            <div style="font-size:13.5px;color:#7f1d1d;margin-top:4px">Geschatte leeftijd: onder de 25 jaar.</div>
+                        </div>` : `
+                        <div class="id-card-visual">
+                            <div class="id-header"><span>KONINKRIJK DER NEDERLANDEN · IDENTITEITSKAART</span><span>NLD</span></div>
+                            <div class="id-body">
+                                <div class="id-photo">${sc.cust.avatar}</div>
+                                <div class="id-fields">
+                                    <div><div class="k">Naam</div><div class="v">${esc(sc.cust.name)}</div></div>
+                                    <div><div class="k">Status document</div><div class="v" style="color:${sc.expiredId ? '#dc2626' : '#059669'}">${sc.expiredId ? 'Verlopen ✗' : 'Geldig ✓'}</div></div>
+                                    <div style="grid-column:span 2"><div class="k">Geboortedatum</div><div class="v" style="font-size:21px;color:#1e3a8a">${sc.dobStr}</div></div>
+                                </div>
+                            </div>
+                        </div>`}
+                    ${G.hintActive ? `<div style="font-size:13px;font-weight:800;color:#059669">💡 Hint: ${esc(sc.why)}</div>` : ''}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto">
+                    <button class="btn btn-green" style="font-size:17px;padding:18px" onclick="submitCheck(true)">✅ Verkopen (18+ in orde)</button>
+                    <button class="btn btn-solid-red" style="font-size:17px;padding:18px" onclick="submitCheck(false)">🚫 Weigeren (NIX18)</button>
+                </div>
+            </div>
+        </div>`;
+        return;
+    }
+
+    $('stage').innerHTML = `
+        <div class="pos-layout">
+            ${buildLeftColumnHtml(sc, totalsHtml)}
+            <div class="work-panel">
+                <div class="panel-header">
+                    <div><div class="panel-title">🔦 Echtheidscontrole: ${esc(sc.note.label)}</div><div class="panel-sub">Controleer met Kijk – Voel – Kantel én schakel de UV-lamp in!</div></div>
+                    <button class="btn ${sc.uvOn ? 'btn-dark' : 'btn-blue'}" onclick="toggleUvLamp()">🔦 ${sc.uvOn ? 'UV-lamp UIT' : 'UV-lamp AAN'}</button>
+                </div>
+                <div class="note-inspect-box ${sc.uvOn ? 'uv-on' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span style="font-size:12px;font-weight:900;text-transform:uppercase;opacity:0.8">${sc.uvOn ? 'UV-LICHT ACTIEF' : 'DAGLICHT'}</span>
+                        <span style="font-size:28px;font-weight:900">${esc(sc.note.label)}</span>
+                    </div>
+                    <div class="note-features">
+                        <div class="note-feat">✋ <b>Voelen:</b><br>${esc(sc.note.feel)}</div>
+                        <div class="note-feat">👀 <b>Kijken (tegenlicht):</b><br>${esc(sc.note.look)}</div>
+                        <div class="note-feat">🔄 <b>Kantelen:</b><br>${esc(sc.note.tilt)}</div>
+                        <div class="note-feat">🔦 <b>UV-lamp:</b><br>${sc.uvOn ? esc(sc.note.uv) : '<i>Klik rechtsboven op "UV-lamp AAN"…</i>'}</div>
+                    </div>
+                </div>
+                ${G.hintActive ? `<div class="info-card" style="background:#ecfdf5;border-color:#6ee7b7;font-size:13px;font-weight:800;color:#065f46">💡 Hint: ${esc(sc.why)}</div>` : ''}
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto">
+                    <button class="btn btn-green" style="font-size:17px;padding:18px" onclick="submitCheck(true)">✅ Echt biljet – Accepteren</button>
+                    <button class="btn btn-solid-red" style="font-size:17px;padding:18px" onclick="submitCheck(false)">🚫 Vals / verdacht – Weigeren</button>
+                </div>
+            </div>
+        </div>`;
+}
+
+function toggleUvLamp() { if (!G.current || G.current.subType !== 'banknote') return; Sound.click(); G.current.uvOn = !G.current.uvOn; renderStage(); }
+function submitCheck(allow) {
+    const sc = G.current; if (!sc) return;
+    handleOutcome(allow === sc.expectedAllow, allow ? 'Geaccepteerd / Verkocht' : 'Geweigerd', sc.expectedAllow ? 'Accepteren / Verkopen' : 'Weigeren');
+}
+
+function showSettings() {
+    const opt = (v, cur, lbl) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${lbl}</option>`;
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 14px">⚙️ Docentinstellingen – Kassacontroles</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px">
+            <label class="chip-check"><input type="checkbox" id="s-nix" ${settings.allowNix18 ? 'checked' : ''}> 🪪 NIX18 Leeftijdscontrole</label>
+            <label class="chip-check"><input type="checkbox" id="s-note" ${settings.allowBanknote ? 'checked' : ''}> 🔦 Vals-geldcontrole (UV)</label>
+            <label class="chip-check"><input type="checkbox" id="s-sound" ${settings.sound ? 'checked' : ''}> 🔊 Geluid</label>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px">
+            <div class="field"><label>Startlevel</label><select id="s-lvl">${[1,2,3,4,5,6,7,8,9].map(n => opt(n, settings.startLevel, 'Level ' + n)).join('')}</select></div>
+            <div class="field"><label>Levens</label><select id="s-liv">${[1,2,3,4,5].map(n => opt(n, settings.lives, n + ' ❤️')).join('')}</select></div>
+            <div class="field"><label>Uitleg bij fout</label><select id="s-exp">${opt('pause', settings.explain, 'Pauze + uitleg')}${opt('short', settings.explain, 'Kort in beeld')}</select></div>
+            <div class="field"><label>Tijdrace-duur</label><select id="s-race">${[60,90,120,180].map(n => opt(n, settings.raceTime, n + ' sec')).join('')}</select></div>
+            <div class="field"><label>Duo-duur</label><select id="s-duo">${[60,120,180,300].map(n => opt(n, settings.duoTime, n + ' sec')).join('')}</select></div>
+            <div class="field"><label>Team 1</label><input type="text" id="s-t1" maxlength="16" value="${esc(settings.team1)}"></div>
+            <div class="field"><label>Team 2</label><input type="text" id="s-t2" maxlength="16" value="${esc(settings.team2)}"></div>
+        </div>
+        <div id="s-err" style="color:#dc2626;font-weight:800;font-size:13px;margin-bottom:8px"></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+            <button class="btn btn-dark" onclick="saveCheckSettings()">💾 Opslaan</button>
+            <button class="btn btn-light" onclick="showMenu()">Annuleren</button>
+            <button class="btn btn-red" onclick="clearScoresConfirm(this)">🗑️ Highscores wissen</button>
+        </div>`, 'settings');
+}
+function saveCheckSettings() {
+    if (!$('s-nix').checked && !$('s-note').checked) { $('s-err').textContent = 'Zet minimaal NIX18 of Vals-geldcontrole aan.'; return; }
+    settings = {
+        ...settings,
+        allowNix18: $('s-nix').checked, allowBanknote: $('s-note').checked, sound: $('s-sound').checked,
+        startLevel: parseInt($('s-lvl').value, 10), lives: parseInt($('s-liv').value, 10), explain: $('s-exp').value,
+        raceTime: parseInt($('s-race').value, 10), duoTime: parseInt($('s-duo').value, 10),
+        team1: $('s-t1').value.trim() || 'Team Blauw', team2: $('s-t2').value.trim() || 'Team Oranje'
+    };
+    saveSettings(); Sound.init(); Sound.click(); showMenu();
+}
+
+
+// ---------------------------------------------------------------------
+//  ALGEMENE SPELMOTOR, HUD, DUO-BATTLE, HIGHSCORES & MODALS
+// ---------------------------------------------------------------------
+function loadSettings() {
+    try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(STORAGE_PREFIX + '-settings') || '{}') }; }
+    catch (e) { return { ...DEFAULT_SETTINGS }; }
+}
+let settings = loadSettings();
+function saveSettings() { try { localStorage.setItem(STORAGE_PREFIX + '-settings', JSON.stringify(settings)); } catch (e) {} }
+
+function loadScores() {
+    try { const s = JSON.parse(localStorage.getItem(STORAGE_PREFIX + '-scores') || '{}'); return { classic: s.classic || [], race: s.race || [] }; }
+    catch (e) { return { classic: [], race: [] }; }
+}
+function saveScores(s) { try { localStorage.setItem(STORAGE_PREFIX + '-scores', JSON.stringify(s)); } catch (e) {} }
+function qualifiesScore(mode, score) {
+    if (score <= 0 || !(mode in { classic: 1, race: 1 })) return false;
+    const list = loadScores()[mode];
+    return list.length < 10 || score > list[list.length - 1].score;
+}
+function addHighscore(mode, entry) {
+    const s = loadScores();
+    s[mode].push(entry);
+    s[mode].sort((a, b) => b.score - a.score);
+    s[mode] = s[mode].slice(0, 10);
+    saveScores(s);
+    return s[mode].indexOf(entry);
+}
+
+const G = {
+    mode: 'classic', running: false, paused: false, level: 1, lives: 3,
+    score: 0, combo: 0, bestCombo: 0, hints: 2, correct: 0, wrong: 0,
+    mistakes: [], current: null, hintActive: false, timeLeft: 0, lastTick: -1,
+    boss: { active: false, done: 0, total: 10 },
+    duoSeq: [], lanes: [], particles: [], lastFrame: 0, endReason: '', modalKind: ''
+};
+
+function diffForLevel(L) { return L <= 2 ? 1 : L <= 6 ? 2 : 3; }
+
+function startGame(mode) {
+    Sound.init(); Sound.click(); hideModal();
+    G.mode = mode; G.running = true; G.paused = false; G.endReason = '';
+    G.level = mode === 'classic' ? settings.startLevel : 1;
+    G.lives = settings.lives; G.score = 0; G.combo = 0; G.bestCombo = 0;
+    G.hints = mode === 'practice' ? 99 : 2;
+    G.correct = 0; G.wrong = 0; G.mistakes = []; G.hintActive = false;
+    G.boss = { active: false, done: 0, total: 10 };
+    G.lastTick = -1;
+    G.timeLeft = mode === 'race' ? settings.raceTime * 1000 : mode === 'duo' ? settings.duoTime * 1000 : 0;
+
+    if (mode === 'duo') {
+        G.duoSeq = [];
+        G.lanes = [
+            { id: 0, name: settings.team1, color: '#2563eb', cls: '', score: 0, combo: 0, bestCombo: 0, correct: 0, wrong: 0, seq: 0, mistakes: [], feedback: null },
+            { id: 1, name: settings.team2, color: '#f97316', cls: 'orange', score: 0, combo: 0, bestCombo: 0, correct: 0, wrong: 0, seq: 0, mistakes: [], feedback: null }
+        ];
+        renderHud();
+        renderDuoStage();
+    } else {
+        nextCustomer();
+    }
+}
+
+function nextCustomer() {
+    if (!G.running) return;
+    G.hintActive = false;
+    const diff = G.mode === 'practice' ? 2 : (G.boss.active ? 3 : diffForLevel(G.level));
+    G.current = makeScenario(diff);
+    renderHud();
+    renderStage();
+}
+
+function renderHud() {
+    const bar = $('hud-bar');
+    if (!G.running) { bar.style.display = 'none'; $('boss-strip').style.display = 'none'; return; }
+    bar.style.display = 'flex';
+    const isTimed = G.mode === 'race' || G.mode === 'duo';
+    const sec = Math.max(0, Math.ceil(G.timeLeft / 1000));
+    const timeStr = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+
+    if (G.mode === 'duo') {
+        bar.innerHTML = `
+            <div class="hud-group">
+                <div class="hud-pill" style="border:2px solid #2563eb"><div class="lbl" style="color:#2563eb">${esc(G.lanes[0].name)}</div><div class="val">${G.lanes[0].score} <span style="font-size:13px;color:#64748b">(${G.lanes[0].correct}✓)</span></div></div>
+            </div>
+            <div class="hud-group">
+                <div id="timer-pill" class="hud-pill dark ${sec <= 10 ? 'urgent' : ''}"><div class="lbl">Tijd</div><div class="val" id="timer-val">${timeStr}</div></div>
+                <button class="icon-btn" onclick="showPause()" title="Pauze">⏸</button>
+                <button class="icon-btn" onclick="toggleSound()" title="Geluid">${settings.sound ? '🔊' : '🔇'}</button>
+            </div>
+            <div class="hud-group">
+                <div class="hud-pill" style="border:2px solid #f97316"><div class="lbl" style="color:#f97316">${esc(G.lanes[1].name)}</div><div class="val">${G.lanes[1].score} <span style="font-size:13px;color:#64748b">(${G.lanes[1].correct}✓)</span></div></div>
+            </div>`;
+        $('boss-strip').style.display = 'none';
+        return;
+    }
+
+    bar.innerHTML = `
+        <div class="hud-group">
+            <div class="hud-pill"><div class="lbl">Score</div><div class="val">${G.score}</div></div>
+            ${G.mode !== 'practice' ? `<div class="hud-pill blue"><div class="lbl">Level</div><div class="val">${G.boss.active ? '👹 10' : G.level}</div></div>` : `<div class="hud-pill blue"><div class="lbl">Modus</div><div class="val" style="font-size:15px">Vrij Oefenen</div></div>`}
+            <div class="hud-pill orange"><div class="lbl">Combo</div><div class="val">x${G.combo}</div></div>
+            <span class="step-pill active" style="padding:6px 12px;font-size:12px">🪪 NIX18 & Biljetcontrole</span>
+        </div>
+        <div class="hud-group">
+            ${isTimed ? `<div id="timer-pill" class="hud-pill dark ${sec <= 10 ? 'urgent' : ''}"><div class="lbl">Tijd</div><div class="val" id="timer-val">${timeStr}</div></div>` : ''}
+            ${G.mode === 'classic' ? `<div class="hud-pill"><div class="lbl">Levens</div><div class="val">${G.lives > 0 ? '❤️'.repeat(G.lives) : '💔'}</div></div>` : ''}
+            <button class="hint-btn" onclick="useHint()" title="Hint (toets H)">💡 Hint <span>${G.mode === 'practice' ? '∞' : G.hints}</span></button>
+            <button class="icon-btn" onclick="showCheatSheet('game')" title="Spiekbriefje">📒</button>
+            <button class="icon-btn" onclick="toggleSound()" title="Geluid">${settings.sound ? '🔊' : '🔇'}</button>
+            <button class="icon-btn" onclick="showPause()" title="Pauze">⏸</button>
+        </div>`;
+
+    const bs = $('boss-strip');
+    if (G.boss.active) {
+        bs.style.display = 'flex';
+        $('boss-fill').style.width = Math.round((G.boss.done / G.boss.total) * 100) + '%';
+        $('boss-count').textContent = G.boss.done + ' / ' + G.boss.total;
+    } else {
+        bs.style.display = 'none';
+    }
+}
+
+function toast(msg, kind = 'info') {
+    const el = $('toast');
+    el.className = 'toast ' + kind + ' show';
+    el.textContent = msg;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 1450);
+}
+function flashDamage() {
+    $('damage-flash').style.opacity = '1';
+    setTimeout(() => { $('damage-flash').style.opacity = '0'; }, 160);
+}
+
+function useHint() {
+    if (!G.running || G.paused || !G.current) return;
+    if (G.mode !== 'practice' && G.hints <= 0) { toast('Geen hints meer!', 'err'); return; }
+    if (G.mode !== 'practice' && !G.hintActive) G.hints--;
+    G.hintActive = true; Sound.click(); renderHud(); renderStage();
+}
+
+function handleOutcome(ok, chosenLabel, expectedLabel, extraNote = '', bonusPts = 0) {
+    const sc = G.current;
+    if (!sc) return;
+    if (ok) {
+        G.correct++; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo);
+        const pts = 15 + Math.min(15, G.combo * 3) + bonusPts;
+        G.score += pts;
+        Sound.kaching();
+        burst(window.innerWidth * 0.55, window.innerHeight * 0.45, 22);
+        toast(extraNote ? `✅ +${pts} pt · ${extraNote}` : `✅ Goed gedaan! +${pts} pt`, 'ok');
+        if (G.combo > 0 && G.combo % 5 === 0) { confetti(55); if (G.mode !== 'practice') G.hints++; }
+
+        if (G.boss.active) {
+            G.boss.done++; renderHud();
+            if (G.boss.done >= G.boss.total) { endGame('victory'); return; }
+            setTimeout(nextCustomer, 420); return;
+        }
+        if (G.mode === 'classic' || G.mode === 'race') {
+            const maxL = G.mode === 'classic' ? 10 : 9;
+            const newL = Math.min(maxL, settings.startLevel + Math.floor(G.correct / 3));
+            if (newL > G.level) {
+                G.level = newL;
+                if (G.mode !== 'practice') G.hints++;
+                if (G.mode === 'classic' && newL === 10) { startBoss(); return; }
+                Sound.levelUp(); confetti(65);
+                if (G.mode === 'classic') { showLevelUpModal(newL); return; }
+                toast('⬆️ LEVEL ' + newL + '!', 'power');
+            }
+        }
+        setTimeout(nextCustomer, 380);
+        return;
+    }
+
+    G.wrong++; G.combo = 0;
+    G.mistakes.push({ title: sc.title, chosen: chosenLabel, expected: expectedLabel, why: extraNote ? extraNote + ' ' + sc.why : sc.why });
+    Sound.wrong(); flashDamage();
+    if (G.mode === 'classic') {
+        G.lives--; renderHud();
+        if (G.lives <= 0) { endGame('lives'); return; }
+    } else if (G.mode === 'race') {
+        G.timeLeft = Math.max(0, G.timeLeft - 4000); renderHud();
+    }
+    if (settings.explain === 'pause' || G.mode === 'practice') showExplainModal(sc, chosenLabel, expectedLabel, extraNote);
+    else { toast('❌ Fout! Juist: ' + expectedLabel, 'err'); setTimeout(nextCustomer, 950); }
+}
+
+function startBoss() {
+    G.boss = { active: true, done: 0, total: 10 };
+    Sound.boss(); renderHud();
+    showModal(`
+        <div style="font-size:62px;line-height:1">👹</div>
+        <div style="font-size:12px;font-weight:900;color:#dc2626;text-transform:uppercase;letter-spacing:0.1em;margin-top:6px">Level 10 · Eindbaas</div>
+        <h2 style="font-size:32px;font-weight:900;margin:6px 0 10px">Mysteryshopper Controle-avond!</h2>
+        <p style="color:#475569;font-weight:600;max-width:540px;margin:0 auto 16px">De mysteryshopper én lastige avondklanten komen langs! Voer 10 NIX18- en biljetcontroles achter elkaar foutloos uit.</p>
+        <div class="info-card" style="background:#fefce8;border-color:#fde047;margin-bottom:18px;text-align:center;font-weight:800;color:#854d0e">
+            💡 Tip: zet gerust je opgespaarde hints (${G.hints}×) in!
+        </div>
+        <button class="btn btn-solid-red" style="width:100%;font-size:18px" onclick="hideModal();G.paused=false;nextCustomer()">🚀 Kom maar op!</button>`, 'boss');
+}
+
+function buildLeftColumnHtml(sc, extraTotalsHtml = '') {
+    const linesHtml = (sc.lines || []).map(l => `
+        <div class="r-line ${l.cls || ''}">
+            <span class="r-name">${esc(l.name)}</span>
+            <span class="r-amt">${eur(l.cents)}</span>
+        </div>`).join('');
+    return `
+        <div class="left-col">
+            <div class="customer-card">
+                <div class="avatar-badge">${sc.cust.avatar}</div>
+                <div class="speech-bubble">
+                    <div class="customer-name">${esc(sc.cust.name)}</div>
+                    <div class="customer-say">${esc(sc.say)}</div>
+                </div>
+            </div>
+            <div class="receipt-box">
+                <div class="receipt-head">
+                    <div class="shop">WESTPOORT MARKET</div>
+                    <div class="meta">MBO Retail · NIX18 & Biljetcontrole</div>
+                </div>
+                <div class="receipt-lines">
+                    ${linesHtml || '<div style="color:#94a3b8;text-align:center;padding:24px 8px;font-weight:700">Nog niets aangeslagen…</div>'}
+                </div>
+                <div class="receipt-totals">${extraTotalsHtml}</div>
+            </div>
+        </div>`;
+}
+
+// Duo-battle
+function duoQuestionAt(i) {
+    const diff = Math.min(3, 1 + Math.floor(i / 4));
+    while (G.duoSeq.length <= i) G.duoSeq.push(makeDuoQuestion(diff));
+    return G.duoSeq[i];
+}
+function renderDuoStage() {
+    $('stage').innerHTML = '<div class="duo-grid">' + G.lanes.map(lane => {
+        const q = duoQuestionAt(lane.seq);
+        return `
+        <div class="duo-lane ${lane.cls}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-weight:900;font-size:16px;color:${lane.color}">${esc(lane.name)} · Ronde #${lane.seq + 1}</span>
+                <span class="step-pill active">${q.badge} · Combo x${lane.combo}</span>
+            </div>
+            <div class="info-card" style="background:#f8fafc">
+                <div style="font-size:15px;line-height:1.45;color:#0f172a">${q.prompt}</div>
+                <div style="font-size:16px;font-weight:900;color:${lane.color};margin-top:8px">${esc(q.question)}</div>
+            </div>
+            ${lane.feedback ? `<div class="info-card" style="background:${lane.feedback.ok ? '#ecfdf5' : '#fef2f2'};border-color:${lane.feedback.ok ? '#6ee7b7' : '#fca5a5'};font-size:12.5px;font-weight:800;color:${lane.feedback.ok ? '#065f46' : '#991b1b'}">${esc(lane.feedback.text)}</div>` : ''}
+            <div style="display:grid;grid-template-columns:1fr;gap:9px;margin-top:auto">
+                ${q.options.map((opt, oi) => `
+                    <button class="btn btn-light" style="font-size:17px;padding:15px;border-width:2px" onpointerdown="answerDuo(${lane.id}, ${oi}, event)">${esc(opt.label)}</button>
+                `).join('')}
+            </div>
+        </div>`;
+    }).join('') + '</div>';
+}
+function answerDuo(laneId, optIdx, ev) {
+    if (ev) ev.preventDefault();
+    if (!G.running || G.paused || G.mode !== 'duo') return;
+    const lane = G.lanes[laneId];
+    const q = duoQuestionAt(lane.seq);
+    const chosen = q.options[optIdx];
+    const right = q.options.find(o => o.ok);
+    if (chosen.ok) {
+        lane.correct++; lane.combo++; lane.bestCombo = Math.max(lane.bestCombo, lane.combo);
+        const pts = 10 + Math.min(10, lane.combo * 2);
+        lane.score += pts;
+        lane.feedback = { ok: true, text: '✅ Goed! +' + pts + ' punten' };
+        Sound.correct(lane.combo);
+    } else {
+        lane.wrong++; lane.combo = 0; lane.score = Math.max(0, lane.score - 5);
+        lane.mistakes.push({ title: q.title, chosen: chosen.label, expected: right.label, why: q.why });
+        lane.feedback = { ok: false, text: '❌ Fout (-5 pt) · Juist: ' + right.label };
+        Sound.wrong();
+    }
+    lane.seq++; renderHud(); renderDuoStage();
+}
+
+// Modals
+function showModal(html, kind = '') {
+    $('modal').innerHTML = html; $('modal').scrollTop = 0;
+    $('modal-backdrop').style.display = 'flex';
+    G.modalKind = kind;
+    if (G.running) G.paused = true;
+}
+function hideModal() { $('modal-backdrop').style.display = 'none'; G.modalKind = ''; }
+function resumeGame() { hideModal(); G.paused = false; G.lastFrame = 0; Sound.click(); }
+function toggleSound() { settings.sound = !settings.sound; saveSettings(); Sound.init(); Sound.click(); renderHud(); }
+
+function showMenu() {
+    G.running = false; G.paused = false; G.boss = { active: false, done: 0, total: 10 };
+    renderHud(); $('stage').innerHTML = '';
+    showModal(`
+        <img src="assets/logo-westpoort.png" onerror="this.style.display='none'" alt="MBO College Westpoort" style="width:88px;height:88px;border-radius:18px;box-shadow:0 10px 25px rgba(15,23,42,0.16);margin-bottom:10px">
+        <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.12em;color:#dc2626;margin-bottom:2px">MBO College Westpoort · Retail</div>
+        <h1 style="font-size:34px;font-weight:900;margin:0 0 4px;color:#0f172a">🪪 Kassacontroles PRO</h1>
+        <p style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:#7c3aed;margin:0 0 18px">NIX18 Leeftijdscheck · Geldig ID · Kijk-Voel-Kantel & UV-lamp</p>
+
+        <div class="mode-cards">
+            <div class="mode-card" style="background:linear-gradient(135deg,#2563eb,#1e40af)" onclick="startGame('classic')">
+                <div style="font-size:34px;margin-bottom:6px">🎓</div>
+                <div style="font-size:19px;font-weight:900">Klassiek</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">10 levels met oplopende moeilijkheid + <b>eindbaas</b> in level 10 (${settings.lives} ❤️).</div>
+            </div>
+            <div class="mode-card" style="background:linear-gradient(135deg,#059669,#047857)" onclick="startGame('practice')">
+                <div style="font-size:34px;margin-bottom:6px">🎯</div>
+                <div style="font-size:19px;font-weight:900">Vrij Oefenen</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">Oefen rustig op je eigen tempo zonder tijdslimiet of levensverlies, met onbeperkte hints.</div>
+            </div>
+            <div class="mode-card" style="background:linear-gradient(135deg,#f97316,#c2410c)" onclick="startGame('race')">
+                <div style="font-size:34px;margin-bottom:6px">⏱️</div>
+                <div style="font-size:19px;font-weight:900">Tijdrace</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">${settings.raceTime} seconden! Haal een topscore. Een fout kost 4 seconden.</div>
+            </div>
+            <div class="mode-card" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)" onclick="startGame('duo')">
+                <div style="font-size:34px;margin-bottom:6px">⚔️</div>
+                <div style="font-size:19px;font-weight:900">Duo-battle</div>
+                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">Twee teams naast elkaar op het smartboard met exact dezelfde vragen (${settings.duoTime} sec).</div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px">
+            <button class="btn btn-light" onclick="showHelp()">❓ Uitleg</button>
+            <button class="btn btn-light" onclick="showCheatSheet('menu')">📒 Spiekbriefje</button>
+            <button class="btn btn-light" onclick="showHighscores('classic')">🏆 Highscores</button>
+            <button class="btn btn-light" onclick="showSettings()">⚙️ Docent</button>
+            <a href="index.html" class="btn btn-light" style="text-decoration:none">🏠 Alle oefeningen</a>
+        </div>
+    `, 'menu');
+}
+
+function showPause() {
+    if (!G.running) return;
+    showModal(`
+        <h2 style="font-size:32px;font-weight:900;margin:0 0 18px">⏸ Gepauzeerd</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto">
+            <button class="btn btn-dark" style="font-size:18px" onclick="resumeGame()">▶ Verder spelen</button>
+            <button class="btn btn-light" onclick="showCheatSheet('pause')">📒 Spiekbriefje</button>
+            <button class="btn btn-light" onclick="startGame(G.mode)">↻ Opnieuw beginnen</button>
+            <button class="btn btn-red" onclick="G.mode==='practice' ? endGame('stop') : showMenu()">Stoppen / Menu</button>
+        </div>`, 'pause');
+}
+
+function showExplainModal(sc, chosenLabel, expectedLabel, extraNote = '') {
+    showModal(`
+        <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;color:#dc2626;margin-bottom:4px">Oeps, kijk even mee!</div>
+        <div style="font-size:46px;line-height:1">🪪</div>
+        <h2 style="font-size:25px;font-weight:900;margin:8px 0 14px">${esc(sc.title)}</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+            <div class="info-card" style="background:#fef2f2;border-color:#fecaca;text-align:center">
+                <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#dc2626">Jouw antwoord</div>
+                <div style="font-size:18px;font-weight:900;color:#991b1b;margin-top:4px">${esc(chosenLabel)}</div>
+            </div>
+            <div class="info-card" style="background:#ecfdf5;border-color:#a7f3d0;text-align:center">
+                <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#059669">Juiste antwoord</div>
+                <div style="font-size:18px;font-weight:900;color:#065f46;margin-top:4px">${esc(expectedLabel)}</div>
+            </div>
+        </div>
+        <div class="info-card" style="background:#eff6ff;border-color:#bfdbfe;margin-bottom:18px">
+            <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#1d4ed8;margin-bottom:4px">💡 Waarom?</div>
+            <div style="font-size:14.5px;font-weight:600;color:#1e3a8a;line-height:1.45">${extraNote ? '<b>' + esc(extraNote) + '</b><br>' : ''}${esc(sc.why)}</div>
+        </div>
+        <button class="btn btn-dark" style="width:100%;font-size:18px" onclick="hideModal();G.paused=false;nextCustomer()">Begrepen, volgende! →</button>`, 'explain');
+}
+
+function showLevelUpModal(L) {
+    showModal(`
+        <div style="font-size:54px;line-height:1">🎉</div>
+        <h2 style="font-size:36px;font-weight:900;margin:6px 0 4px">LEVEL ${L}!</h2>
+        <p style="font-size:16px;font-weight:800;color:#2563eb;margin:0 0 16px">+1 💡 Hint verdiend · De opdrachten worden nu uitdagender!</p>
+        ${L === 9 ? '<div class="info-card" style="background:#fef2f2;border-color:#fecaca;text-align:center;font-weight:900;color:#dc2626;margin-bottom:16px">👹 Let op: na dit level wacht de EINDBAAS!</div>' : ''}
+        <button class="btn btn-dark" style="width:100%;font-size:18px" onclick="hideModal();G.paused=false;nextCustomer()">Naar level ${L} →</button>`, 'level');
+}
+
+function showHelp() {
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 14px">❓ Hoe werkt Kassacontroles PRO?</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+        <div class="info-card"><b>1. NIX18 Leeftijdscontrole:</b> Controleer bij klanten onder de 25 jaar altijd een <b>geldig</b> ID. Ligt de geboortedatum <b>op of vóór</b> de 18-jaarsgrensdatum? Dan is de klant 18+.</div>
+        <div class="info-card"><b>2. Biljetcontrole:</b> Lees de bevindingen bij <b>Voelen</b>, <b>Kijken</b> en <b>Kantelen</b> en schakel rechtsboven de <b>🔦 UV-lamp</b> in voordat je beslist!</div></div>
+        <p style="font-size:12.5px;color:#64748b;margin-bottom:16px">Sneltoetsen: <b>H</b> = Hint · <b>P</b> of <b>Esc</b> = Pauze</p>
+        <button class="btn btn-dark" style="width:100%" onclick="showMenu()">Terug naar menu</button>`, 'help');
+}
+
+function showCheatSheet(back = 'menu') {
+    const backCall = back === 'pause' ? 'showPause()' : back === 'game' ? 'resumeGame()' : 'showMenu()';
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 4px">📒 Spiekbriefje – NIX18 & Biljetcontrole</h2>
+        <p style="color:#64748b;font-weight:600;margin:0 0 16px">Handig overzicht voor tijdens het oefenen</p>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">
+        <div class="info-card" style="border-left:6px solid #7c3aed"><b>Regels NIX18 aan de kassa:</b><br>• Vraag iedereen die er jonger uitziet dan <b>25 jaar</b> om een geldig legitimatiebewijs.<br>• <b>Geen ID bij zich of ID verlopen?</b> Dan mag je wettelijk NIET verkopen.<br>• Geboortedatum precies op de 18-jaarsgrensdatum = vandaag 18 jaar geworden → verkopen mag!</div>
+        <div class="info-card" style="border-left:6px solid #2563eb"><b>Echt eurobiljet herkennen (Kijk – Voel – Kantel + UV):</b><br>• <b>Voelen:</b> Knisperend katoenpapier en voelbare ribbels aan de randen.<br>• <b>Kijken:</b> Tegen het licht zie je het Europa-watermerk en een doorlopende veiligheidsdraad.<br>• <b>Kantelen:</b> Het waardegetal linksonder verandert van smaragdgroen naar diepblauw.<br>• <b>UV-lamp:</b> Echt papier blijft <b>dof/donker</b> (alleen vezeltjes lichten op). Licht het hele biljet fel wit/blauw op? Dan is het <b>vals</b>!</div></div>
+        <button class="btn btn-dark" style="width:100%" onclick="${backCall}">Sluiten</button>`, 'cheat');
+}
+
+function buildMistakesHtml(mistakes) {
+    if (!mistakes.length) return '<div class="info-card" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;font-weight:800;margin-top:12px">🌟 Helemaal foutloos gewerkt! Topprestatie!</div>';
+    return `<div style="text-align:left;margin-top:14px"><div style="font-weight:900;color:#1e293b;margin-bottom:6px">📋 Leerpunten op een rij</div>
+        <div style="display:flex;flex-direction:column;gap:8px">${mistakes.slice(0, 6).map(m => `
+            <div class="info-card" style="padding:10px 14px">
+                <div style="font-weight:900;font-size:13.5px">${esc(m.title)}</div>
+                <div style="font-size:12.5px;font-weight:800;margin:3px 0"><span style="color:#dc2626">✗ ${esc(m.chosen)}</span> &nbsp;→&nbsp; <span style="color:#059669">✓ ${esc(m.expected)}</span></div>
+                <div style="font-size:12.5px;color:#475569">${esc(m.why)}</div>
+            </div>`).join('')}</div></div>`;
+}
+
+function endGame(reason) {
+    if (!G.running) return;
+    G.running = false; G.paused = false; G.endReason = reason; renderHud();
+    if (reason === 'victory' || G.mode === 'duo') { Sound.victory(); confetti(160); }
+    else if (reason === 'time' || reason === 'stop') { Sound.levelUp(); confetti(70); }
+    else Sound.gameOver();
+    if (G.mode === 'duo') showDuoEndModal(); else showEndModal(reason);
+}
+
+function showEndModal(reason) {
+    const tot = G.correct + G.wrong, acc = tot ? Math.round((G.correct / tot) * 100) : 0;
+    const title = reason === 'victory' ? '🏆 Eindbaas verslagen!' : reason === 'time' ? '⏱️ Tijd is om!' : reason === 'stop' ? '🎯 Oefensessie klaar' : '🧾 Sessie beëindigd';
+    const lastName = localStorage.getItem('kassa-lastname') || '';
+    showModal(`
+        <h2 style="font-size:34px;font-weight:900;margin:0 0 6px">${title}</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:14px 0">
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">SCORE</div><div style="font-size:24px;font-weight:900;color:#2563eb">${G.score}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">GOED</div><div style="font-size:24px;font-weight:900;color:#059669">${G.correct}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">FOUT</div><div style="font-size:24px;font-weight:900;color:#dc2626">${G.wrong}</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">SCORE %</div><div style="font-size:24px;font-weight:900">${acc}%</div></div>
+            <div class="info-card" style="text-align:center"><div style="font-size:11px;font-weight:900;color:#64748b">COMBO</div><div style="font-size:24px;font-weight:900;color:#f97316">x${G.bestCombo}</div></div>
+        </div>
+        ${qualifiesScore(G.mode, G.score) ? `
+            <div id="hs-box" class="info-card" style="background:#fefce8;border-color:#fde047;margin-bottom:14px">
+                <div style="font-weight:900;color:#854d0e;margin-bottom:6px">🏆 Nieuwe Highscore! Vul je naam in:</div>
+                <div style="display:flex;gap:8px">
+                    <input id="hs-name" type="text" maxlength="18" value="${esc(lastName)}" placeholder="Jouw naam" style="flex:1;padding:10px 12px;border:2px solid #eab308;border-radius:10px;font-weight:800;font-size:16px">
+                    <button class="btn btn-dark" onclick="submitHighscore()">Opslaan</button>
+                </div>
+            </div>` : ''}
+        ${buildMistakesHtml(G.mistakes)}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px">
+            <button class="btn btn-blue" onclick="startGame(G.mode)">↻ Opnieuw</button>
+            <button class="btn btn-light" onclick="showHighscores(G.mode === 'race' ? 'race' : 'classic')">🏆 Highscores</button>
+            <button class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+        </div>`, 'end');
+}
+
+function submitHighscore() {
+    const inp = $('hs-name'); if (!inp) return;
+    const name = (inp.value.trim() || 'Speler').slice(0, 18);
+    try { localStorage.setItem('kassa-lastname', name); } catch (e) {}
+    const tot = G.correct + G.wrong;
+    const idx = addHighscore(G.mode, {
+        name, score: G.score, level: G.endReason === 'victory' ? 10 : G.level,
+        acc: tot ? Math.round((G.correct / tot) * 100) : 0, date: new Date().toLocaleDateString('nl-NL'), win: G.endReason === 'victory'
+    });
+    Sound.kaching();
+    $('hs-box').innerHTML = '<div style="font-weight:900;color:#854d0e;margin-bottom:6px">✅ Opgeslagen op plek #' + (idx + 1) + '!</div>' + buildScoreTableHtml(G.mode, idx);
+}
+
+function showDuoEndModal() {
+    const [a, b] = G.lanes;
+    const winner = a.score === b.score ? null : (a.score > b.score ? a : b);
+    const card = l => {
+        const tot = l.correct + l.wrong, acc = tot ? Math.round((l.correct / tot) * 100) : 0;
+        return `<div class="info-card" style="border:3px solid ${l.color}">
+            <div style="font-weight:900;color:${l.color};text-transform:uppercase">${esc(l.name)} ${winner === l ? '🏆' : ''}</div>
+            <div style="font-size:38px;font-weight:900;margin:4px 0">${l.score} pt</div>
+            <div style="font-size:13px;font-weight:800;color:#475569">${l.correct}✓ · ${l.wrong}✗ · ${acc}% · combo x${l.bestCombo}</div>
+        </div>`;
+    };
+    showModal(`
+        <h2 style="font-size:34px;font-weight:900;margin:0 0 6px">${winner ? '🏆 ' + esc(winner.name) + ' wint!' : '🤝 Gelijkspel!'}</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0">${card(a)}${card(b)}</div>
+        ${buildMistakesHtml([...a.mistakes, ...b.mistakes])}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+            <button class="btn btn-blue" onclick="startGame('duo')">↻ Revanche!</button>
+            <button class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+        </div>`, 'duo-end');
+}
+
+function buildScoreTableHtml(mode, hi = -1) {
+    const list = loadScores()[mode] || [];
+    if (!list.length) return '<p style="color:#94a3b8;font-weight:700;padding:18px 0">Nog geen highscores. Speel een potje!</p>';
+    return '<table class="hs"><tr><th>#</th><th>Naam</th><th>Score</th><th>Level</th><th>Goed %</th><th>Datum</th></tr>' +
+        list.map((e, i) => `<tr class="${i === hi ? 'me' : ''}"><td>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td><td>${esc(e.name)}${e.win ? ' 🏆' : ''}</td><td>${e.score}</td><td>${e.level}</td><td>${e.acc}%</td><td style="font-size:12px;color:#64748b">${esc(e.date)}</td></tr>`).join('') + '</table>';
+}
+
+function showHighscores(mode = 'classic') {
+    showModal(`
+        <h2 style="font-size:30px;font-weight:900;margin:0 0 14px">🏆 Highscores – NIX18 & Biljetcontrole</h2>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+            <button class="btn ${mode === 'classic' ? 'btn-dark' : 'btn-light'}" style="flex:1" onclick="showHighscores('classic')">🎓 Klassiek</button>
+            <button class="btn ${mode === 'race' ? 'btn-dark' : 'btn-light'}" style="flex:1" onclick="showHighscores('race')">⏱️ Tijdrace</button>
+        </div>
+        ${buildScoreTableHtml(mode)}
+        <button class="btn btn-dark" style="width:100%;margin-top:14px" onclick="showMenu()">Terug</button>`, 'scores');
+}
+
+function clearScoresConfirm(btn) {
+    if (btn.dataset.ok) { saveScores({ classic: [], race: [] }); btn.textContent = '✅ Gewist'; delete btn.dataset.ok; return; }
+    btn.dataset.ok = '1'; btn.textContent = 'Zeker weten? Tik nogmaals';
+}
+
+// Klok & Confetti
+const fxCanvas = $('fx-canvas'), fxCtx = fxCanvas.getContext('2d');
+function resizeFx() { const app = $('app'); fxCanvas.width = app.clientWidth; fxCanvas.height = app.clientHeight; }
+window.addEventListener('resize', resizeFx);
+function burst(x, y, n = 20) {
+    const colors = ['#10b981', '#2563eb', '#f59e0b', '#fbbf24', '#ec4899'];
+    for (let i = 0; i < n; i++) G.particles.push({ x, y, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 7 - 2, g: 0.26, s: 5 + Math.random() * 5, c: colors[i % colors.length], life: 55 + Math.random() * 25, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3 });
+}
+function confetti(n = 80) {
+    const colors = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#fbbf24'];
+    for (let i = 0; i < n; i++) G.particles.push({ x: Math.random() * fxCanvas.width, y: -15 - Math.random() * 60, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3.5, g: 0.05, s: 6 + Math.random() * 6, c: colors[i % colors.length], life: 150 + Math.random() * 60, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25 });
+}
+function mainLoop(now) {
+    if (!G.lastFrame) G.lastFrame = now;
+    const dtMs = Math.min(50, now - G.lastFrame); G.lastFrame = now;
+    const f = dtMs / 16.667;
+    if (G.running && !G.paused && (G.mode === 'race' || G.mode === 'duo')) {
+        G.timeLeft -= dtMs;
+        const sec = Math.max(0, Math.ceil(G.timeLeft / 1000));
+        const tv = $('timer-val'); if (tv) tv.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        const tp = $('timer-pill'); if (tp) tp.classList.toggle('urgent', sec <= 10);
+        if (sec <= 10 && sec > 0 && sec !== G.lastTick) { G.lastTick = sec; Sound.tick(); }
+        if (G.timeLeft <= 0) { G.timeLeft = 0; endGame('time'); }
+    }
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = G.particles.length - 1; i >= 0; i--) {
+        const p = G.particles[i];
+        p.vy += p.g * f; p.x += p.vx * f; p.y += p.vy * f; p.rot += p.vr * f; p.life -= f;
+        if (p.life <= 0 || p.y > fxCanvas.height + 20) { G.particles.splice(i, 1); continue; }
+        fxCtx.save(); fxCtx.globalAlpha = Math.min(1, p.life / 30); fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.c; fxCtx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66); fxCtx.restore();
+    }
+    requestAnimationFrame(mainLoop);
+}
+window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    if (!G.running) return;
+    if (e.key === 'p' || e.key === 'Escape') { G.paused && G.modalKind === 'pause' ? resumeGame() : (!G.paused && showPause()); }
+    else if (!G.paused && (e.key === 'h' || e.key === 'H')) useHint();
+});
+
+resizeFx();
+showMenu();
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>
