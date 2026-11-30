@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Kassa Trainer PRO – 4 losse HTML-oefengames voor MBO Retail (MBO College Westpoort): Wisselgeld, Aanslaan & Kortingen, NIX18 & Biljetcontrole en Kasopmaak.">
+    <meta name="description" content="Kassa Trainer PRO – 5 zelfstandige HTML-oefengames voor MBO Retail (MBO College Westpoort): Wisselgeld, Aanslaan & Kortingen, NIX18 & Biljetcontrole, Kasopmaak en de complete Winkelpraktijk Simulator.">
     <title>Kassa Trainer PRO – Kies een Oefening · MBO College Westpoort</title>
     <link rel="icon" type="image/png" href="assets/logo-westpoort.png">
     <link rel="apple-touch-icon" href="assets/logo-westpoort.png">
@@ -25,20 +25,20 @@
         }
         .portal {
             width: 100%;
-            max-width: 1040px;
+            max-width: 1080px;
             background: #ffffff;
             border-radius: 28px;
-            padding: 32px 28px;
+            padding: 30px 28px;
             box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
             border: 1px solid #e2e8f0;
             text-align: center;
         }
         .logo {
-            width: 88px;
-            height: 88px;
+            width: 84px;
+            height: 84px;
             border-radius: 18px;
             box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .eyebrow {
             font-size: 12px;
@@ -48,7 +48,7 @@
             color: #dc2626;
         }
         h1 {
-            font-size: clamp(28px, 4vw, 40px);
+            font-size: clamp(28px, 4vw, 38px);
             font-weight: 900;
             margin: 4px 0 6px;
         }
@@ -56,41 +56,71 @@
             color: #475569;
             font-weight: 600;
             font-size: 15px;
-            max-width: 660px;
-            margin: 0 auto 26px;
+            max-width: 680px;
+            margin: 0 auto 22px;
         }
+        .featured-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border-radius: 22px;
+            padding: 22px 24px;
+            text-align: left;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.35);
+        }
+        .feat-info { flex: 1; min-width: 260px; }
+        .feat-tag {
+            display: inline-block;
+            background: #facc15;
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .feat-title { font-size: 22px; font-weight: 900; margin: 0 0 6px; }
+        .feat-desc { font-size: 14px; color: #cbd5e1; margin: 0; line-height: 1.45; }
+        .feat-actions { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 14px;
             text-align: left;
         }
         .game-card {
             background: #f8fafc;
             border: 2px solid #e2e8f0;
-            border-radius: 22px;
-            padding: 20px;
+            border-radius: 20px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+            gap: 9px;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
         }
         .game-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.14);
         }
         .icon-wrap {
-            width: 54px;
-            height: 54px;
-            border-radius: 15px;
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 30px;
+            font-size: 28px;
         }
-        .game-title { font-size: 19px; font-weight: 900; margin: 0; }
-        .game-desc { font-size: 13.5px; color: #475569; line-height: 1.45; margin: 0; flex: 1; }
-        .btn-row { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+        .game-title { font-size: 18px; font-weight: 900; margin: 0; }
+        .game-desc { font-size: 13px; color: #475569; line-height: 1.45; margin: 0; flex: 1; }
+        .btn-row { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
         .btn-play, .btn-dl {
             text-decoration: none;
             padding: 11px 14px;
@@ -110,7 +140,7 @@
         }
         .btn-dl:hover { background: #f1f5f9; }
         .footer-note {
-            margin-top: 24px;
+            margin-top: 20px;
             font-size: 12.5px;
             color: #64748b;
             font-weight: 600;
@@ -122,8 +152,22 @@
         <img src="assets/logo-westpoort.png" onerror="this.style.display='none'" alt="MBO College Westpoort" class="logo">
         <div class="eyebrow">MBO College Westpoort · Retail</div>
         <h1>Kassa Trainer PRO</h1>
-        <p class="sub">Elke oefening is een compleet zelfstandig HTML-spel met 4 modi (Klassiek + Eindbaas, Vrij Oefenen, Tijdrace en Duo-battle op het smartboard).</p>
+        <p class="sub">Oefen elke kassavaardigheid los óf combineer alles achter de kassa in de Supermarkt, Kledingwinkel en Snackbar.</p>
 
+        <!-- Eindgame: Winkelpraktijk Simulator -->
+        <section class="featured-card">
+            <div class="feat-info">
+                <span class="feat-tag">🏪 Alles-in-één Eindgame · 3 Winkels</span>
+                <h2 class="feat-title">5. Winkelpraktijk Simulator PRO (Supermarkt, Kleding & Snackbar)</h2>
+                <p class="feat-desc">Sta achter de kassa bij <b>🛒 Westpoort Market</b>, <b>👕 Westpoort Fashion</b> en <b>🍟 Snackbar De Westpoort</b>! Help klanten van begin tot eind: aanslaan & korting → NIX18 / UV-biljetcheck → afronden & wisselgeld → kasopmaak.</p>
+            </div>
+            <div class="feat-actions">
+                <a class="btn-play" style="background:#2563eb;font-size:15px" href="winkelpraktijk.html">▶ Start Winkelpraktijk</a>
+                <a class="btn-dl" href="winkelpraktijk.html" download="winkelpraktijk.html">⬇️ Download losse HTML</a>
+            </div>
+        </section>
+
+        <!-- 4 Deeloefeningen -->
         <div class="grid">
             <article class="game-card" style="border-top: 5px solid #059669">
                 <div class="icon-wrap" style="background:#d1fae5">💶</div>
@@ -166,7 +210,7 @@
             </article>
         </div>
 
-        <p class="footer-note">💡 Tip voor docenten: elk HTML-bestand werkt ook volledig los (offline, in Magister/Canvas/Teams of op het smartboard).</p>
+        <p class="footer-note">💡 Elke game werkt direct in Canvas (via iframe), online via GitHub Pages én volledig los als enkel HTML-bestand op het smartboard.</p>
     </main>
 </body>
 </html>
