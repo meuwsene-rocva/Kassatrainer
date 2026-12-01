@@ -3,244 +3,2801 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Retail & Kassa Games PRO – 6 zelfstandige HTML-oefengames in ROC van Amsterdam huisstijl: Winkel Rush, Winkelpraktijk Simulator, Wisselgeld, Aanslaan & Kortingen, NIX18 & Biljetcontrole en Kasopmaak.">
-    <title>Retail & Kassa Games PRO · ROC van Amsterdam</title>
-    <link rel="icon" href="assets/favicon-rocva.ico" sizes="any">
-    <link rel="icon" type="image/svg+xml" href="assets/logo-rocva.svg">
-    <link rel="apple-touch-icon" href="assets/logo-rocva.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <meta name="description" content="Retail &amp; Kassa Games PRO – Keuzeportaal, Live ROCvA Kassapaspoort &amp; Docentenhub voor alle 7 zelfstandige HTML-oefengames in ROC van Amsterdam huisstijl (Basisvaardigheden, Winkelpraktijk, Winkel Rush &amp; Boekhoud Sorteerder PRO).">
+    <title>Retail &amp; Kassa Games PRO · Keuzeportaal · ROC van Amsterdam</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='32' height='64' fill='%23ffffff'/%3E%3Crect x='32' width='32' height='64' fill='%23ED1A3B'/%3E%3Crect x='1' y='1' width='62' height='62' rx='12' fill='none' stroke='%2336404D' stroke-width='2'/%3E%3Ctext x='16' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23ED1A3B'%3ER%3C/text%3E%3Ctext x='48' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='14' fill='%23ffffff'%3EOC%3C/text%3E%3C/svg%3E">
     <style>
         :root {
             --roc-red: #ED1A3B;
             --roc-red-dark: #C10D1A;
             --roc-ink: #36404D;
-            --roc-muted: #52677F;
-            --roc-soft: #617993;
+            --roc-slate: #52677F;
             --roc-bg: #EAEDF1;
-            --roc-light: #F4F5F7;
+            --roc-surface: #F4F5F7;
+            --roc-border: #D5DCE4;
+            --ok: #15803D;
+            --err: #DC2626;
+            --info-blue: #2563EB;
         }
         *, *::before, *::after { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: 'Figtree', Helvetica, Arial, sans-serif;
-            background: linear-gradient(180deg, var(--roc-light) 0%, var(--roc-bg) 100%);
-            color: var(--roc-ink);
-            border-top: 6px solid var(--roc-red);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 26px 16px;
+        [hidden] { display: none !important; }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
         }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, var(--roc-surface) 0%, var(--roc-bg) 100%);
+            color: var(--roc-ink);
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+        }
+        body {
+            min-height: 100vh;
+            border-top: 5px solid var(--roc-red);
+            padding: 16px 16px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        button, input, select, textarea, a {
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2.5px solid var(--roc-red);
+            outline-offset: 2px;
+        }
+
+        /* Portal Shell */
         .portal {
             width: 100%;
-            max-width: 1120px;
+            max-width: 1220px;
             background: #ffffff;
-            border-radius: 26px;
-            padding: 32px 28px;
-            box-shadow: 0 24px 48px -12px rgba(54, 64, 77, 0.16);
-            border: 1px solid #d5dce4;
-            text-align: center;
+            border-radius: 22px;
+            padding: 18px 22px 14px;
+            box-shadow: 0 20px 44px -14px rgba(54, 64, 77, 0.16);
+            border: 1px solid var(--roc-border);
+        }
+
+        /* Zone A: Header */
+        .portal-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 16px;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #e6ebf1;
+        }
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
         }
         .roc-logo {
-            height: 76px;
+            height: 50px;
             width: auto;
-            border-radius: 10px;
-            border: 1px solid var(--roc-bg);
-            box-shadow: 0 8px 20px rgba(54, 64, 77, 0.12);
-            margin-bottom: 12px;
+            border-radius: 9px;
+            border: 1px solid var(--roc-border);
+            box-shadow: 0 4px 12px rgba(54, 64, 77, 0.10);
             background: #ffffff;
+            flex-shrink: 0;
+            display: block;
         }
+        .brand-copy { min-width: 0; text-align: left; }
         .eyebrow {
-            font-size: 12px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: var(--roc-red);
-        }
-        h1 {
-            font-size: clamp(28px, 4vw, 40px);
-            font-weight: 900;
-            margin: 4px 0 6px;
-            color: var(--roc-ink);
-        }
-        .sub {
-            color: var(--roc-muted);
-            font-weight: 600;
-            font-size: 15.5px;
-            max-width: 720px;
-            margin: 0 auto 24px;
-        }
-        .hero-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-            gap: 16px;
-            margin-bottom: 18px;
-            text-align: left;
-        }
-        .hero-card {
-            border-radius: 22px;
-            padding: 22px;
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            box-shadow: 0 16px 32px -10px rgba(54, 64, 77, 0.30);
-        }
-        .hero-card.rush { background: linear-gradient(135deg, #ED1A3B 0%, #B80924 100%); }
-        .hero-card.sim  { background: linear-gradient(135deg, #36404D 0%, #1F2933 100%); }
-        .badge {
-            display: inline-block;
-            width: fit-content;
-            background: rgba(255,255,255,0.2);
-            color: #ffffff;
             font-size: 11px;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 4px 10px;
-            border-radius: 999px;
+            letter-spacing: 0.12em;
+            color: var(--roc-red-dark);
+            line-height: 1.2;
         }
-        .hero-title { font-size: 22px; font-weight: 900; margin: 0; }
-        .hero-desc { font-size: 14px; opacity: 0.93; line-height: 1.45; margin: 0; flex: 1; }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 14px;
+        h1 {
+            font-size: clamp(20px, 2.6vw, 28px);
+            font-weight: 900;
+            margin: 2px 0 0;
+            color: var(--roc-ink);
+            line-height: 1.15;
+        }
+        .sub {
+            margin: 3px 0 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--roc-slate);
+            line-height: 1.35;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .btn-hdr {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 11px;
+            padding: 8px 13px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1.5px solid var(--roc-border);
+            background: var(--roc-surface);
+            color: var(--roc-ink);
+            transition: transform 0.1s ease, filter 0.12s ease, border-color 0.12s ease;
+            white-space: nowrap;
+        }
+        .btn-hdr:hover { border-color: var(--roc-ink); filter: brightness(0.98); }
+        .btn-hdr:active { transform: scale(0.97); }
+        .btn-hdr-primary {
+            background-color: var(--roc-red-dark);
+            background-image: linear-gradient(135deg, var(--roc-red) 0%, var(--roc-red-dark) 100%);
+            border-color: var(--roc-red-dark);
+            color: #ffffff;
+        }
+        .btn-hdr-primary:hover { border-color: #990915; filter: brightness(1.04); }
+        .btn-icon {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            justify-content: center;
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        /* Non-blocking Toast Banner (Fullscreen / Sandbox Info) */
+        .portal-toast {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 12px;
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            color: var(--roc-ink);
+            border-radius: 11px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .portal-toast-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .portal-toast a {
+            color: #1d4ed8;
+            font-weight: 800;
+            text-decoration: underline;
+        }
+        .toast-close {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--roc-ink);
+            cursor: pointer;
+        }
+
+        /* Zone B: Live ROCvA Kassapaspoort Strip */
+        .passport-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 12px;
+            background: var(--roc-surface);
+            border: 1.5px solid var(--roc-border);
+            border-left: 5px solid var(--roc-red);
+            border-radius: 14px;
+            padding: 9px 13px;
+            margin-bottom: 11px;
             text-align: left;
         }
+        .passport-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 10px;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .passport-title-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--roc-ink);
+            white-space: nowrap;
+        }
+        .passport-rank-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background: #ffffff;
+            border: 1px solid var(--roc-border);
+            color: var(--roc-slate);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .passport-name-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .passport-name-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--roc-slate);
+            white-space: nowrap;
+        }
+        .passport-name-input {
+            width: 142px;
+            min-width: 0;
+            max-width: 100%;
+            padding: 5px 9px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--roc-ink);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .passport-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 11px;
+        }
+        .pp-stat {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--roc-ink);
+            white-space: nowrap;
+        }
+        .pp-stat-sep {
+            color: #94a3b8;
+            font-weight: 700;
+        }
+        .passport-progress-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .passport-track {
+            width: 88px;
+            height: 8px;
+            background: #dbe2ea;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .passport-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--roc-red) 0%, var(--ok) 100%);
+            border-radius: 999px;
+            transition: width 0.22s ease;
+        }
+        .passport-pct {
+            font-size: 11.5px;
+            font-weight: 900;
+            color: var(--roc-slate);
+            min-width: 30px;
+        }
+        .btn-pp {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 9px;
+            border: 1.5px solid var(--roc-ink);
+            background: #ffffff;
+            color: var(--roc-ink);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .btn-pp:hover {
+            background: var(--roc-ink);
+            color: #ffffff;
+        }
+
+        /* Zone C: Filter Tabs */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+        .filter-pill {
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 12.5px;
+            font-weight: 800;
+            border: 1.5px solid var(--roc-border);
+            background: var(--roc-surface);
+            color: var(--roc-slate);
+            cursor: pointer;
+            transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+        }
+        .filter-pill:hover {
+            border-color: var(--roc-ink);
+            color: var(--roc-ink);
+        }
+        .filter-pill[aria-selected="true"] {
+            background-color: var(--roc-red-dark);
+            background-image: linear-gradient(135deg, var(--roc-red) 0%, var(--roc-red-dark) 100%);
+            border-color: var(--roc-red-dark);
+            color: #ffffff;
+        }
+
+        /* Zone D: Structured 2-Part Learning Path */
+        .path-section {
+            margin-bottom: 13px;
+            text-align: left;
+        }
+        .sec-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 4px 12px;
+            margin-bottom: 8px;
+        }
+        .sec-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0;
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--roc-ink);
+        }
+        .sec-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: var(--roc-ink);
+            color: #ffffff;
+        }
+        .sec-pill-red {
+            background-color: var(--roc-red-dark);
+            color: #ffffff;
+        }
+        .sec-sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--roc-slate);
+        }
+
+        .cards-grid {
+            display: grid;
+            gap: 11px;
+        }
+        .grid-deel1 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .grid-deel2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-deel2[data-visible-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-deel2[data-visible-count="1"] { grid-template-columns: minmax(0, 580px); }
+
         .game-card {
-            background: var(--roc-light);
-            border: 2px solid #d5dce4;
-            border-radius: 20px;
-            padding: 18px;
+            min-width: 0;
+            background: var(--roc-surface);
+            border: 1.5px solid var(--roc-border);
+            border-radius: 16px;
+            padding: 13px;
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 7px;
             transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
         }
         .game-card:hover {
-            transform: translateY(-3px);
+            transform: translateY(-2px);
             border-color: var(--roc-red);
-            box-shadow: 0 14px 28px -8px rgba(54, 64, 77, 0.14);
+            box-shadow: 0 10px 22px -10px rgba(54, 64, 77, 0.20);
         }
-        .icon-wrap {
-            width: 48px;
-            height: 48px;
-            border-radius: 13px;
+        .game-card.featured-praktijk { border-top: 4px solid var(--roc-ink); }
+        .game-card.featured-rush     { border-top: 4px solid var(--roc-red); }
+        .game-card.featured-boek     { border-top: 4px solid var(--info-blue); }
+        .game-card.card-is-mastered  { border-color: #eab308; background: #fffef7; }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            min-width: 0;
+        }
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
             background: #ffffff;
-            border: 1px solid #d5dce4;
+            border: 1px solid var(--roc-border);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 19px;
+            flex-shrink: 0;
         }
-        .game-title { font-size: 18px; font-weight: 900; margin: 0; color: var(--roc-ink); }
-        .game-desc { font-size: 13.5px; color: var(--roc-muted); line-height: 1.45; margin: 0; flex: 1; }
-        .btn-row { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
-        .btn-play, .btn-dl {
-            text-decoration: none;
-            padding: 11px 14px;
-            border-radius: 12px;
+        .card-headings { min-width: 0; flex: 1; }
+        .card-kicker {
+            font-size: 10px;
             font-weight: 800;
-            font-size: 14px;
-            text-align: center;
-            transition: transform 0.1s, filter 0.12s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--roc-slate);
+            line-height: 1.2;
         }
-        .btn-play:active, .btn-dl:active { transform: scale(0.96); }
-        .btn-play { background: var(--roc-red); color: #ffffff; }
-        .btn-play.white { background: #ffffff; color: var(--roc-red-dark); }
-        .btn-play.dark { background: var(--roc-ink); color: #ffffff; }
-        .btn-dl {
-            background: rgba(255,255,255,0.92);
+        .card-title {
+            margin: 1px 0 0;
+            min-width: 0;
+            font-size: 14.5px;
+            font-weight: 900;
             color: var(--roc-ink);
+            line-height: 1.22;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        .card-desc {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--roc-slate);
+            line-height: 1.38;
+            flex: 1;
+        }
+
+        /* Per-Card Live Status Pills */
+        .card-status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+            min-height: 22px;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+        .status-pill.is-unplayed { background: #e6ecf2; color: var(--roc-slate); }
+        .status-pill.is-score    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .status-pill.is-level    { background: #f0fdf4; color: var(--ok); border: 1px solid #bbf7d0; }
+        .status-pill.is-boss     { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+
+        /* Card Action Buttons */
+        .card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 2px;
+        }
+        .play-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 34px;
+            gap: 5px;
+        }
+        .btn-play {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 13px;
+            text-align: center;
+            background: var(--roc-ink);
+            color: #ffffff;
+            transition: transform 0.1s ease, filter 0.12s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-play.red {
+            background-color: var(--roc-red-dark);
+            background-image: linear-gradient(135deg, var(--roc-red) 0%, var(--roc-red-dark) 100%);
+        }
+        .btn-play.blue {
+            background-color: var(--info-blue);
+        }
+        .btn-play:hover { filter: brightness(1.07); }
+        .btn-play:active, .btn-newtab:active, .btn-card-sec:active { transform: scale(0.97); }
+
+        .btn-newtab {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--roc-ink);
+            font-size: 14px;
+            font-weight: 900;
+            transition: border-color 0.12s ease, background 0.12s ease;
+        }
+        .btn-newtab:hover {
+            border-color: var(--roc-ink);
+            background: #f8fafc;
+        }
+
+        .sec-actions-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 5px;
+            min-width: 0;
+        }
+        .btn-card-sec {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-decoration: none;
+            padding: 5px 7px;
+            border-radius: 8px;
             border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--roc-ink);
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: border-color 0.12s ease, background 0.12s ease;
+        }
+        .btn-card-sec:hover {
+            border-color: var(--roc-ink);
+            background: #f8fafc;
+        }
+
+        .footer-note {
+            margin: 8px 0 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--roc-slate);
+            font-weight: 600;
+        }
+
+        /* Modals (Kassapaspoort Overzicht & Canvas LMS Docentenhub) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            background: rgba(26, 33, 43, 0.62);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .modal-panel {
+            width: 100%;
+            max-width: 780px;
+            max-height: calc(100vh - 24px);
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 18px;
+            border: 1.5px solid var(--roc-border);
+            box-shadow: 0 24px 54px -12px rgba(15, 23, 42, 0.38);
+            padding: 18px 20px;
+            text-align: left;
+            color: var(--roc-ink);
+        }
+        .modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #e6ebf1;
+        }
+        .modal-head-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .passport-modal-logo {
+            height: 42px;
+            width: auto;
+            border-radius: 8px;
+            border: 1px solid var(--roc-border);
+            background: #ffffff;
+            flex-shrink: 0;
+            display: block;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--roc-ink);
+            line-height: 1.2;
+        }
+        .modal-sub {
+            margin: 2px 0 0;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--roc-slate);
+        }
+        .btn-modal-close {
+            border-radius: 9px;
+            border: 1.5px solid #cbd5e1;
+            background: var(--roc-surface);
+            color: var(--roc-ink);
+            padding: 6px 11px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .btn-modal-close:hover { border-color: var(--roc-ink); }
+
+        /* Kassapaspoort Modal Specifics */
+        .passport-summary-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 14px;
+            background: var(--roc-surface);
+            border: 1px solid var(--roc-border);
+            border-radius: 12px;
+            padding: 10px 13px;
+            margin-bottom: 12px;
+        }
+        .passport-modal-student {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .passport-modal-student label {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--roc-slate);
+        }
+        .passport-modal-name {
+            padding: 6px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--roc-ink);
+            font-size: 13.5px;
+            font-weight: 800;
+            width: 190px;
+            max-width: 100%;
+        }
+        .passport-modal-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .pm-chip {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid var(--roc-border);
+            color: var(--roc-ink);
+        }
+        .passport-table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--roc-border);
+            border-radius: 12px;
+        }
+        .passport-table {
+            width: 100%;
+            border-collapse: collapse;
             font-size: 12.5px;
         }
-        .footer-note {
-            margin-top: 22px;
+        .passport-table th,
+        .passport-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e6ebf1;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .passport-table th {
+            background: var(--roc-surface);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--roc-slate);
+        }
+        .passport-table tbody tr:last-child td { border-bottom: none; }
+        .col-num { width: 32px; font-weight: 900; color: var(--roc-slate); }
+        .col-title-flex {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .row-icon { font-size: 16px; }
+        .row-game-name { font-weight: 800; color: var(--roc-ink); }
+        .row-cat { font-size: 11px; font-weight: 600; color: var(--roc-slate); }
+        .tbl-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .tbl-badge.ok    { background: #f0fdf4; color: var(--ok); border: 1px solid #bbf7d0; }
+        .tbl-badge.gold  { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+        .tbl-badge.muted { background: #eef2f6; color: var(--roc-slate); }
+
+        .passport-print-notice {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            color: var(--roc-ink);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .passport-print-notice a {
+            color: #1d4ed8;
+            font-weight: 800;
+        }
+        .modal-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .btn-print {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 10px;
+            border: none;
+            background-color: var(--roc-red-dark);
+            background-image: linear-gradient(135deg, var(--roc-red) 0%, var(--roc-red-dark) 100%);
+            color: #ffffff;
             font-size: 13px;
-            color: var(--roc-soft);
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .print-only-signoff { display: none; }
+
+        /* Teacher Canvas LMS Embed Modal Specifics */
+        .embed-controls-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .field-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--roc-slate);
+        }
+        .field-select {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--roc-ink);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .field-select:disabled {
+            background: #f1f5f9;
+            color: var(--roc-slate);
+            cursor: not-allowed;
+        }
+        .field-hint {
+            font-size: 11px;
             font-weight: 600;
+            color: var(--roc-slate);
+        }
+        .embed-fmt-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 9px;
+        }
+        .fmt-btn {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1.5px solid var(--roc-border);
+            background: var(--roc-surface);
+            color: var(--roc-slate);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .fmt-btn[aria-pressed="true"] {
+            background: var(--roc-ink);
+            border-color: var(--roc-ink);
+            color: #ffffff;
+        }
+        .embed-textarea {
+            width: 100%;
+            height: 92px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--roc-ink);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11.5px;
+            line-height: 1.4;
+            resize: vertical;
+        }
+        .embed-copy-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin: 9px 0 11px;
+        }
+        .btn-copy-embed {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: none;
+            background-color: var(--roc-red-dark);
+            background-image: linear-gradient(135deg, var(--roc-red) 0%, var(--roc-red-dark) 100%);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.14s ease;
+        }
+        .btn-copy-embed.is-copied {
+            background-color: var(--ok);
+            background-image: none;
+        }
+        .embed-copy-status {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--ok);
+        }
+        .embed-steps-card {
+            background: var(--roc-surface);
+            border: 1px solid var(--roc-border);
+            border-radius: 11px;
+            padding: 9px 13px;
+            font-size: 12px;
+            color: var(--roc-ink);
+        }
+        .embed-steps-title {
+            font-weight: 900;
+            margin: 0 0 4px;
+            font-size: 12.5px;
+        }
+        .embed-steps-card ol {
+            margin: 0;
+            padding-left: 18px;
+            line-height: 1.45;
+        }
+
+        /* Width Breakpoint 1: Medium Canvas Iframe & Compact Desktop (820px - 1120px) */
+        @media (max-width: 1120px) and (min-width: 820px) {
+            body { padding-left: 10px; padding-right: 10px; }
+            .portal { padding: 14px 12px 12px; }
+            .cards-grid { gap: 7px; }
+            .game-card { padding: 9px 8px; }
+            .card-title { font-size: 13px; }
+            .card-desc { font-size: 11.5px; }
+            .play-row { grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; }
+            .btn-play { padding: 6px 6px; font-size: 11px; border-radius: 8px; }
+            .btn-newtab { font-size: 12.5px; border-radius: 8px; }
+            .sec-actions-row { gap: 4px; }
+            .btn-card-sec { padding: 4px 5px; font-size: 10px; gap: 2px; letter-spacing: -0.01em; }
+        }
+
+        /* Width Breakpoint 2: Narrow Laptop / Tablet Portrait (561px - 819px, e.g. 720x760) */
+        @media (max-width: 819px) {
+            .grid-deel1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-deel2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-deel2 .game-card:nth-child(3) { grid-column: 1 / -1; }
+            .grid-deel2[data-visible-count="1"] { grid-template-columns: minmax(0, 1fr); }
+            .embed-controls-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        /* Width Breakpoint 3: Mobile Portrait (<= 560px, e.g. 390x844) */
+        @media (max-width: 560px) {
+            body { padding: 8px; }
+            .portal { padding: 12px; border-radius: 16px; }
+            .grid-deel1,
+            .grid-deel2,
+            .grid-deel2[data-visible-count="2"],
+            .grid-deel2[data-visible-count="1"] {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .grid-deel2 .game-card:nth-child(3) { grid-column: auto; }
+            .header-actions { width: 100%; }
+            .header-actions .btn-hdr-primary { flex: 1; justify-content: center; min-width: 0; }
+            .roc-logo { height: 42px; }
+            .passport-bar { padding: 8px 10px; }
+            .passport-left { width: 100%; }
+            .passport-rank-chip { white-space: normal; line-height: 1.25; }
+            .passport-name-group { flex: 1 1 180px; }
+            .passport-name-input { flex: 1 1 120px; width: auto; }
+        }
+
+        /* Height Breakpoint: Compact Canvas LMS Iframe Mode (<= 820px, covers 860x800, 860x780, 720x760) */
+        @media (max-height: 820px) {
+            body { padding: 5px 10px; border-top-width: 4px; }
+            .portal { padding: 8px 12px 7px; border-radius: 16px; }
+            .portal-header { padding-bottom: 5px; margin-bottom: 5px; gap: 8px; }
+            .roc-logo { height: 35px; }
+            .eyebrow { font-size: 10px; }
+            h1 { font-size: clamp(17px, 2.1vw, 21px); margin: 0; }
+            .sub { display: none; }
+            .btn-hdr { padding: 5px 10px; font-size: 12px; }
+            .btn-icon { width: 32px; height: 32px; font-size: 15px; }
+            .passport-bar { padding: 5px 10px; margin-bottom: 5px; border-radius: 11px; gap: 5px 10px; }
+            .passport-rank-chip { display: none; }
+            .passport-title-wrap { font-size: 12px; }
+            .passport-name-label { font-size: 11px; }
+            .passport-name-input { width: 118px; padding: 3px 7px; font-size: 11.5px; }
+            .pp-stat { font-size: 11.5px; }
+            .passport-track { width: 68px; height: 7px; }
+            .passport-pct { font-size: 11px; }
+            .btn-pp { padding: 4px 9px; font-size: 11.5px; }
+            .filter-bar { margin-bottom: 5px; gap: 5px; }
+            .filter-pill { padding: 4px 10px; font-size: 11.5px; }
+            .path-section { margin-bottom: 6px; }
+            .sec-head { margin-bottom: 4px; }
+            .sec-title { font-size: 13px; }
+            .sec-sub { font-size: 11px; }
+            .cards-grid { gap: 6px; }
+            .game-card { padding: 7px 8px; gap: 3px; border-radius: 12px; }
+            .card-icon { width: 26px; height: 26px; font-size: 14px; border-radius: 7px; }
+            .card-kicker { font-size: 9px; }
+            .card-title { font-size: 12.5px; line-height: 1.15; }
+            .card-desc {
+                font-size: 11px;
+                line-height: 1.22;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .card-status-row { min-height: 18px; gap: 3px; }
+            .status-pill { font-size: 9.5px; padding: 1px 5px; }
+            .play-row { grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; }
+            .btn-play { padding: 5px 6px; font-size: 11px; border-radius: 8px; }
+            .btn-newtab { border-radius: 8px; font-size: 12px; }
+            .sec-actions-row { gap: 4px; }
+            .btn-card-sec { padding: 3px 5px; font-size: 10px; gap: 2px; letter-spacing: -0.01em; border-radius: 7px; }
+            .footer-note { margin-top: 3px; font-size: 10.5px; }
+            .modal-panel { padding: 13px 15px; }
+            .embed-textarea { height: 72px; }
+        }
+
+        /* Crisp Single-Page A4 Kassapaspoort Print Stylesheet */
+        @media print {
+            @page { size: A4 portrait; margin: 12mm; }
+            html, body {
+                background: #ffffff !important;
+                border-top: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                min-height: 0 !important;
+                display: block !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            body.passport-modal-open .portal,
+            .no-print {
+                display: none !important;
+            }
+            body.passport-modal-open #passport-modal-backdrop {
+                display: block !important;
+                position: static !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            body.passport-modal-open #passport-modal {
+                position: static !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+                border: 2px solid #36404D !important;
+                border-radius: 12px !important;
+                padding: 18px !important;
+            }
+            #passport-modal-name-input {
+                border: none !important;
+                padding: 0 !important;
+                font-weight: 900 !important;
+                font-size: 15px !important;
+            }
+            .print-only-signoff {
+                display: flex !important;
+                justify-content: space-between;
+                gap: 24px;
+                margin-top: 18px;
+                padding-top: 12px;
+                border-top: 1px dashed #94a3b8;
+                font-size: 12.5px;
+                font-weight: 700;
+                color: #36404D;
+            }
         }
     </style>
 </head>
 <body>
     <main class="portal">
-        <img src="assets/logo-rocva.svg" alt="ROC van Amsterdam" class="roc-logo">
-        <div class="eyebrow">ROC van Amsterdam · Retail &amp; Ondernemerschap</div>
-        <h1>Retail &amp; Kassa Games PRO</h1>
-        <p class="sub">6 zelfstandige HTML-games in ROC van Amsterdam huisstijl — direct te spelen in Canvas LMS, op het smartboard (touch) of op mobiel, tablet en laptop.</p>
-
-        <!-- 2 Hoofdgames: Winkel Rush & Winkelpraktijk Simulator -->
-        <div class="hero-row">
-            <article class="hero-card rush">
-                <span class="badge">⚡ Nieuw · Top-View Actiegame</span>
-                <h2 class="hero-title">6. Winkel Rush PRO – Run de Winkel!</h2>
-                <p class="hero-desc">Hectische top-view mobile-game! Jij staat alleen in de winkel: tik om te rennen, neem leveringen aan, vul schappen, geef advies, dweil vlekken, stop winkeldieven en reken razendsnel af voor fooi &amp; Rush-bonussen!</p>
-                <div class="btn-row">
-                    <a class="btn-play white" href="winkelrush.html">▶ Speel Winkel Rush PRO</a>
-                    <a class="btn-dl" href="winkelrush.html" download="winkelrush.html">⬇️ Download losse HTML</a>
+        <!-- Zone A: Compact ROCvA Header & Utility Controls -->
+        <header class="portal-header">
+            <div class="brand-row">
+                <img id="portal-logo" src="data:image/svg+xml;base64,PHN2ZwogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIKICB3aWR0aD0iMzQwIiBoZWlnaHQ9IjE3MCIgdmlld0JveD0iMCAwIDM0MC4xNiAxNzAuMDgiCj4KICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTcwLjA4IiBoZWlnaHQ9IjE3MC4wOCIgZmlsbD0iI0ZGRiIgLz4KICA8cmVjdCB4PSIxNzAuMDgiIHk9IjAiIHdpZHRoPSIxNzAuMDgiIGhlaWdodD0iMTcwLjA4IiBmaWxsPSIjRUQxQTNCIiAvPgogIDxnIGZpbGw9IiNGRkYiPgogICAgPHBhdGgKICAgICAgZD0iTTIwNS44NCw0OC40NWgzLjE5djIuMDJoLjA2Yy45OC0xLjYyLDIuNzQtMi4zNSw0LjYyLTIuMzUsNC4xNCwwLDYuNjMsMy4wOCw2LjYzLDcuMDZzLTIuNjYsNy4wNi02LjQ5LDcuMDZjLTIuNTIsMC0zLjg2LTEuMTgtNC41Ni0yLjA0aC0uMDh2OC4wOWgtMy4zNnYtMTkuODJaTTIxMy4wNCw1MS4xNGMtMi40NiwwLTMuOTUsMS45My0zLjk1LDQuMDNzMS40OCw0LjAzLDMuOTUsNC4wMywzLjk1LTEuOTMsMy45NS00LjAzLTEuNDgtNC4wMy0zLjk1LTQuMDNaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0yMzAuNDUsNDguMTFjNC4wNiwwLDcuMywyLjgzLDcuMyw3LjA2cy0zLjI1LDcuMDYtNy4zLDcuMDYtNy4zLTIuODMtNy4zLTcuMDYsMy4yNS03LjA2LDcuMy03LjA2Wk0yMzAuNDUsNTkuMmMyLjQ2LDAsMy45NS0xLjkzLDMuOTUtNC4wM3MtMS40OC00LjAzLTMuOTUtNC4wMy0zLjk1LDEuOTMtMy45NSw0LjAzLDEuNDgsNC4wMywzLjk1LDQuMDNaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0yNTEuNzIsNTkuODdoLS4wNWMtLjk4LDEuNjItMi43NCwyLjM1LTQuNjIsMi4zNS00LjE0LDAtNi42My0zLjA4LTYuNjMtNy4wNnMyLjY2LTcuMDYsNi40OS03LjA2YzIuNTIsMCwzLjg2LDEuMTgsNC41NiwyLjA0aC4wOHYtOS40NGgzLjM2djIxLjE3aC0zLjE5di0yLjAyWk0yNDcuNzIsNTkuMmMyLjQ2LDAsMy45NS0xLjkzLDMuOTUtNC4wM3MtMS40OC00LjAzLTMuOTUtNC4wMy0zLjk1LDEuOTMtMy45NSw0LjAzLDEuNDgsNC4wMywzLjk1LDQuMDNaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0yNjEuMDgsNDEuODdjMS4yMywwLDIuMTguODcsMi4xOCwyLjAycy0uOTUsMi4wMi0yLjE4LDIuMDItMi4xMy0uOTUtMi4xMy0yLjAyLjktMi4wMiwyLjEzLTIuMDJaTTI1OS40Miw0OC40NWgzLjM2djEzLjQ0aC0zLjM2di0xMy40NFoiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTI3OS4xNiw2MS44OWgtMy4xOXYtMi4xNmgtLjA1Yy0uNjIsMS4zNC0xLjg3LDIuNDktNC4xMiwyLjQ5LTMuNjEsMC00LjktMi41NS00LjktNS4yOXYtOC40OGgzLjM2djYuOGMwLDEuNDguMTEsMy45NSwyLjQ2LDMuOTUsMi4yMSwwLDMuMDgtMS42MiwzLjA4LTMuNDJ2LTcuMzRoMy4zNnYxMy40NFoiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTI4My4yOSw0OC40NWgzLjE5djIuMWguMDVjLjU5LTEuMjYsMS44Ny0yLjQ0LDQuMTItMi40NCwyLjA3LDAsMy41LjgxLDQuMiwyLjQ5Ljk4LTEuNzEsMi40MS0yLjQ5LDQuNDItMi40OSwzLjU4LDAsNC44NCwyLjU1LDQuODQsNS43N3Y4LjAxaC0zLjM2di03LjYyYzAtMS42OC0uNS0zLjE0LTIuNDktMy4xNC0yLjEsMC0yLjg4LDEuNzQtMi44OCwzLjQ3djcuMjhoLTMuMzZ2LTguMDFjMC0xLjY1LS42Ny0yLjc0LTIuMjktMi43NC0yLjIxLDAtMy4wOCwxLjYyLTMuMDgsMy40MnY3LjM0aC0zLjM2di0xMy40NFoiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTIyNS4wMiw3OC40NWgzLjY3bDMuNTgsOS40MWguMDZsMy42MS05LjQxaDMuNDRsLTUuMjksMTMuNDRoLTMuNThsLTUuNDktMTMuNDRaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0yNDcuOTEsNzguMTFjNC4wNiwwLDcuMywyLjgzLDcuMyw3LjA2cy0zLjI1LDcuMDYtNy4zLDcuMDYtNy4zLTIuODMtNy4zLTcuMDYsMy4yNS03LjA2LDcuMy03LjA2Wk0yNDcuOTEsODkuMjFjMi40NiwwLDMuOTUtMS45MywzLjk1LTQuMDRzLTEuNDgtNC4wMy0zLjk1LTQuMDMtMy45NSwxLjkzLTMuOTUsNC4wMywxLjQ4LDQuMDQsMy45NSw0LjA0WiIKICAgIC8+CiAgICA8cGF0aAogICAgICBkPSJNMjY1LjI2LDc4LjExYzQuMDYsMCw3LjMsMi44Myw3LjMsNy4wNnMtMy4yNSw3LjA2LTcuMyw3LjA2LTcuMy0yLjgzLTcuMy03LjA2LDMuMjUtNy4wNiw3LjMtNy4wNlpNMjY1LjI2LDg5LjIxYzIuNDYsMCwzLjk1LTEuOTMsMy45NS00LjA0cy0xLjQ4LTQuMDMtMy45NS00LjAzLTMuOTUsMS45My0zLjk1LDQuMDMsMS40OCw0LjA0LDMuOTUsNC4wNFoiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTI3NS45LDc4LjQ1aDMuMzZ2Mi4xM2guMDZjLjczLTEuNTQsMi4yMS0yLjQ2LDMuOTctMi40Ni40MiwwLC44MS4wOCwxLjIuMnYzLjI1Yy0uNTYtLjE0LTEuMDktLjI1LTEuNjItLjI1LTMuMTYsMC0zLjYxLDIuNjYtMy42MSwzLjM5djcuMmgtMy4zNnYtMTMuNDRaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0yMTYuMSwxMTEuMzF2LTIuODZoMi43N3YtMy44OWgzLjM2djMuODloMy42OXYyLjg2aC0zLjY5djUuODhjMCwxLjM0LjM5LDIuMTksMS44NywyLjE5LjU5LDAsMS40LS4xMSwxLjgyLS40MnYyLjgzYy0uNy4zNC0xLjg3LjQ1LTIuNjYuNDUtMy41NSwwLTQuMzktMS42LTQuMzktNC43NnYtNi4xNmgtMi43N1oiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTIzOC4yNywxMjAuMDVoLS4wOGMtLjk1LDEuNTEtMi41MiwyLjE4LTQuMzEsMi4xOC0yLjQ5LDAtNC45LTEuMzctNC45LTQuMDMsMC00LjM3LDUuMDktNC42OCw4LjQ1LTQuNjhoLjg0di0uMzZjMC0xLjY1LTEuMjktMi41Mi0zLjA4LTIuNTItMS40LDAtMi42OS41Ni0zLjU4LDEuNGwtMS43Ni0xLjc3YzEuNDgtMS41MSwzLjU4LTIuMTYsNS43MS0yLjE2LDUuNzQsMCw1Ljc0LDQuMTQsNS43NCw2LjA1djcuNzNoLTMuMDJ2LTEuODVaTTIzOC4wNywxMTUuODhoLS43Yy0xLjg1LDAtNS4wNC4xNC01LjA0LDIuMDcsMCwxLjIzLDEuMjYsMS43NywyLjM1LDEuNzcsMi4yOSwwLDMuMzgtMS4yMSwzLjM4LTMuMDh2LS43NloiCiAgICAvPgogICAgPHBhdGggZD0iTTI0NS4yNywxMDAuNzNoMy4zNnYyMS4xN2gtMy4zNnYtMjEuMTdaIiAvPgogICAgPHBhdGgKICAgICAgZD0iTTI1NS4zNCwxMTYuMzVjLjIyLDEuOTksMS43MywzLjE5LDMuNjEsMy4xOSwxLjY4LDAsMi43Ny0uNzksMy42MS0xLjgybDIuNDEsMS44MmMtMS41NywxLjkzLTMuNTUsMi42OS01LjY4LDIuNjktNC4wNiwwLTcuMy0yLjgzLTcuMy03LjA2czMuMjUtNy4wNiw3LjMtNy4wNmMzLjc1LDAsNi4zLDIuNjMsNi4zLDcuMzF2LjkyaC0xMC4yNFpNMjYyLjIzLDExMy44M2MtLjAzLTEuOTYtMS4zMi0zLjE5LTMuNDEtMy4xOS0xLjk5LDAtMy4yMiwxLjI2LTMuNDcsMy4xOWg2Ljg4WiIKICAgIC8+CiAgICA8cGF0aAogICAgICBkPSJNMjY5LDEwOC40NWgzLjE5djIuMTVoLjA2Yy42Mi0xLjM0LDEuODctMi40OSw0LjExLTIuNDksMy42MSwwLDQuOSwyLjU1LDQuOSw1LjI5djguNDhoLTMuMzZ2LTYuOGMwLTEuNDgtLjExLTMuOTUtMi40Ni0zLjk1LTIuMjEsMC0zLjA4LDEuNjItMy4wOCwzLjQydjcuMzRoLTMuMzZ2LTEzLjQ0WiIKICAgIC8+CiAgICA8cGF0aAogICAgICBkPSJNMjgzLjUsMTExLjMxdi0yLjg2aDIuNzd2LTMuODloMy4zNnYzLjg5aDMuNjl2Mi44NmgtMy42OXY1Ljg4YzAsMS4zNC4zOSwyLjE5LDEuODcsMi4xOS41OSwwLDEuNC0uMTEsMS44Mi0uNDJ2Mi44M2MtLjcuMzQtMS44Ny40NS0yLjY2LjQ1LTMuNTUsMC00LjM5LTEuNi00LjM5LTQuNzZ2LTYuMTZoLTIuNzdaIgogICAgLz4KICA8L2c+CiAgPGcgZmlsbD0iI0VEMUEzQiI+CiAgICA8cGF0aAogICAgICBkPSJNMjcuODQsMTA4Ljc4aDIuMWwyLjA1LDUuMzhoLjAzbDIuMDYtNS4zOGgxLjk3bC0zLjAzLDcuNjhoLTIuMDVsLTMuMTQtNy42OFoiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTQyLjA0LDExNS40aC0uMDVjLS41NC44Ni0xLjQ0LDEuMjUtMi40NiwxLjI1LTEuNDIsMC0yLjgtLjc4LTIuOC0yLjMxLDAtMi41LDIuOTEtMi42Nyw0LjgzLTIuNjdoLjQ4di0uMjFjMC0uOTQtLjc0LTEuNDQtMS43Ni0xLjQ0LS44LDAtMS41NC4zMi0yLjA1LjhsLTEuMDEtMS4wMWMuODUtLjg2LDIuMDUtMS4yMywzLjI3LTEuMjMsMy4yOCwwLDMuMjgsMi4zNywzLjI4LDMuNDZ2NC40MmgtMS43M3YtMS4wNlpNNDEuOTMsMTEzLjAyaC0uNGMtMS4wNiwwLTIuODguMDgtMi44OCwxLjE4LDAsLjcuNzIsMS4wMSwxLjM0LDEuMDEsMS4zMSwwLDEuOTQtLjY5LDEuOTQtMS43NnYtLjQzWiIKICAgIC8+CiAgICA8cGF0aAogICAgICBkPSJNNDYuMTYsMTA4Ljc4aDEuODJ2MS4yM2guMDNjLjM1LS43NywxLjA3LTEuNDIsMi4zNS0xLjQyLDIuMDYsMCwyLjgsMS40NiwyLjgsMy4wM3Y0Ljg1aC0xLjkydi0zLjg5YzAtLjg1LS4wNi0yLjI2LTEuNDEtMi4yNi0xLjI2LDAtMS43Ni45My0xLjc2LDEuOTV2NC4xOWgtMS45MnYtNy42OFoiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTY0LjEyLDExNS40aC0uMDVjLS41NC44Ni0xLjQ0LDEuMjUtMi40NiwxLjI1LTEuNDIsMC0yLjgtLjc4LTIuOC0yLjMxLDAtMi41LDIuOTEtMi42Nyw0LjgzLTIuNjdoLjQ4di0uMjFjMC0uOTQtLjc0LTEuNDQtMS43Ni0xLjQ0LS44LDAtMS41NC4zMi0yLjA1LjhsLTEuMDEtMS4wMWMuODUtLjg2LDIuMDUtMS4yMywzLjI3LTEuMjMsMy4yOCwwLDMuMjgsMi4zNywzLjI4LDMuNDZ2NC40MmgtMS43M3YtMS4wNlpNNjQuMDEsMTEzLjAyaC0uNGMtMS4wNiwwLTIuODguMDgtMi44OCwxLjE4LDAsLjcuNzIsMS4wMSwxLjM0LDEuMDEsMS4zMSwwLDEuOTQtLjY5LDEuOTQtMS43NnYtLjQzWiIKICAgIC8+CiAgICA8cGF0aAogICAgICBkPSJNNjguMjEsMTA4Ljc4aDEuODJ2MS4yaC4wM2MuMzQtLjcyLDEuMDctMS4zOSwyLjM1LTEuMzksMS4xOCwwLDIsLjQ2LDIuNCwxLjQyLjU2LS45OCwxLjM4LTEuNDIsMi41My0xLjQyLDIuMDUsMCwyLjc3LDEuNDYsMi43NywzLjN2NC41OGgtMS45MnYtNC4zNWMwLS45Ni0uMjktMS43OS0xLjQyLTEuNzktMS4yLDAtMS42NS45OS0xLjY1LDEuOTh2NC4xNmgtMS45MnYtNC41OGMwLS45NC0uMzgtMS41Ny0xLjMxLTEuNTctMS4yNiwwLTEuNzYuOTMtMS43NiwxLjk1djQuMTloLTEuOTJ2LTcuNjhaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik04Ni41MiwxMTAuOWMtLjM3LS41MS0uODUtLjc4LTEuNS0uNzgtLjUxLDAtMS4xMi4yNC0xLjEyLjgyLDAsMS4zOCw0LjE1LjI2LDQuMTUsMy4yNSwwLDEuODItMS43NCwyLjQ2LTMuMzEsMi40Ni0xLjE4LDAtMi4yMS0uMy0yLjk5LTEuMThsMS4yOC0xLjJjLjUuNTQsMS4wMS45NSwxLjgyLjk1LjU2LDAsMS4yOC0uMjcsMS4yOC0uODgsMC0xLjU4LTQuMTUtLjM0LTQuMTUtMy4yNywwLTEuNzEsMS41NC0yLjQ4LDMuMDktMi40OCwxLjAyLDAsMi4xMS4zMiwyLjc0LDEuMTdsLTEuMjgsMS4xNVoiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTg4Ljk3LDExMC40MXYtMS42M2gxLjU4di0yLjIyaDEuOTJ2Mi4yMmgyLjExdjEuNjNoLTIuMTF2My4zNmMwLC43Ny4yMiwxLjI1LDEuMDcsMS4yNS4zNCwwLC44LS4wNiwxLjA0LS4yNHYxLjYyYy0uNC4xOS0xLjA3LjI2LTEuNTIuMjYtMi4wMywwLTIuNTEtLjkxLTIuNTEtMi43MnYtMy41MmgtMS41OFoiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTk3Ljc0LDExMy4yOWMuMTMsMS4xNC45OSwxLjgyLDIuMDYsMS44Mi45NiwwLDEuNTgtLjQ1LDIuMDYtMS4wNGwxLjM4LDEuMDRjLS45LDEuMS0yLjAzLDEuNTQtMy4yNSwxLjU0LTIuMzIsMC00LjE4LTEuNjItNC4xOC00LjAzczEuODYtNC4wMyw0LjE4LTQuMDNjMi4xNCwwLDMuNiwxLjUsMy42LDQuMTh2LjUzaC01Ljg2Wk0xMDEuNjgsMTExLjg1Yy0uMDItMS4xMi0uNzUtMS44My0xLjk1LTEuODMtMS4xNCwwLTEuODQuNzItMS45OCwxLjgzaDMuOTRaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0xMDUuNTMsMTA4Ljc4aDEuOTJ2MS4yMmguMDNjLjQyLS44OCwxLjI2LTEuNDEsMi4yNy0xLjQxLjI0LDAsLjQ2LjA1LjY5LjExdjEuODZjLS4zMi0uMDgtLjYyLS4xNC0uOTMtLjE0LTEuODEsMC0yLjA2LDEuNTItMi4wNiwxLjk0djQuMTFoLTEuOTJ2LTcuNjhaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0xMTcuNjIsMTE1LjMxaC0uMDNjLS41Ni45My0xLjU3LDEuMzQtMi42NCwxLjM0LTIuMzcsMC0zLjc5LTEuNzYtMy43OS00LjAzczEuNTItNC4wMywzLjcxLTQuMDNjMS40NCwwLDIuMjEuNjcsMi42MSwxLjE3aC4wNXYtNS4zOWgxLjkydjEyLjFoLTEuODJ2LTEuMTVaTTExNS4zMywxMTQuOTJjMS40MSwwLDIuMjYtMS4xLDIuMjYtMi4zcy0uODUtMi4zLTIuMjYtMi4zLTIuMjYsMS4xLTIuMjYsMi4zLjg1LDIuMywyLjI2LDIuM1oiCiAgICAvPgogICAgPHBhdGgKICAgICAgZD0iTTEyNi41NSwxMTUuNGgtLjA1Yy0uNTQuODYtMS40NCwxLjI1LTIuNDYsMS4yNS0xLjQyLDAtMi44LS43OC0yLjgtMi4zMSwwLTIuNSwyLjkxLTIuNjcsNC44My0yLjY3aC40OHYtLjIxYzAtLjk0LS43NC0xLjQ0LTEuNzYtMS40NC0uOCwwLTEuNTQuMzItMi4wNS44bC0xLjAxLTEuMDFjLjg1LS44NiwyLjA1LTEuMjMsMy4yNy0xLjIzLDMuMjgsMCwzLjI4LDIuMzcsMy4yOCwzLjQ2djQuNDJoLTEuNzN2LTEuMDZaTTEyNi40MywxMTMuMDJoLS40Yy0xLjA2LDAtMi44OC4wOC0yLjg4LDEuMTgsMCwuNy43MiwxLjAxLDEuMzQsMS4wMSwxLjMxLDAsMS45NC0uNjksMS45NC0xLjc2di0uNDNaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0xMzAuNDcsMTA4Ljc4aDEuODJ2MS4yaC4wM2MuMzQtLjcyLDEuMDctMS4zOSwyLjM1LTEuMzksMS4xOCwwLDIsLjQ2LDIuNCwxLjQyLjU2LS45OCwxLjM4LTEuNDIsMi41My0xLjQyLDIuMDUsMCwyLjc3LDEuNDYsMi43NywzLjN2NC41OGgtMS45MnYtNC4zNWMwLS45Ni0uMjktMS43OS0xLjQyLTEuNzktMS4yLDAtMS42NS45OS0xLjY1LDEuOTh2NC4xNmgtMS45MnYtNC41OGMwLS45NC0uMzgtMS41Ny0xLjMxLTEuNTctMS4yNiwwLTEuNzYuOTMtMS43NiwxLjk1djQuMTloLTEuOTJ2LTcuNjhaIgogICAgLz4KICAgIDxwYXRoCiAgICAgIGQ9Ik0yNy43NCw1My41MmgxMy44NXY3LjJoLjE4YzIuOTUtNS40NSw2LjgzLTguMzEsMTIuOTItOC4zMSwxLjU3LDAsMy4zMi4wOSw0LjYyLjQ2djEyLjY1Yy0xLjk0LS41Ni0zLjg4LS45My01LjkxLS45My0xMC41MiwwLTExLjgxLDYuMS0xMS44MSwxNS4wNnYxOC43NWgtMTMuODV2LTQ0Ljg5WiIKICAgIC8+CiAgICA8cGF0aAogICAgICBkPSJNMTM1LjQ0LDY4LjAyYy0xLjM4LTEuOTQtMy45Ny0zLjQyLTYuODMtMy40Mi02LjkyLDAtMTEuMDgsNC42Mi0xMS4wOCwxMS4zNnM0LjE1LDExLjM2LDExLjA4LDExLjM2YzMuMDUsMCw1LjI2LTEuNTcsNi44My0zLjQybDkuMTQsOS42MWMtNC4zNCw0LjQzLTEwLjcxLDYtMTUuOTcsNi0xMy44NSwwLTI0LjkyLTkuMjQtMjQuOTItMjMuNTZzMTEuMDctMjMuNTUsMjQuOTItMjMuNTVjNS4yNiwwLDExLjYzLDEuNTcsMTUuOTcsNmwtOS4xNCw5LjYxWiIKICAgIC8+CiAgPC9nPgogIDxpbWFnZQogICAgd2lkdGg9IjExNiIKICAgIGhlaWdodD0iMTE0IgogICAgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAuNDggNDguMDUpIHNjYWxlKC40OCkiCiAgICB4bGluazpocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQUhRQUFBQnhDQU1BQUFBemlYZW1BQUFBR1hSRldIUlRiMlowZDJGeVpRQkJaRzlpWlNCSmJXRm5aVkpsWVdSNWNjbGxQQUFBQU1CUVRGUkY5NjZSK3NleHo4M1IvUHo5OEpWdVZDd2pyYTYyc21wTnluVlcwSTF0dExuR3I0ZHlqVTQzN3RMSEJRSUpqb21TYm14ejFOamc1dVhyenJpdCticWlOQ2NxVTBwTWNrRXhqblJ1clpPSWtaYW5jRkZJbUdaUnZjUFVqVmhFOWFOKzdacUdtcWUzejY2WTYrdnhjSWlaYzNlRHpZUmZMeE1Uc1hsZTJKcUU4dC9SMmVQc3U2T1Y4ZXJyNW9WanBsMUNYR2QyVmxaZEZSSWFOelU3eDhERGczNkc0TjNpSkI0bGZXTmM4dkgyUUVSTjNwNTFaRjVqbzZHbFRUdzZBQUFBYURhREdBQUFBRUIwVWs1VC8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vL0FNSjdzVVFBQUJYd1NVUkJWSGphMUZ1SmVxSkl1RVVDc2lvcXNna2lha1EwQm1WUlhNbjd2OVU5ZjZIcDlIVFNQVDA5Mzl4N3k0N3BHSlBEdjU5VFJiaTMvNFhGL2Y4SDlZS2o5aCtEYm56SGNRSnQ5bCtDQm83b0o1cWlYTFQvRHRSM1JORVJ3eVRSa3VSZkFYMTZlK096N0szL2s3ZG9RSFNjRVA2OUpNbm1Yd0R0V1ZXWHJmM3B5L2NjSGJaaXgwbVNwUDV6VUR2djNsZCtMcCsrOG02UXhIRWN4QkljbkRoL0RIcDl4d1NxZFR0OG5ybHdxekRCdWx3dWsxamIvQm5vb1AwT3lKNnE2LzdUMEliSlpjSU5oOFBXY01ncDhaOWFXcjhidWN4eituUTJYcis3cWdiVFVZRFpHclphK0xqOG9sWi9DYm9uUElBdG5XM29MT21MNVpWL2ZKTlgyKzMyalphdVJ3L1ExbEJSL3N4U3ZnbW9XRzlUSVUzMUpmdkt2aWZ4VFZWTGdtM2ZSbklTeGZHbHhUQmJmd2g2dTdKZ1NvSkFXU0trVzhKY1dpZVd3N2QyeWZOOHlhdGx1eTJ2SnJHcmNhMFdkeEdHaXZ4SG9FWkJLRlU2bVhBVGpvdjFtQ0pjblpsL2paSEtEdzc5UGdHclVjUnhxOVdrTlZ6MXVOWWwraVBRUlUzdXRWSWdEcm5BVDFJSkRxNXN2bTBlM3ZZM3ZqOWc2M0FZbUJla0xqZkJSOFMxSmpQK0QwRG5OV3RGb2h3a0syNGkrNEdRNmdDdHpOTHN2L1hhL2NQcmdCNVlzd2lnVkRPVVM1eko4LzhjdE5jMEl5dElIRW5nVWdDbk15cWIvV2JXUHhpai9tRCtPbjlsUzRrbVEwNkFPMWd1SGZpZm92NGNkSDl2dXFsK1RJUUpjb2xMTGNxc3dyZHZwMEc3UHdEbS9JU1B1YkxpaGhQZ0Vtcm5jRGowZjRiNlUxRER0cHJHc0VVUkluZVJUNExJTXV0cXV1cHBzS2VZem9FOEdIaEtOSlFBaVo0MDdMd2Uxb2ZEVDFCL0JucXk2M3ZiRFlRSmg2SVJoRlNvVUVIVjBTN0svZE5yMlR1d1BPcnpxdXRyWENSSGtZSlU2cnkrVW5JaHpmNEJhRm0vdDEyZklhYnlKSWFaM2NJNFZPMzlhYzVmYXlvYXZyMi8ydDFjNHpqS0pvNDdVWkFINU9MQjc0TmVxMi9qSlJGa0tZVi90OVFVNit1aDJPeFBBL1ZhM0hpK2ZSOTlGV3U4Szg1a29LOER1TGovdTZDZTdoZmRkOWdxbnFTcEVBbGJzYW9xdTNkMGpkZFRmM1MrN2R2bjl3dXJqcHFiYURNa0Z1b0lLWVo4T3Z3ZWFLRHJUdjFoa05yVTBUbThhTmVWZDJ5ZjF2QnFyOGdXSDRZdDNxVUhaT2VKRmRMcEZXVjgraDNRTFg2OStNRzkzYU9qYjJWNnRhNTdwZmw2S3N2bnhhNnl2c2ZNQzc2UDNFSU5EWnI2SGZ5T3BWdmRBYm16MkZCcmxxM3AyNjIwZGNTZSticCtYZk9lVVJYNWgvRk9QUU5yeEFNVWRZc25tUG82ZVByN29Oc3dNZHFlYTJmTGZOa1FocTV0Qm40WUpKcTc2ZkQ5enJydmZUUXd6NWRpVHArN1JkbjBSdXJIVkRsLzIxSlQxM3Q3bzIyTVNxTmFMcXRsbDVCcmQyTmltdHoydkRsNGRRM1QvdUJXQzA3UVJjTHVkdHRrS3JXa1B1WFI2OThBN2IxWmIwWFhjbXozZGh2ZDJtM1ZycXE3aS9PaWN0V2IwV3QzZUpNM3kyditZRTJZQjdvc3k3SHNrSWU3bzVMdlk5d2REb1o3VXcvclg0TytoN0JuRUIrQVhZYjFnUWoyanZ0ZVpwYThhZDRXUlk2UU51OTJkQlFUZFE2SC9hZ0sxTk9wdkltaUdLNStXYWRnZXU4QSt4dlpXYXI3M3NmczlJdXF0b3RyTDdPdC9KeGxqYVdPSlBuVWxBV1owWXJpdkJqeFRTRlp5Uy9iWU5XMXZ1V2l4WnhidG8zcmR5VmhIMTFQTzFyRXVyTmR4ZDRwU3JJdXc5S0pyRFBRYzFFVjd6OXcvUlhvby92a29naDI0TGlCQzNOSGRmZGI3THJJSm0vVDNyaEY5NXoxN3BtMGxOTWtJUGR1RzB0SGl3OFh1U3pLdDdmMTE2QzlSK1FjUFVTUjVxSG1IdDM5dnZvQWlXKzZtNDFwZWxtZTdYYlZuU2ZLQXJHMlZMN3FFbjI5ZUM0KytLYldreURVUXdqWDQyZWdmc011clZDV0pUbEY2MG1PcnV0bTl6SUVjazYxQTB0TjA3aFc1MTIyYkNvWW9Bam9KQlhrdEVtazZ3T1VTazJFRGZDY3Mxd3V4YzBuN21VUnpaMkVMandOMFhzQ29GNEJhVG0rWlZWaUxhTG51WWEzOGR6eitkcXo3YnVwY3NxU0Z6T2VmWmt0bWxoM0NRZUsxVUVGTDhVbExmOUhVTHJBdkpaVFVrR0NKS1c2NkI2UEdKTmliWVVCTFFmWDY3dXVnUkVUaEdIZ08wM2lPWmg1Tk4wYlE3dFZVZGhBWTRpaXBDaHBMSk90REpiL0t5aFBMTUdTaUFkeFhCQTY0SDJocXgzUjJFUkhWbElsRW1MSldWWkFQU1p1a2dTSmNra2NrUkk1QldHSVpTbXNXT2ZLS3d1QWFOeG9HUk5GaUdHQ3ZDWGxpbGN1UDFqcTVzdktDUVRHYytJa25naXlibmhlRFkvSEFxTStzRDhVcld1UE5oYVNpeEpMaWVhSElVeEZZMGhscXpoVDJKZGRnb1J0empZYWNvbTd3ZyttV3l4ZDE3Zk9ENkNsdGF6RVVBYmpJQTdHVFNKWlYyNmJhM2NwcGdJUlM1QnRKWFVzMy9hVEpGWXVsd0RHNm9FQ1c1TklrUFB1YnRjdEtwZ0t2K29oVUlnRXIxejg1RkJJSlZrbTNCOUIzMVN4V2pvb0FDNUprWTFwS2trYnowTlNMMlZZQ3RUZ0tFZGlYZHQrSUYwbUY1S2psMWk3QkdpSFlnYm9ZZ2ZmWWhndW5ZdXB6VllyR1l4cEZSRUxGdENZVWNVd2R2TURxT3RieXhwY0tIQUN4RlZJWlhualh2SGFNazRURFc1YXdWLysyYTRkSFpnVG92SWNQZ2ZYTER0YlZZNGVoWnEydXI2eWJzM1dMUzdha3J4aDFIc2l3VXdDZGJTL2dwcHU2V2FpdjRwalB3VlhqNkkwZFYzL1dPZkxNSW9DbDRoMGF5aDNlNzZ6VlFEWjZrQStUT0pMSEp5TDg3azZuM2RFbHBZMXYrNnMxendDeWZLQXdRb3NwTnV0by8vb1hxUGNHNTRmS3BUQWdoQU5vMG1DWHV2V3RSUnhGS0FKcmx3cE1sL1U0d2tUdndRYUtFbEJ3NmtxbWk3cW1qTnozVEpicllnd2g0b2J0VGlKcUkvajZKK0JRbkQyYjZVM2JLSHNZdlJ3amdPbTRibXVwMUE2Y0NUSVhIc1VPbzZDek9wMFdzaG5BUXpHM1gxcmxKYTMyV3htRzJYWUdhWUtQQlA1a0FhVXk0VHFiRDRCUGQzSzhsQjJPaDBUR2NCRnc0MnJhWjVwbXZ4R0FTS29kTXI1MWlKMFJGbmhWakRVYzVWSVZ1TE43V1k4V2wraGJUYmVNWXdWWEtVV01Sb2NDYlNWQmxUNTh5RitLeUZPekU3TDdLdzdwcm5SRE9xMGZLZFRhcmlHTkVKbUZJWGhvczFFaVJzUm40ZUtFMHp3aExGNm55MzUwWnpCLzNJY3c3MFJ2WVBqSkllMXd5K1l3Mmxjdmh3R0IzTTJuTTFtNWNvNHdsZUFYSGY0bFl6TXhhL1J6dXJZR0tFOVVlWlMxSVJrMVIrYzVvZCtlZTFtV1czWHR1YWl4MHR4b2lqYUNzbW9SQmVKVUpVdjZVcS8zWDhaRERxR09TeG5HODJsT2RicEFMWlRWdGwxQm9jQzg2YnlIbEtLeFJoMTcyeWVucDZBeXF1VlpSK3RIRjNRMTUxQVJ2K1FFVzlKbHRDSVJPZG54QXlvaDVlWC9zYVltWjdySFQyekxEc2xQRzI2NTd6cTJVVTFWc2VEUTF1VWFFZURzbE9RVElDdWViNDAzQ0E1TnRMU1BzNDBielh6YUVaaVpNbC94ZndMNkx4VXdSd0hmQjg2RENObUR6Z1RtZUVaWGkrcjhxcmE5Zm5UNmVscHBrWFVvVmZ4VUZISTBGbm9vdmRqL2xYTHdyZTZkWDMwTkg2MlNSQjlqSis2VzdWL3ludFZsVEhJVXQzMGFxczZlckRZY1AyNnNFREgwTkIzaHllMlRxdmhTb3VpNFVxWm5aNWVlVTEzS290NnZHTlY0TWwxN1dQWWU3UE5iSGE1ZEZ6azlFOHQ1VzhMdzdpcDdkRiszME1WRkVlVXFWOWJqRDBVVnp2UFRnM29Vd2R0RVI3V3ROUFQvQlRRM0VLZmR6QmxpU05ZUG5xS3R2Rk1OSWsxaG1QMzUyUzdiZXozeHQ2N0xXeWJoRXB1Kzc1ZDRCY0NFd3F4cU45Qm56b0srbUFDTytkekx4U2I1VGkrWHVQTlN3dHlBRUdabWEwT28yL0dXL3RyMEhKSzIzeUdiZDJaU0JlcUxMZnd5N29VVUF1dGJ2QUFmVHFaRy9PRU5VYzRuVHNvOVFBeUZhZys2MHdNc3JoZWV3dWovUVZvK3dhcU93YXZQNytMTlNhTi9EQXZ5RkxTUi8ybjA5M2EweE5CbXNmYXNoamtrbjB3bHJKYzFzZWpPOHNZNUc2eDM0OUd4cWo5S2VpWU1HbXZyN3hWYkdlWEhBdzBzWlljbjB4bFYyTHo0M1lEQzh5QjU0dmZGcU5HRFJ1cWJDMXJtdkYxc1RjTVl6U2RqajRGVmFGZXhoQm1RTDEyaThMeTZ5cGZHQ2dGMGJsYzdPcGhQUmlKZlpoRGdmS3E2dEVSUldPZFE0cVdIa1JZc082ZTJ1Mk5FUzNDL1F3VU9tSU03OUpxVjlXQmg0QXdOa2RmaHlybEFnTE5IN3c3bjZxSWZhOHV3cG93cWFHREFtRjRTVnNRZFJCaW1Oc3dXdGc1bWpKVW1NcC9DZ3FkeGpEUlgzTGIwelNhbGxLb0I1TUU5bElHbjVIVTFrTjIyNW5KZXpVQ0tvbjZWazlJenlpeEVtOFpzN1pJbXhTOS9mUG92cVl3NlVmUVBvRzJDUlZ4dmJsZ1Fub2krWlNaRHFaWlhoTW9PSWxkRUI4eTJ2dmJlbzFabElpNjZDU1NwTkFPa3BiRTZIb0JtSEx0MUNMRTVIbG53RUs0Rm9rMGJYOEN5bFB5dHB0Y01tOTdWNi9ocitYU0laV3QxNVZQb0VXMXl6SzdleTFCU2c3ckFXYkJUSGRDWlhPNWNJVHF1aXNNbnhXa1MxMURFSnp0YTQ4U2w5YW9yYXFmeExUMHRCdnRqWmQ4cHpRM3FEN1JkOEl0TkRicGhqUW9XSU93eitCaEN4WENmbzNoODhwM1RFMHJEeDN3Vll3N1VMY1doc0FsT1BxT0RkNElPYmt6UmdzRFBvYWhhbHY5SHJRTityVkVaQ1JOYTBOcWw1aitTRm8vcEcxMCtBdmpXemlDd08vT2l5TEw5aXBmZHNpM0dMVm0yZXAzNXFBbFF4cnFqSEFPNDlCYUZpSzZwNTMxakpHeHdLUFgyL1dNNlhmdTNkUHhSOFg4S0VtYWg2aDZybFA3b1IvS0V3eC94Y2Y0VDdsemxWdUx2TW9XdUt4T3g5TVViYjMyVEg1V3p1ZkRWdFFaZGdnUlQ4UEVGeTF5YjE3WUFMVEowZFJKUC9SOWp1bCthQU1SMHcrZzhLV2tsWjVmQnduNnVBSzRZWlRBQ0ZtSzdJeGF4ZUptbHFaRWJuZEFvRG9kalIrY09oMmFyV0NBREZUeFJlUlJ2dXpXMmRVU2RhcGs2bG5JNXZ3YktLdDc2RkpFemhjbDBFL0pjWDFIaWFIVFpEYXBJd3FxbkE2aEFuUEx1SlhKTnBiQVFaWlc0YTFMalQvTTE4VDdRQUI3RVRqaUtnbHR0RVpxUnFnbmxLOS83eDlrVy8wQVpWMDExK2tRSkt5aEZGTlpjcHp3SWllKzR3dU15TlBPUEJlMWpGNkZ6UEFDQlZjaHk3UXhzSFJuM3FiUHY5SmJnS2ZoVXlUWlRzMDZFdnlLcHJGRkZiQkJ3SGFudTk5QWFlYlhBZ2oxQktRR1drZUtIVDFPRWo4SVdhUlNPa0NMdU03K2ZOdmJsaU9CR0c2bGxBNHVxcTdXd3pqeERoM2E2VzFSN3VxaXhicGdUbHhYcE0xRW5WVEZkdHVBNWcvUXZFQ25GZGxSQTBjblBuR2F4cm9neFhxUVVKQWlGM0dWaDUyc2w1OTc2S3hTR3FHTXdENzFycnNFdlJoN29STWsyMjBRYXNOaFNQMmVUc2tzSklqRDlJUUVLWWIvMUUwVHpScFFOTGpDc2h3bVBlaThyRVY3OVJKVVNpaEpkSWdWdVhUYXNyS0tibVZUdjVkbEtBOWhDR0VuV2phdW53MFhTMndZTlcwMHNPMVFSOXBxRHVVSkZUcFNRQkx2ZFB6aDNoeis5VW1iU0NIcEpPaVl5VVc0Z0xDR0Y4YnM4YlN5cXN3d3psMnlWQllnYkNiSFdvSXFyZTdiQzhzbWJzdnUvVkU0Y29DcmxsT0lSTlNGSk1YTkJPaGFEMHNSVVN1RWQ3WFlCeWl4Nk10Rm1NUXhrblJMeDFsSmdDS0ZEZ1dGZ1JreXlVUmhHMGkrMUd5d0FJTUMyQXkwWnFwbDV4cEFPcFhoMXNGYkV5bG1NeHFQUjhsWWVWMEVjRzNDU2ZBdWxGTXNUeWFYV0VaY3Q4Mk9CUzZzMkZXTk1KTkpXK1BOd1ZaL2JONHd3c0pBRzh4cVorenFNS1EyaXBraCtXRVFTR3d3NWcvM3ZoVklYeXVBUUx3TUorUmtUcEFGa29GeFRCS2F0aXdjc2FvV2oxMXNuNXZZY3VRdksydjVBQ1hVaGpjMHUwdm4vWFI4cldBK1hJdHF4N1FOd3lYYmpMSWVIV2xoVlZZZHhKZEdkSklkNlFYNmVSTHJ5Q1pvZzIwb0ZrQTgzL2Z4bGx4d3RHbEhxM28zOU00ZWdKclRtVlYrZlo2cUwwYmxPRnVXdUQ1eDA0cjl5SWVHYjd3ZFhlL0NjZXhFRzkxQmVWcVR0cGUybDVpV0hHTEc3RWJWM2JJNG9UUzRjNlp1amZKb3hqYitGVDY5V0tEUmoxLzZxaTA2UjdZRkZZUyt5SWlIL1pmUk5rVDNXYSs1aWFBb0hjaVQxdkFDVTQvSjVaSmVKaElBcmtiM2pzcDZVZlc0OTZIQ3kwUTZ5ZEtxenFzcnZMc3dwdXA0M08rUERkY0Y4VDZHdGZYTnp1L29Tci8vK3VEU29KY3c5Uklmdy9CeU9RYVhBQUFGKy9lK04xbFY5KzNSNnN4MkFhMGxzeFQ5ZzBMNlBKcU8rMk8rRDQxaU9QQUNoTW41N2ZvSlIrTDdjN0JLQW1UODByeE1MdUJIOGJIeTQrQytwL2tOTmFjb1U1WG1kdStlU3hicGo2NkZ1anFEZFpLcDQ3R0tOVmFOWTd2TmYwRzJDWlRFNXB6eGFOTUxrQVJTQWliaTN6MTVQbjVBaGNjSnhONHYySzVpdnZ4MmlsTXNubzBSQXgwM3lPMHZRUTlnc3d4MThESWZ6RTk5STNEQ3hMZlA5ZnVKVDE1ZjN6ZFdhUXMvcC9CaEZSODNoZWw5UkxBWjZydTU2bGRhNW9YY1M3NmQ5M20rUDloRHpXZEZRZWNWUlhOSUFKbGRuSXQzeFVIUHUvMStzY2pPM2UvWGVkSHdvcW42c1BWTDBMdWxpT25nQUJwVkxMc3NiZ1dBenRXOTZxKzdhMk5pWTI3VzIrOHorcW9XUDRKYVpQOENaRXhWNzZEanIwQUhnMEZqNnVuMGNyZ3RLb1ozUHU5R3p4bEVoaFpZZE1oRXUzSUZqWDNMS25ibmU0ZW9NUkdENzB6ZDdSYWtKOTVOSFh3RmVocXdIR0kxTStnWHVRRkI4THpMbnArZno3N0N0VG96ZHZOS2tUSHQydDB0ZHNVanA0WVRqQk5KdDdQejR4d242OEZVeEpWTUplQ3Y5ZWtjVWIwWDZvdTZHNDNIaEpvdG5oTmhBaExLdGVxS1lObFJJcHJGQXpLdmFudzdvcEY5dkZLQW9haTcxWFczMnpNdHdkTHBaMHA4OE40ZDVxTVJPb282aGFrN0pZM0QxUXBzV205dTFQbHVRVHRrUjRES1JIUlN2OWozZXIxckx5dXlYVzhQVEJiVXR2clRqWTU1MHgxTzh4ZVZ3cUZPcDg4OWJ6Z0VRVWxiMFZCeWdKcFZIMitLT2k5NjJWNmJKSW9pQ0xFd2tZMmlBSzI1d3Q1c3Q1aVNwZXBmMCtqSFU4VVRrL1NubHliODArblVVNFl0MEs1V0ZBVkQyYkh5OHdpLzhORUg4cXhYRmRZdGpsZWdBQ25ZbFp4UStxRXRBYmJIU3BVdys3ODZ5aVM1TzUrUHA5UCtDeHIyMUpXaWlJWVBCc0FLZEMwdlJ0UG4zZm0rejlyTjl1ZXF5cWJ3NjRSclFYLzR1a1JiTVhTRHdHMXhKdEhFcnYzWDU2ZnovdURsWlF6TWwvNjRQd3Ezc1Z3bjNMb3pKRUhqNTR2cGFMYzczejJNbWltc1JkdE42VjRPTGlXMjZmZ05GYXJhN2NXSSt1NFB2djNxcEJnZGFUeCt3ZUtETU9ZMGFidUNTZ0h1U2wvQVRnSnRNSkV6VmxzMVFxRTFoR2NGUVF2Q3JkNTh6NnIzMmEycFVmN3Zub2tqZFFuVVM2UVVCZG9heWttRVo2bkIzRkZUeUsxc1lSanQ4L25xTy9JazlmMmtPYzdVbDZ5Z3JQeTJNQURJajhkLyt5RCtHZVB3cGIvUllnbDBzOVhwck1JQWdYMUdBVDAvVDlFdGlxcm9qVzVJenR2SWtFVmZTSlhqc0xubm8ySHl1VlczK1ZHYjdPei9mZEJuU3JzZ0JuVWt6TTU2R0VmRFZSdHdZRDlROUx0aVI1anQ2YTJkYkVVcmplbUFnNk5UdWkyek5MZHNWUzBKay8vN3R4eE1uNmN2L0NhQXBnbFMybVltbWFLczJrMFZZZTFZM1dOT0dwbHZkWmMxYmJGeUhOa2FMaG5WTENDZEQ3UzNlZnFObXl1ZVVXT2VRbHNyMjlVclJQZVFTNE9vL3pLblNLTTk3cWJJTlFxWXdmcHdUcWVvNEhSQ3JEZTdsM250am4vL2ZpUUVicW9sRjkwSlFqMGlxU2drU2ZtQ0ltNWdSeWhpdHZaNVU1aDBqRHFNQWw5c1RubXIrdmFQN3J5YXFyU0xGTk5KTDRjeVZBTHo1WDBSMCt1L0hBaDEwUkQzYXFsTEFVaWZXRFVIdkQzdkg5N3VwY1ZLbk1RUzdkSmRsRXZDTjRCOUJxclN2dnNMMk42MUdlbkFxcXBtMTVKdHcxaTlmM3FQV1p5RTZPU0pMNEdlWFRZOGYzZHBuNkxhWjdkc2dHRmFPYnVCcEFIRGc1NnE5KzJGM3dmdDZFR1FRSVlFWVhDWjNia084bGZ0cTBoaUFzZkhqWEFhMUc0RFMrWlc5Ui9jckJna2poL3FrRitYdDN1eGpLY3FtM2dqR0U1QmZhSE5mb2JEckh3NCtJOXVRRjFyZFA3TmppQnBvck4rcEZKUFl2U1JVQSs5d21xMnZSa2tsbVgzeWorOHYvZjFZNTlxMXU1NTk2QWFRRlhkd3FvZWVDQ3B0bkVyLzgxYjR1K1F6OU9QeFBVd1dPenRvbUFVc1NxeXZiRTVIRTcvOG4zNDdiZnBaM2ZlMWRCSWxYWGVreWo2RC8vaXdLMkwvWC8vQngyMy85Ti91dkkvQWd3QTFYYjJSRGsrNUFBQUFBQUFTVVZPUks1Q1lJST0iCiAgLz4KPC9zdmc+Cg==" alt="ROC van Amsterdam" class="roc-logo" width="340" height="170">
+                <div class="brand-copy">
+                    <div class="eyebrow">ROC van Amsterdam · Retail &amp; Ondernemerschap</div>
+                    <h1>Retail &amp; Kassa Games PRO</h1>
+                    <p class="sub">Keuzeportaal voor alle 7 zelfstandige HTML-oefengames — voor Canvas LMS, Smartboard, Chromebook, Tablet &amp; Offline.</p>
                 </div>
-            </article>
+            </div>
+            <div class="header-actions">
+                <button type="button"
+                        id="btn-open-embed-modal"
+                        class="btn-hdr btn-hdr-primary"
+                        data-testid="open-embed-modal"
+                        aria-haspopup="dialog"
+                        aria-controls="embed-modal-backdrop">📋 Canvas Embed &amp; Docent-tools</button>
+                <button type="button"
+                        id="btn-fullscreen"
+                        class="btn-hdr btn-icon"
+                        data-testid="fullscreen-btn"
+                        aria-label="Volledig scherm"
+                        title="Volledig scherm">⛶</button>
+            </div>
+        </header>
 
-            <article class="hero-card sim">
-                <span class="badge">🏪 Alles-in-één Balie-Simulator · 3 Winkels</span>
-                <h2 class="hero-title">5. Winkelpraktijk Simulator PRO</h2>
-                <p class="hero-desc">Sta achter de kassa in de <b>Supermarkt</b>, <b>Kledingwinkel</b> en <b>Snackbar</b>! Help klanten stap voor stap: aanslaan &amp; korting → NIX18 / UV-biljetcheck → contant afronden &amp; wisselgeld → kasopmaak.</p>
-                <div class="btn-row">
-                    <a class="btn-play" href="winkelpraktijk.html">▶ Speel Winkelpraktijk</a>
-                    <a class="btn-dl" href="winkelpraktijk.html" download="winkelpraktijk.html">⬇️ Download losse HTML</a>
-                </div>
-            </article>
+        <!-- Accessible Toast Banner for Sandboxed Fullscreen Fallback -->
+        <div id="portal-toast" class="portal-toast" role="status" aria-live="polite" hidden>
+            <span id="portal-toast-msg"></span>
+            <div class="portal-toast-actions">
+                <a id="portal-toast-link" href="https://meuwsene-rocva.github.io/Kassatrainer/" target="_blank" rel="noopener">↗ Open in nieuw tabblad</a>
+                <button type="button" id="portal-toast-close" class="toast-close" aria-label="Melding sluiten">✕</button>
+            </div>
         </div>
 
-        <!-- 4 Gerichte Vaardigheidstrainers -->
-        <div class="grid">
-            <article class="game-card">
-                <div class="icon-wrap">💶</div>
-                <h2 class="game-title">1. Wisselgeld &amp; Doortellen</h2>
-                <p class="game-desc">Contant afronden op € 0,05, bijgepaste bedragen en cadeaubonnen verrekenen en doortellen vanuit de kassalade.</p>
-                <div class="btn-row">
-                    <a class="btn-play dark" href="wisselgeld.html">▶ Start Wisselgeld</a>
-                    <a class="btn-dl" href="wisselgeld.html" download="wisselgeld.html">⬇️ Download losse HTML</a>
+        <!-- Zone B: Live Student ROCvA Kassapaspoort Strip -->
+        <section id="kassapaspoort-bar" class="passport-bar" data-testid="kassapaspoort-bar" aria-label="ROCvA Kassapaspoort">
+            <div class="passport-left">
+                <span class="passport-title-wrap">🪪 ROCvA Kassapaspoort</span>
+                <span id="passport-rank-badge" class="passport-rank-chip">🌱 Startende Kassamedewerker</span>
+                <div class="passport-name-group">
+                    <label for="passport-name-input" class="passport-name-label">Naam:</label>
+                    <input id="passport-name-input"
+                           class="passport-name-input"
+                           data-testid="passport-name-input"
+                           type="text"
+                           maxlength="24"
+                           autocomplete="off"
+                           placeholder="Jouw naam…"
+                           aria-label="Naam student">
                 </div>
-            </article>
+            </div>
+            <div class="passport-metrics">
+                <span id="passport-played" class="pp-stat" data-testid="passport-played">0 / 7 onderdelen gespeeld</span>
+                <span class="pp-stat-sep" aria-hidden="true">·</span>
+                <span id="passport-bosses" class="pp-stat" data-testid="passport-bosses">0 / 7 Eindbazen verslagen 🏆</span>
+                <div class="passport-progress-wrap">
+                    <div id="passport-progress-bar"
+                         class="passport-track"
+                         data-testid="passport-progress-bar"
+                         role="progressbar"
+                         aria-label="Voortgang onderdelen"
+                         aria-valuemin="0"
+                         aria-valuemax="7"
+                         aria-valuenow="0">
+                        <div id="passport-progress-fill" class="passport-fill"></div>
+                    </div>
+                    <span id="passport-progress-pct" class="passport-pct">0%</span>
+                </div>
+                <button type="button"
+                        id="btn-passport-modal"
+                        class="btn-pp"
+                        data-testid="passport-open-btn"
+                        aria-haspopup="dialog"
+                        aria-controls="passport-modal-backdrop">🪪 Kassapaspoort Overzicht</button>
+            </div>
+        </section>
 
-            <article class="game-card">
-                <div class="icon-wrap">🛒</div>
-                <h2 class="game-title">2. Aanslaan &amp; Kortingen</h2>
-                <p class="game-desc">Artikelen scannen met aantallen, percentagekorting (-20%/-25%/-50%), 1+1 gratis, statiegeld, emballagebonnen en retouren.</p>
-                <div class="btn-row">
-                    <a class="btn-play dark" href="aanslaan.html">▶ Start Aanslaan</a>
-                    <a class="btn-dl" href="aanslaan.html" download="aanslaan.html">⬇️ Download losse HTML</a>
-                </div>
-            </article>
-
-            <article class="game-card">
-                <div class="icon-wrap">🪪</div>
-                <h2 class="game-title">3. NIX18 &amp; Biljetcontrole</h2>
-                <p class="game-desc">Leeftijdscontrole (NIX18) met Nederlandse ID-kaarten én eurobiljetten controleren via Kijk-Voel-Kantel en de UV-lamp.</p>
-                <div class="btn-row">
-                    <a class="btn-play dark" href="controles.html">▶ Start Controles</a>
-                    <a class="btn-dl" href="controles.html" download="controles.html">⬇️ Download losse HTML</a>
-                </div>
-            </article>
-
-            <article class="game-card">
-                <div class="icon-wrap">🧮</div>
-                <h2 class="game-title">4. Kasopmaak Einde Dienst</h2>
-                <p class="game-desc">Kassalade natellen aan het eind van je dienst, vergelijken met kasbegin + Z-rapport en kastekort of kasoverschot bepalen.</p>
-                <div class="btn-row">
-                    <a class="btn-play dark" href="kasopmaak.html">▶ Start Kasopmaak</a>
-                    <a class="btn-dl" href="kasopmaak.html" download="kasopmaak.html">⬇️ Download losse HTML</a>
-                </div>
-            </article>
+        <!-- Zone C: Accessible Filter Tabs -->
+        <div class="filter-bar" role="tablist" aria-label="Filter onderdelen per categorie">
+            <button type="button" role="tab" id="tab-all" class="filter-pill" data-filter="all" data-testid="filter-all" aria-selected="true" tabindex="0">Alles (7)</button>
+            <button type="button" role="tab" id="tab-basis" class="filter-pill" data-filter="basis" data-testid="filter-basis" aria-selected="false" tabindex="-1">Basisvaardigheden (1–4)</button>
+            <button type="button" role="tab" id="tab-praktijk" class="filter-pill" data-filter="praktijk" data-testid="filter-praktijk" aria-selected="false" tabindex="-1">Winkel &amp; Praktijk (5–6)</button>
+            <button type="button" role="tab" id="tab-boekhouding" class="filter-pill" data-filter="boekhouding" data-testid="filter-boekhouding" aria-selected="false" tabindex="-1">Boekhouding (7)</button>
         </div>
+        <span id="filter-live-region" class="sr-only" aria-live="polite"></span>
 
-        <p class="footer-note">© ROC van Amsterdam · Elke game is één volledig zelfstandig HTML-bestand voor Canvas LMS, Smartboard &amp; Mobiel.</p>
+        <!-- Zone D1: Deel 1 — De 4 Kassa-Basisvaardigheden -->
+        <section id="sec-deel-1" class="path-section" aria-labelledby="heading-deel-1">
+            <div class="sec-head">
+                <h2 id="heading-deel-1" class="sec-title"><span class="sec-pill">Deel 1</span> De 4 Kassa-Basisvaardigheden</h2>
+                <span class="sec-sub">Oefen elke kassavaardigheid gericht van Level 1 t/m Eindbaas Level 10</span>
+            </div>
+            <div id="grid-deel-1" class="cards-grid grid-deel1">
+                <!-- Game 1 -->
+                <article class="game-card" data-game-id="wisselgeld" data-category="basis" data-played="false" data-boss-won="false" data-testid="game-card-wisselgeld">
+                    <div class="card-top">
+                        <div class="card-icon" aria-hidden="true">💶</div>
+                        <div class="card-headings">
+                            <div class="card-kicker">Onderdeel 1 · Kassa-Basis</div>
+                            <h3 class="card-title">1. Wisselgeld &amp; Doortellen PRO</h3>
+                        </div>
+                    </div>
+                    <p class="card-desc">Afronden op € 0,05, bijpassen, cadeaubonnen verrekenen en klein-naar-groot doortellen uit de kassalade.</p>
+                    <div class="card-status-row" id="card-status-wisselgeld" data-testid="card-status-wisselgeld">
+                        <span class="status-pill is-unplayed" data-testid="card-unplayed-wisselgeld">○ Nog niet gespeeld</span>
+                    </div>
+                    <div class="card-actions">
+                        <div class="play-row">
+                            <a class="btn-play" id="play-wisselgeld" data-testid="play-wisselgeld" href="wisselgeld.html">▶ Speel Wisselgeld</a>
+                            <a class="btn-newtab" id="newtab-wisselgeld" data-testid="newtab-wisselgeld" href="wisselgeld.html" target="_blank" rel="noopener" title="Open Wisselgeld &amp; Doortellen PRO in nieuw tabblad" aria-label="Open Wisselgeld &amp; Doortellen PRO in nieuw tabblad">↗</a>
+                        </div>
+                        <div class="sec-actions-row">
+                            <a class="btn-card-sec btn-dl" id="dl-wisselgeld" data-testid="dl-wisselgeld" href="wisselgeld.html" download="wisselgeld.html" title="Download zelfstandig offline HTML-bestand" aria-label="Download Wisselgeld &amp; Doortellen PRO als los HTML-bestand">⬇️ Losse HTML</a>
+                            <button type="button" class="btn-card-sec btn-card-embed" id="embed-btn-wisselgeld" data-testid="embed-btn-wisselgeld" data-embed-target="wisselgeld" aria-label="Canvas embedcode voor 1. Wisselgeld &amp; Doortellen PRO" title="Kopieer Canvas LMS embedcode">📋 Embed</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Game 2 -->
+                <article class="game-card" data-game-id="aanslaan" data-category="basis" data-played="false" data-boss-won="false" data-testid="game-card-aanslaan">
+                    <div class="card-top">
+                        <div class="card-icon" aria-hidden="true">🛒</div>
+                        <div class="card-headings">
+                            <div class="card-kicker">Onderdeel 2 · Kassa-Basis</div>
+                            <h3 class="card-title">2. Aanslaan, Kortingen &amp; Statiegeld PRO</h3>
+                        </div>
+                    </div>
+                    <p class="card-desc">Aantallen, %-korting, 1+1/2+1/2e halve prijs, statiegeld, emballagebonnen en regel-storno.</p>
+                    <div class="card-status-row" id="card-status-aanslaan" data-testid="card-status-aanslaan">
+                        <span class="status-pill is-unplayed" data-testid="card-unplayed-aanslaan">○ Nog niet gespeeld</span>
+                    </div>
+                    <div class="card-actions">
+                        <div class="play-row">
+                            <a class="btn-play" id="play-aanslaan" data-testid="play-aanslaan" href="aanslaan.html">▶ Speel Aanslaan</a>
+                            <a class="btn-newtab" id="newtab-aanslaan" data-testid="newtab-aanslaan" href="aanslaan.html" target="_blank" rel="noopener" title="Open Aanslaan, Kortingen &amp; Statiegeld PRO in nieuw tabblad" aria-label="Open Aanslaan, Kortingen &amp; Statiegeld PRO in nieuw tabblad">↗</a>
+                        </div>
+                        <div class="sec-actions-row">
+                            <a class="btn-card-sec btn-dl" id="dl-aanslaan" data-testid="dl-aanslaan" href="aanslaan.html" download="aanslaan.html" title="Download zelfstandig offline HTML-bestand" aria-label="Download Aanslaan, Kortingen &amp; Statiegeld PRO als los HTML-bestand">⬇️ Losse HTML</a>
+                            <button type="button" class="btn-card-sec btn-card-embed" id="embed-btn-aanslaan" data-testid="embed-btn-aanslaan" data-embed-target="aanslaan" aria-label="Canvas embedcode voor 2. Aanslaan, Kortingen &amp; Statiegeld PRO" title="Kopieer Canvas LMS embedcode">📋 Embed</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Game 3 -->
+                <article class="game-card" data-game-id="controles" data-category="basis" data-played="false" data-boss-won="false" data-testid="game-card-controles">
+                    <div class="card-top">
+                        <div class="card-icon" aria-hidden="true">🪪</div>
+                        <div class="card-headings">
+                            <div class="card-kicker">Onderdeel 3 · Kassa-Basis</div>
+                            <h3 class="card-title">3. Kassacontroles, NIX18 &amp; Biljetten PRO</h3>
+                        </div>
+                    </div>
+                    <p class="card-desc">NIX18 leeftijdscontrole, eurobiljetten keuren met Voel-Kijk-Kantel &amp; UV-lamp en betaalprocedures.</p>
+                    <div class="card-status-row" id="card-status-controles" data-testid="card-status-controles">
+                        <span class="status-pill is-unplayed" data-testid="card-unplayed-controles">○ Nog niet gespeeld</span>
+                    </div>
+                    <div class="card-actions">
+                        <div class="play-row">
+                            <a class="btn-play" id="play-controles" data-testid="play-controles" href="controles.html">▶ Speel Controles</a>
+                            <a class="btn-newtab" id="newtab-controles" data-testid="newtab-controles" href="controles.html" target="_blank" rel="noopener" title="Open Kassacontroles, NIX18 &amp; Biljetten PRO in nieuw tabblad" aria-label="Open Kassacontroles, NIX18 &amp; Biljetten PRO in nieuw tabblad">↗</a>
+                        </div>
+                        <div class="sec-actions-row">
+                            <a class="btn-card-sec btn-dl" id="dl-controles" data-testid="dl-controles" href="controles.html" download="controles.html" title="Download zelfstandig offline HTML-bestand" aria-label="Download Kassacontroles, NIX18 &amp; Biljetten PRO als los HTML-bestand">⬇️ Losse HTML</a>
+                            <button type="button" class="btn-card-sec btn-card-embed" id="embed-btn-controles" data-testid="embed-btn-controles" data-embed-target="controles" aria-label="Canvas embedcode voor 3. Kassacontroles, NIX18 &amp; Biljetten PRO" title="Kopieer Canvas LMS embedcode">📋 Embed</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Game 4 -->
+                <article class="game-card" data-game-id="kasopmaak" data-category="basis" data-played="false" data-boss-won="false" data-testid="game-card-kasopmaak">
+                    <div class="card-top">
+                        <div class="card-icon" aria-hidden="true">🧮</div>
+                        <div class="card-headings">
+                            <div class="card-kicker">Onderdeel 4 · Kassa-Basis</div>
+                            <h3 class="card-title">4. Kasopmaak &amp; Z-Rapport PRO</h3>
+                        </div>
+                    </div>
+                    <p class="card-desc">Kassalade natellen, afroming &amp; Z-rapport vergelijken en kasverschil (tekort of overschot) berekenen.</p>
+                    <div class="card-status-row" id="card-status-kasopmaak" data-testid="card-status-kasopmaak">
+                        <span class="status-pill is-unplayed" data-testid="card-unplayed-kasopmaak">○ Nog niet gespeeld</span>
+                    </div>
+                    <div class="card-actions">
+                        <div class="play-row">
+                            <a class="btn-play" id="play-kasopmaak" data-testid="play-kasopmaak" href="kasopmaak.html">▶ Speel Kasopmaak</a>
+                            <a class="btn-newtab" id="newtab-kasopmaak" data-testid="newtab-kasopmaak" href="kasopmaak.html" target="_blank" rel="noopener" title="Open Kasopmaak &amp; Z-Rapport PRO in nieuw tabblad" aria-label="Open Kasopmaak &amp; Z-Rapport PRO in nieuw tabblad">↗</a>
+                        </div>
+                        <div class="sec-actions-row">
+                            <a class="btn-card-sec btn-dl" id="dl-kasopmaak" data-testid="dl-kasopmaak" href="kasopmaak.html" download="kasopmaak.html" title="Download zelfstandig offline HTML-bestand" aria-label="Download Kasopmaak &amp; Z-Rapport PRO als los HTML-bestand">⬇️ Losse HTML</a>
+                            <button type="button" class="btn-card-sec btn-card-embed" id="embed-btn-kasopmaak" data-testid="embed-btn-kasopmaak" data-embed-target="kasopmaak" aria-label="Canvas embedcode voor 4. Kasopmaak &amp; Z-Rapport PRO" title="Kopieer Canvas LMS embedcode">📋 Embed</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Zone D2: Deel 2 — Winkelpraktijk, Snelheid & Administratie -->
+        <section id="sec-deel-2" class="path-section" aria-labelledby="heading-deel-2">
+            <div class="sec-head">
+                <h2 id="heading-deel-2" class="sec-title"><span class="sec-pill sec-pill-red">Deel 2</span> Winkelpraktijk, Snelheid &amp; Administratie</h2>
+                <span class="sec-sub">Combineer alle vaardigheden aan de balie, op de winkelvloer en in de boekhouding</span>
+            </div>
+            <div id="grid-deel-2" class="cards-grid grid-deel2" data-visible-count="3">
+                <!-- Game 5 -->
+                <article class="game-card featured-praktijk" data-game-id="winkelpraktijk" data-category="praktijk" data-played="false" data-boss-won="false" data-testid="game-card-winkelpraktijk">
+                    <div class="card-top">
+                        <div class="card-icon" aria-hidden="true">🏪</div>
+                        <div class="card-headings">
+                            <div class="card-kicker">Onderdeel 5 · Supermarkt · Kleding · Snackbar</div>
+                            <h3 class="card-title">5. Winkelpraktijk Kassasimulatie</h3>
+                        </div>
+                    </div>
+                    <p class="card-desc">Complete balie-simulatie in 3 winkels: scannen, NIX18/UV-check, PIN vs Contant afronden &amp; kasopmaak.</p>
+                    <div class="card-status-row" id="card-status-winkelpraktijk" data-testid="card-status-winkelpraktijk">
+                        <span class="status-pill is-unplayed" data-testid="card-unplayed-winkelpraktijk">○ Nog niet gespeeld</span>
+                    </div>
+                    <div class="card-actions">
+                        <div class="play-row">
+                            <a class="btn-play" id="play-winkelpraktijk" data-testid="play-winkelpraktijk" href="winkelpraktijk.html">▶ Speel Winkelpraktijk</a>
+                            <a class="btn-newtab" id="newtab-winkelpraktijk" data-testid="newtab-winkelpraktijk" href="winkelpraktijk.html" target="_blank" rel="noopener" title="Open Winkelpraktijk Kassasimulatie in nieuw tabblad" aria-label="Open Winkelpraktijk Kassasimulatie in nieuw tabblad">↗</a>
+                        </div>
+                        <div class="sec-actions-row">
+                            <a class="btn-card-sec btn-dl" id="dl-winkelpraktijk" data-testid="dl-winkelpraktijk" href="winkelpraktijk.html" download="winkelpraktijk.html" title="Download zelfstandig offline HTML-bestand" aria-label="Download Winkelpraktijk Kassasimulatie als los HTML-bestand">⬇️ Losse HTML</a>
+                            <button type="button" class="btn-card-sec btn-card-embed" id="embed-btn-winkelpraktijk" data-testid="embed-btn-winkelpraktijk" data-embed-target="winkelpraktijk" aria-label="Canvas embedcode voor 5. Winkelpraktijk Kassasimulatie" title="Kopieer Canvas LMS embedcode">📋 Embed</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Game 6 -->
+                <article class="game-card featured-rush" data-game-id="winkelrush" data-category="praktijk" data-played="false" data-boss-won="false" data-testid="game-card-winkelrush">
+                    <div class="card-top">
+                        <div class="card-icon" aria-hidden="true">⚡</div>
+                        <div class="card-headings">
+                            <div class="card-kicker">Onderdeel 6 · Top-View Winkelgame</div>
+                            <h3 class="card-title">6. Winkel Rush (Top-View Winkelgame)</h3>
+                        </div>
+                    </div>
+                    <p class="card-desc">Run de winkel! Leveringen aannemen, vakkenvullen, dweilen, winkeldieven stoppen en razendsnel afrekenen.</p>
+                    <div class="card-status-row" id="card-status-winkelrush" data-testid="card-status-winkelrush">
+                        <span class="status-pill is-unplayed" data-testid="card-unplayed-winkelrush">○ Nog niet gespeeld</span>
+                    </div>
+                    <div class="card-actions">
+                        <div class="play-row">
+                            <a class="btn-play red" id="play-winkelrush" data-testid="play-winkelrush" href="winkelrush.html">▶ Speel Winkel Rush</a>
+                            <a class="btn-newtab" id="newtab-winkelrush" data-testid="newtab-winkelrush" href="winkelrush.html" target="_blank" rel="noopener" title="Open Winkel Rush PRO in nieuw tabblad" aria-label="Open Winkel Rush PRO in nieuw tabblad">↗</a>
+                        </div>
+                        <div class="sec-actions-row">
+                            <a class="btn-card-sec btn-dl" id="dl-winkelrush" data-testid="dl-winkelrush" href="winkelrush.html" download="winkelrush.html" title="Download zelfstandig offline HTML-bestand" aria-label="Download Winkel Rush als los HTML-bestand">⬇️ Losse HTML</a>
+                            <button type="button" class="btn-card-sec btn-card-embed" id="embed-btn-winkelrush" data-testid="embed-btn-winkelrush" data-embed-target="winkelrush" aria-label="Canvas embedcode voor 6. Winkel Rush" title="Kopieer Canvas LMS embedcode">📋 Embed</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Game 7 -->
+                <article class="game-card featured-boek" data-game-id="retailgame" data-category="boekhouding" data-played="false" data-boss-won="false" data-testid="game-card-retailgame">
+                    <div class="card-top">
+                        <div class="card-icon" aria-hidden="true">📂</div>
+                        <div class="card-headings">
+                            <div class="card-kicker">Onderdeel 7 · Financiële Administratie</div>
+                            <h3 class="card-title">7. Boekhoud Sorteerder PRO</h3>
+                        </div>
+                    </div>
+                    <p class="card-desc">Sorteer 36 bedrijfsdocumenten foutloos in Verkoop, Inkoop, Kas, Bank, Memoriaal, Overige of Prullenbak.</p>
+                    <div class="card-status-row" id="card-status-retailgame" data-testid="card-status-retailgame">
+                        <span class="status-pill is-unplayed" data-testid="card-unplayed-retailgame">○ Nog niet gespeeld</span>
+                    </div>
+                    <div class="card-actions">
+                        <div class="play-row">
+                            <a class="btn-play blue" id="play-retailgame" data-testid="play-retailgame" href="https://meuwsene-rocva.github.io/Retailgame/">▶ Speel Boekhouding</a>
+                            <a class="btn-newtab" id="newtab-retailgame" data-testid="newtab-retailgame" href="https://meuwsene-rocva.github.io/Retailgame/" target="_blank" rel="noopener" title="Open Boekhoud Sorteerder PRO in nieuw tabblad" aria-label="Open Boekhoud Sorteerder PRO in nieuw tabblad">↗</a>
+                        </div>
+                        <div class="sec-actions-row">
+                            <a class="btn-card-sec btn-dl" id="dl-retailgame" data-testid="dl-retailgame" href="https://meuwsene-rocva.github.io/Retailgame/index.html" download="boekhoud-sorteerder-pro.html" title="Download zelfstandig offline HTML-bestand" aria-label="Download Boekhoud Sorteerder PRO als los HTML-bestand">⬇️ Losse HTML</a>
+                            <button type="button" class="btn-card-sec btn-card-embed" id="embed-btn-retailgame" data-testid="embed-btn-retailgame" data-embed-target="retailgame" aria-label="Canvas embedcode voor 7. Boekhoud Sorteerder PRO" title="Kopieer Canvas LMS embedcode">📋 Embed</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <p class="footer-note">© ROC van Amsterdam · Alle 7 oefengames zijn 100% zelfstandige offline-geschikte HTML-bestanden voor Canvas LMS, Smartboard &amp; Mobiel.</p>
     </main>
+
+    <!-- Modal 1: Printable / Viewable ROCvA Kassapaspoort Overzicht -->
+    <div id="passport-modal-backdrop" class="modal-backdrop" hidden>
+        <div id="passport-modal" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="passport-modal-title" data-testid="passport-modal">
+            <div class="modal-head">
+                <div class="modal-head-brand">
+                    <span id="passport-modal-logo-slot"></span>
+                    <div>
+                        <h2 id="passport-modal-title" class="modal-title">🪪 ROCvA Kassapaspoort — Overzicht</h2>
+                        <p class="modal-sub"><span id="passport-modal-rank">🌱 Startende Kassamedewerker</span> · Bijgewerkt: <span id="passport-modal-date"></span></p>
+                    </div>
+                </div>
+                <button type="button" id="btn-passport-close" class="btn-modal-close no-print" data-testid="passport-close-btn" aria-label="Sluiten">✕ Sluiten</button>
+            </div>
+
+            <div class="passport-summary-grid">
+                <div class="passport-modal-student">
+                    <label for="passport-modal-name-input">Student:</label>
+                    <input id="passport-modal-name-input"
+                           class="passport-modal-name"
+                           data-testid="passport-modal-name"
+                           type="text"
+                           maxlength="24"
+                           autocomplete="off"
+                           placeholder="Vul naam student in…"
+                           aria-label="Naam student op paspoort">
+                </div>
+                <div class="passport-modal-badges">
+                    <span id="passport-modal-played" class="pm-chip">0 / 7 onderdelen gespeeld (0%)</span>
+                    <span id="passport-modal-bosses" class="pm-chip">0 / 7 Eindbazen verslagen 🏆</span>
+                    <span id="passport-modal-total-score" class="pm-chip">0 pt</span>
+                </div>
+            </div>
+
+            <div class="passport-table-wrap">
+                <table id="passport-table" class="passport-table" data-testid="passport-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Onderdeel</th>
+                            <th>Status</th>
+                            <th>Topscore</th>
+                            <th>Hoogste Level / Dag</th>
+                            <th>Eindbaas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="passport-table-body"></tbody>
+                </table>
+            </div>
+
+            <div id="passport-print-notice" class="passport-print-notice no-print" role="status" aria-live="polite" hidden></div>
+
+            <div class="print-only-signoff">
+                <span>Paraaf docent / begeleider: ________________________</span>
+                <span>Klas / Datum: ________________________</span>
+            </div>
+
+            <div class="modal-foot no-print">
+                <span class="field-hint">Tip: Kies bij het afdrukken voor <strong>Opslaan als pdf</strong> om je Kassapaspoort in Canvas in te leveren.</span>
+                <button type="button" id="btn-passport-print" class="btn-print" data-testid="passport-print-btn">🖨️ Print / Bewaar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Teacher Canvas LMS Embed & Docentenhub -->
+    <div id="embed-modal-backdrop" class="modal-backdrop no-print" hidden>
+        <div id="embed-modal" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="embed-modal-title" data-testid="embed-modal">
+            <div class="modal-head">
+                <div>
+                    <h2 id="embed-modal-title" class="modal-title">📋 Canvas LMS Embed &amp; Docentenhub</h2>
+                    <p class="modal-sub">Genereer met 1 klik een veilige, door Instructure Canvas goedgekeurde insluitcode voor het portaal of één losse game.</p>
+                </div>
+                <button type="button" id="btn-close-embed-modal" class="btn-modal-close" data-testid="embed-close-btn" aria-label="Sluiten">✕ Sluiten</button>
+            </div>
+
+            <div class="embed-controls-grid">
+                <div class="field-group">
+                    <label for="embed-target-select" class="field-label">1. Kies onderdeel (Keuzeportaal of losse game)</label>
+                    <select id="embed-target-select" class="field-select" data-testid="embed-target-select">
+                        <option value="portal">🏠 Volledig 7-Game Keuzeportaal (aanbevolen overzicht)</option>
+                        <option value="wisselgeld">1. Wisselgeld &amp; Doortellen PRO</option>
+                        <option value="aanslaan">2. Aanslaan, Kortingen &amp; Statiegeld PRO</option>
+                        <option value="controles">3. Kassacontroles, NIX18 &amp; Biljetten PRO</option>
+                        <option value="kasopmaak">4. Kasopmaak &amp; Z-Rapport PRO</option>
+                        <option value="winkelpraktijk">5. Winkelpraktijk Kassasimulatie (Supermarkt · Kleding · Snackbar)</option>
+                        <option value="winkelrush">6. Winkel Rush (Top-View Winkelgame)</option>
+                        <option value="retailgame">7. Boekhoud Sorteerder PRO (Financiële Administratie)</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="embed-height-select" class="field-label">2. Iframe-hoogte (px)</label>
+                    <select id="embed-height-select" class="field-select" data-testid="embed-height-select">
+                        <option value="760">760 px — Standaard Games 1–4 &amp; Boekhouding (7)</option>
+                        <option value="780">780 px — Standaard Winkelpraktijk (5) &amp; Winkel Rush (6)</option>
+                        <option value="800" selected>800 px — Standaard Volledig 7-Game Keuzeportaal</option>
+                    </select>
+                    <span id="embed-height-hint" class="field-hint">Aanbevolen hoogte voor dit onderdeel: 800 px</span>
+                </div>
+            </div>
+
+            <div class="embed-fmt-bar" role="group" aria-label="Kies codeformaat">
+                <button type="button" class="fmt-btn" data-embed-format="canvas" data-testid="embed-fmt-canvas" aria-pressed="true">Canvas LMS Vast</button>
+                <button type="button" class="fmt-btn" data-embed-format="responsive" data-testid="embed-fmt-responsive" aria-pressed="false">Meeschalend 16:9 (Google Sites / Web)</button>
+                <button type="button" class="fmt-btn" data-embed-format="url" data-testid="embed-fmt-url" aria-pressed="false">Directe URL</button>
+            </div>
+
+            <textarea id="embed-code-output"
+                      class="embed-textarea"
+                      data-testid="embed-code-output"
+                      readonly
+                      spellcheck="false"
+                      aria-label="Gegenereerde embed-code"></textarea>
+
+            <div class="embed-copy-row">
+                <button type="button" id="btn-copy-embed" class="btn-copy-embed" data-testid="copy-embed-btn">📋 Kopieer Canvas Embed</button>
+                <span id="embed-copy-status" class="embed-copy-status" role="status" aria-live="polite"></span>
+            </div>
+
+            <div class="embed-steps-card">
+                <p class="embed-steps-title">Zo plaats je de oefening in Canvas LMS:</p>
+                <ol>
+                    <li>Open een <strong>Pagina</strong> of <strong>Opdracht</strong> in Canvas LMS en klik rechtsboven op <strong>Bewerken</strong>.</li>
+                    <li>Klik rechtsonder het tekstveld op het icoontje <strong><code>&lt;/&gt;</code></strong> (<em>Overschakelen naar HTML-editor</em>).</li>
+                    <li>Klik hierboven op <strong>📋 Kopieer Canvas Embed</strong> en plak (<code>Ctrl+V</code> / <code>Cmd+V</code>) de code in het HTML-veld.</li>
+                    <li>Klik rechtsonder op <strong>Opslaan</strong> — het speelscherm én de <em>"↗ Open in een nieuw tabblad"</em>-knop staan direct klaar!</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        'use strict';
+
+        // =====================================================================
+        //  1. SAFESTORAGE (Sandboxed iframe resilient, in-memory fallback)
+        // =====================================================================
+        const SafeStorage = (() => {
+            const mem = new Map();
+            const memFallbackKeys = new Set();
+
+            function getNativeStore() {
+                try {
+                    return window['localStorage'] || null;
+                } catch (_err) {
+                    return null;
+                }
+            }
+
+            return {
+                isPersistent() {
+                    try {
+                        const s = getNativeStore();
+                        if (!s) return false;
+                        const probe = '__rocva_portal_probe__';
+                        s.setItem(probe, '1');
+                        s.removeItem(probe);
+                        return true;
+                    } catch (_err) {
+                        return false;
+                    }
+                },
+                get(key, fallback = null) {
+                    const k = String(key);
+                    const s = getNativeStore();
+                    if (s) {
+                        try {
+                            const val = s.getItem(k);
+                            if (val !== null) return val;
+                            if (memFallbackKeys.has(k) && mem.has(k)) return mem.get(k);
+                            return fallback;
+                        } catch (_err) {
+                            // Fall through to in-memory Map
+                        }
+                    }
+                    return mem.has(k) ? mem.get(k) : fallback;
+                },
+                set(key, value) {
+                    const k = String(key);
+                    const str = String(value);
+                    mem.set(k, str);
+                    const s = getNativeStore();
+                    if (s) {
+                        try {
+                            s.setItem(k, str);
+                            memFallbackKeys.delete(k);
+                            return true;
+                        } catch (_err) {
+                            memFallbackKeys.add(k);
+                        }
+                    } else {
+                        memFallbackKeys.add(k);
+                    }
+                    return false;
+                },
+                remove(key) {
+                    const k = String(key);
+                    mem.delete(k);
+                    memFallbackKeys.delete(k);
+                    const s = getNativeStore();
+                    if (s) {
+                        try { s.removeItem(k); } catch (_err) {}
+                    }
+                },
+                getJSON(key, fallback = null) {
+                    const raw = this.get(key, null);
+                    if (raw === null || raw === '') return fallback;
+                    try {
+                        const parsed = JSON.parse(raw);
+                        return parsed === null || parsed === undefined ? fallback : parsed;
+                    } catch (_err) {
+                        return fallback;
+                    }
+                },
+                setJSON(key, value) {
+                    try {
+                        return this.set(key, JSON.stringify(value));
+                    } catch (_err) {
+                        return false;
+                    }
+                }
+            };
+        })();
+
+        const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[ch]));
+
+        // =====================================================================
+        //  2. INLINE BRAND LOGO REUSE (Zero duplicate base64 bloat)
+        // =====================================================================
+        const headerLogoEl = document.getElementById('portal-logo');
+        const ROCVA_LOGO_URI = headerLogoEl ? headerLogoEl.getAttribute('src') : '';
+        const modalLogoSlot = document.getElementById('passport-modal-logo-slot');
+        if (modalLogoSlot && ROCVA_LOGO_URI) {
+            const modalImg = document.createElement('img');
+            modalImg.id = 'passport-modal-logo';
+            modalImg.src = ROCVA_LOGO_URI;
+            modalImg.alt = 'ROC van Amsterdam';
+            modalImg.className = 'passport-modal-logo';
+            modalImg.width = 340;
+            modalImg.height = 170;
+            modalLogoSlot.appendChild(modalImg);
+        }
+
+        // =====================================================================
+        //  3. UNIFIED 7-GAME & 8-TARGET DEFINITIONS
+        // =====================================================================
+        const GH_KASSA_BASE = 'https://meuwsene-rocva.github.io/Kassatrainer/';
+        const GH_RETAIL_BASE = 'https://meuwsene-rocva.github.io/Retailgame/';
+
+        const GAME_DEFS = [
+            {
+                num: 1,
+                id: 'wisselgeld',
+                category: 'basis',
+                categoryLabel: 'Basisvaardigheid',
+                icon: '💶',
+                title: 'Wisselgeld & Doortellen PRO',
+                shortName: 'Wisselgeld & Doortellen PRO',
+                iframeTitle: 'Wisselgeld & Doortellen PRO – ROC van Amsterdam',
+                optionLabel: '1. Wisselgeld & Doortellen PRO',
+                file: 'wisselgeld.html',
+                isRetailgame: false,
+                url: GH_KASSA_BASE + 'wisselgeld.html',
+                prefix: 'kassa-wisselgeld',
+                scoreKeys: ['kassa-wisselgeld-scores'],
+                progressKeys: ['kassa-wisselgeld-progress'],
+                levelUnit: 'Level',
+                embedHeight: 760
+            },
+            {
+                num: 2,
+                id: 'aanslaan',
+                category: 'basis',
+                categoryLabel: 'Basisvaardigheid',
+                icon: '🛒',
+                title: 'Aanslaan, Kortingen & Statiegeld PRO',
+                shortName: 'Aanslaan, Kortingen & Statiegeld PRO',
+                iframeTitle: 'Aanslaan, Kortingen & Statiegeld PRO – ROC van Amsterdam',
+                optionLabel: '2. Aanslaan, Kortingen & Statiegeld PRO',
+                file: 'aanslaan.html',
+                isRetailgame: false,
+                url: GH_KASSA_BASE + 'aanslaan.html',
+                prefix: 'kassa-aanslaan',
+                scoreKeys: ['kassa-aanslaan-scores'],
+                progressKeys: ['kassa-aanslaan-progress'],
+                levelUnit: 'Level',
+                embedHeight: 760
+            },
+            {
+                num: 3,
+                id: 'controles',
+                category: 'basis',
+                categoryLabel: 'Basisvaardigheid',
+                icon: '🪪',
+                title: 'Kassacontroles, NIX18 & Biljetten PRO',
+                shortName: 'Kassacontroles, NIX18 & Biljetten PRO',
+                iframeTitle: 'Kassacontroles PRO (NIX18 & Biljetten) – ROC van Amsterdam',
+                optionLabel: '3. Kassacontroles, NIX18 & Biljetten PRO',
+                file: 'controles.html',
+                isRetailgame: false,
+                url: GH_KASSA_BASE + 'controles.html',
+                prefix: 'kassa-controles',
+                scoreKeys: ['kassa-controles-scores'],
+                progressKeys: ['kassa-controles-progress'],
+                levelUnit: 'Level',
+                embedHeight: 760
+            },
+            {
+                num: 4,
+                id: 'kasopmaak',
+                category: 'basis',
+                categoryLabel: 'Basisvaardigheid',
+                icon: '🧮',
+                title: 'Kasopmaak & Z-Rapport PRO',
+                shortName: 'Kasopmaak & Z-Rapport PRO',
+                iframeTitle: 'Kasopmaak & Z-Rapport PRO – ROC van Amsterdam',
+                optionLabel: '4. Kasopmaak & Z-Rapport PRO',
+                file: 'kasopmaak.html',
+                isRetailgame: false,
+                url: GH_KASSA_BASE + 'kasopmaak.html',
+                prefix: 'kassa-kasopmaak',
+                scoreKeys: ['kassa-kasopmaak-scores'],
+                progressKeys: ['kassa-kasopmaak-progress'],
+                levelUnit: 'Level',
+                embedHeight: 760
+            },
+            {
+                num: 5,
+                id: 'winkelpraktijk',
+                category: 'praktijk',
+                categoryLabel: 'Winkel & Praktijk',
+                icon: '🏪',
+                title: 'Winkelpraktijk Kassasimulatie',
+                shortName: 'Winkelpraktijk Kassasimulatie',
+                iframeTitle: 'Winkelpraktijk Kassasimulatie PRO – ROC van Amsterdam',
+                optionLabel: '5. Winkelpraktijk Kassasimulatie (Supermarkt · Kleding · Snackbar)',
+                file: 'winkelpraktijk.html',
+                isRetailgame: false,
+                url: GH_KASSA_BASE + 'winkelpraktijk.html',
+                prefix: 'kassa-winkelpraktijk',
+                scoreKeys: ['kassa-winkelpraktijk-scores'],
+                progressKeys: ['kassa-winkelpraktijk-progress'],
+                levelUnit: 'Level',
+                embedHeight: 780
+            },
+            {
+                num: 6,
+                id: 'winkelrush',
+                category: 'praktijk',
+                categoryLabel: 'Winkel & Praktijk',
+                icon: '⚡',
+                title: 'Winkel Rush PRO',
+                shortName: 'Winkel Rush PRO',
+                iframeTitle: 'Winkel Rush PRO – ROC van Amsterdam',
+                optionLabel: '6. Winkel Rush (Top-View Winkelgame)',
+                file: 'winkelrush.html',
+                isRetailgame: false,
+                url: GH_KASSA_BASE + 'winkelrush.html',
+                prefix: 'kassa-rush',
+                scoreKeys: ['kassa-rush-scores', 'kassa-winkelrush-scores'],
+                progressKeys: ['kassa-rush-progress', 'kassa-winkelrush-progress'],
+                levelUnit: 'Dag',
+                embedHeight: 780
+            },
+            {
+                num: 7,
+                id: 'retailgame',
+                category: 'boekhouding',
+                categoryLabel: 'Boekhouding',
+                icon: '📂',
+                title: 'Boekhoud Sorteerder PRO',
+                shortName: 'Boekhoud Sorteerder PRO',
+                iframeTitle: 'Boekhoud Sorteerder PRO – ROC van Amsterdam',
+                optionLabel: '7. Boekhoud Sorteerder PRO (Financiële Administratie)',
+                file: 'index.html',
+                isRetailgame: true,
+                url: GH_RETAIL_BASE,
+                prefix: 'dsort',
+                scoreKeys: ['dsort-scores', 'dsort-highscores'],
+                progressKeys: ['dsort-progress'],
+                levelUnit: 'Level',
+                embedHeight: 760
+            }
+        ];
+
+        const EMBED_TARGETS = [
+            {
+                id: 'portal',
+                optionLabel: '🏠 Volledig 7-Game Keuzeportaal (aanbevolen overzicht)',
+                shortName: 'het Retail & Kassa Keuzeportaal',
+                iframeTitle: 'Retail & Kassa Games PRO – Keuzeportaal · ROC van Amsterdam',
+                url: GH_KASSA_BASE,
+                defaultHeight: 800
+            },
+            ...GAME_DEFS.map((g) => ({
+                id: g.id,
+                optionLabel: g.optionLabel,
+                shortName: g.shortName,
+                iframeTitle: g.iframeTitle,
+                url: g.url,
+                defaultHeight: g.embedHeight
+            }))
+        ];
+
+        const TARGET_ALIASES = {
+            boekhouding: 'retailgame',
+            dsort: 'retailgame',
+            rush: 'winkelrush'
+        };
+
+        function normalizeEmbedTargetId(rawId) {
+            const key = String(rawId || 'portal').trim().toLowerCase();
+            const mapped = TARGET_ALIASES[key] || key;
+            return EMBED_TARGETS.some((t) => t.id === mapped) ? mapped : 'portal';
+        }
+
+        // =====================================================================
+        //  4. IFRAME SAFETY HELPERS & 4-TOPOLOGY SMART NAVIGATION
+        // =====================================================================
+        function isEmbeddedFrame() {
+            try {
+                return window.self !== window.top;
+            } catch (_err) {
+                return true;
+            }
+        }
+
+        function getSameOriginFrameElement() {
+            if (!isEmbeddedFrame()) return null;
+            if (!window.origin || window.origin === 'null' || window.location.protocol === 'file:') return null;
+            try {
+                const ao = window.location && window.location.ancestorOrigins;
+                if (!ao || typeof ao.length !== 'number' || ao.length < 1) return null;
+                if (ao[0] !== window.origin) return null;
+                return window.frameElement || null;
+            } catch (_err) {
+                return null;
+            }
+        }
+
+        function getPortalEnv() {
+            const proto = window.location.protocol;
+            const host = window.location.hostname;
+            const path = window.location.pathname || '';
+            const isFile = (proto === 'file:');
+            const inIframe = isEmbeddedFrame();
+            const isGitHubPages = (host === 'meuwsene-rocva.github.io');
+            const hasKassatrainerParentDir = /\/Kassatrainer(\/|$)/i.test(path);
+            return { proto, host, path, isFile, inIframe, isGitHubPages, hasKassatrainerParentDir };
+        }
+
+        function resolveCardUrls(game) {
+            const env = getPortalEnv();
+
+            if (env.isFile) {
+                if (game.isRetailgame) {
+                    return {
+                        playHref: GH_RETAIL_BASE,
+                        playNewTab: true,
+                        dlHref: GH_RETAIL_BASE + 'index.html',
+                        dlName: 'boekhoud-sorteerder-pro.html',
+                        dlCrossOrigin: true
+                    };
+                }
+                return {
+                    playHref: GH_KASSA_BASE + game.file,
+                    playNewTab: true,
+                    dlHref: GH_KASSA_BASE + game.file,
+                    dlName: game.file,
+                    dlCrossOrigin: true
+                };
+            }
+
+            if (game.isRetailgame) {
+                if (env.isGitHubPages) {
+                    return {
+                        playHref: '../Retailgame/',
+                        playNewTab: false,
+                        dlHref: '../Retailgame/index.html',
+                        dlName: 'boekhoud-sorteerder-pro.html',
+                        dlCrossOrigin: false
+                    };
+                }
+                if (env.hasKassatrainerParentDir) {
+                    return {
+                        playHref: '../Retailgame/index.html',
+                        playNewTab: false,
+                        dlHref: '../Retailgame/index.html',
+                        dlName: 'boekhoud-sorteerder-pro.html',
+                        dlCrossOrigin: false
+                    };
+                }
+                return {
+                    playHref: GH_RETAIL_BASE,
+                    playNewTab: false,
+                    dlHref: GH_RETAIL_BASE + 'index.html',
+                    dlName: 'boekhoud-sorteerder-pro.html',
+                    dlCrossOrigin: true
+                };
+            }
+
+            return {
+                playHref: game.file,
+                playNewTab: false,
+                dlHref: game.file,
+                dlName: game.file,
+                dlCrossOrigin: false
+            };
+        }
+
+        function applySmartCardUrls() {
+            for (const g of GAME_DEFS) {
+                const u = resolveCardUrls(g);
+                const playEl = document.getElementById(`play-${g.id}`);
+                const newtabEl = document.getElementById(`newtab-${g.id}`);
+                const dlEl = document.getElementById(`dl-${g.id}`);
+
+                if (playEl) {
+                    playEl.setAttribute('href', u.playHref);
+                    if (u.playNewTab) {
+                        playEl.setAttribute('target', '_blank');
+                        playEl.setAttribute('rel', 'noopener');
+                    } else {
+                        playEl.removeAttribute('target');
+                        playEl.removeAttribute('rel');
+                    }
+                }
+                if (newtabEl) {
+                    newtabEl.setAttribute('href', u.playHref);
+                    newtabEl.setAttribute('target', '_blank');
+                    newtabEl.setAttribute('rel', 'noopener');
+                }
+                if (dlEl) {
+                    dlEl.setAttribute('href', u.dlHref);
+                    dlEl.setAttribute('download', u.dlName);
+                    if (u.dlCrossOrigin) {
+                        dlEl.setAttribute('target', '_blank');
+                        dlEl.setAttribute('rel', 'noopener');
+                    } else {
+                        dlEl.removeAttribute('target');
+                        dlEl.removeAttribute('rel');
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        //  5. DEFENSIVE SCORE & PROGRESS PARSER + KASSAPASPOORT RENDERER
+        // =====================================================================
+        function toSafeNonNegInt(val, fallback = 0) {
+            if (typeof val === 'boolean' || val === null || val === undefined || val === '') return fallback;
+            const n = Number(val);
+            if (!Number.isFinite(n)) return fallback;
+            return Math.max(0, Math.min(999999999, Math.round(n)));
+        }
+
+        function toSafeLevel(val) {
+            if (typeof val === 'boolean' || val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') {
+                return Number.isFinite(val) ? Math.max(0, Math.min(999, Math.round(val))) : 0;
+            }
+            if (typeof val === 'string') {
+                const trimmed = val.trim();
+                if (/^\d+(\.\d+)?$/.test(trimmed)) {
+                    return Math.max(0, Math.min(999, Math.round(Number(trimmed))));
+                }
+                const m = trimmed.match(/^(?:level|lvl|dag|👹)\s*(\d+)$/i);
+                if (m) return Math.max(0, Math.min(999, parseInt(m[1], 10)));
+            }
+            return 0;
+        }
+
+        function isPlainObj(v) {
+            return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+        }
+
+        function ownProp(obj, key) {
+            return Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
+        }
+
+        function hasFiniteScoreField(val) {
+            if (typeof val === 'number') return Number.isFinite(val);
+            if (typeof val === 'string') {
+                const trimmed = val.trim();
+                return /^\d+(\.\d+)?$/.test(trimmed) && Number.isFinite(Number(trimmed));
+            }
+            return false;
+        }
+
+        function isValidScoreEntry(item) {
+            if (!isPlainObj(item)) return false;
+            if (
+                hasFiniteScoreField(ownProp(item, 'score')) ||
+                hasFiniteScoreField(ownProp(item, 'pts')) ||
+                hasFiniteScoreField(ownProp(item, 'points')) ||
+                hasFiniteScoreField(ownProp(item, 'bestScore'))
+            ) {
+                return true;
+            }
+            if (
+                toSafeLevel(ownProp(item, 'level')) > 0 ||
+                toSafeLevel(ownProp(item, 'lvl')) > 0 ||
+                toSafeLevel(ownProp(item, 'day')) > 0 ||
+                toSafeLevel(ownProp(item, 'maxLevel')) > 0 ||
+                toSafeLevel(ownProp(item, 'maxDay')) > 0
+            ) {
+                return true;
+            }
+            if (
+                ownProp(item, 'boss') === true ||
+                ownProp(item, 'bossWon') === true ||
+                ownProp(item, 'win') === true ||
+                ownProp(item, 'victory') === true ||
+                ownProp(item, 'endReason') === 'victory' ||
+                ownProp(item, 'reason') === 'victory'
+            ) {
+                return true;
+            }
+            return false;
+        }
+
+        function extractEntriesFromScoresRaw(raw) {
+            const out = [];
+            if (!raw || typeof raw !== 'object') return out;
+
+            if (Array.isArray(raw)) {
+                for (const item of raw) {
+                    if (isValidScoreEntry(item)) {
+                        const m = ownProp(item, 'mode');
+                        out.push({ mode: String(m || 'classic'), entry: item });
+                    }
+                }
+                return out;
+            }
+
+            let foundModeArray = false;
+            for (const key of Object.keys(raw)) {
+                if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+                if (!Object.prototype.hasOwnProperty.call(raw, key)) continue;
+                const bucket = raw[key];
+                if (Array.isArray(bucket)) {
+                    foundModeArray = true;
+                    for (const item of bucket) {
+                        if (isValidScoreEntry(item)) {
+                            out.push({ mode: key, entry: item });
+                        }
+                    }
+                }
+            }
+
+            if (!foundModeArray && isValidScoreEntry(raw)) {
+                const m = ownProp(raw, 'mode');
+                out.push({ mode: String(m || 'classic'), entry: raw });
+            }
+            return out;
+        }
+
+        function readGameProgress(gameDef) {
+            let progPlayed = false;
+            let progBestScore = 0;
+            let progMaxLevel = 0;
+            let progBossWon = false;
+
+            for (const pk of gameDef.progressKeys) {
+                const p = SafeStorage.getJSON(pk, null);
+                if (!isPlainObj(p)) continue;
+                const pPlayedFlag = ownProp(p, 'played');
+                const pScore = Math.max(
+                    toSafeNonNegInt(ownProp(p, 'bestScore'), 0),
+                    toSafeNonNegInt(ownProp(p, 'score'), 0),
+                    toSafeNonNegInt(ownProp(p, 'pts'), 0)
+                );
+                const pLvl = Math.max(
+                    toSafeLevel(ownProp(p, 'maxLevel')),
+                    toSafeLevel(ownProp(p, 'maxDay')),
+                    toSafeLevel(ownProp(p, 'level')),
+                    toSafeLevel(ownProp(p, 'day')),
+                    toSafeLevel(ownProp(p, 'lvl'))
+                );
+                const pBoss = Boolean(
+                    ownProp(p, 'bossWon') === true ||
+                    ownProp(p, 'boss') === true ||
+                    ownProp(p, 'win') === true ||
+                    ownProp(p, 'victory') === true
+                );
+                const pHasActivity = pPlayedFlag === true || (pPlayedFlag !== false && (pScore > 0 || pLvl > 0 || pBoss));
+                if (pHasActivity) {
+                    progPlayed = true;
+                    if (pScore > progBestScore) progBestScore = pScore;
+                    if (pLvl > progMaxLevel) progMaxLevel = pLvl;
+                    if (pBoss) progBossWon = true;
+                }
+            }
+
+            const seenSignatures = new Set();
+            let scoresPlayed = false;
+            let maxEntryScore = 0;
+            let maxEntryLevel = 0;
+            let anyEntryBossWon = false;
+            let totalRuns = 0;
+            let bestMode = '';
+
+            for (const sk of gameDef.scoreKeys) {
+                const rawScores = SafeStorage.getJSON(sk, null);
+                const pairs = extractEntriesFromScoresRaw(rawScores);
+                for (const { mode, entry } of pairs) {
+                    const eScore = Math.max(
+                        toSafeNonNegInt(ownProp(entry, 'score'), 0),
+                        toSafeNonNegInt(ownProp(entry, 'pts'), 0),
+                        toSafeNonNegInt(ownProp(entry, 'points'), 0),
+                        toSafeNonNegInt(ownProp(entry, 'bestScore'), 0)
+                    );
+                    const eLvl = Math.max(
+                        toSafeLevel(ownProp(entry, 'level')),
+                        toSafeLevel(ownProp(entry, 'lvl')),
+                        toSafeLevel(ownProp(entry, 'day')),
+                        toSafeLevel(ownProp(entry, 'maxLevel')),
+                        toSafeLevel(ownProp(entry, 'maxDay'))
+                    );
+                    const eBoss = Boolean(
+                        ownProp(entry, 'boss') === true ||
+                        ownProp(entry, 'bossWon') === true ||
+                        ownProp(entry, 'win') === true ||
+                        ownProp(entry, 'victory') === true ||
+                        ownProp(entry, 'endReason') === 'victory' ||
+                        ownProp(entry, 'reason') === 'victory'
+                    );
+                    const rawEntryName = ownProp(entry, 'name');
+                    const rawEntryDate = ownProp(entry, 'date');
+                    const eName = typeof rawEntryName === 'string' ? rawEntryName.trim().slice(0, 32) : '';
+                    const eDate = typeof rawEntryDate === 'string' ? rawEntryDate.trim().slice(0, 24) : '';
+                    const sig = `${mode}|${eName}|${eScore}|${eLvl}|${eBoss ? 1 : 0}|${eDate}`;
+                    if (seenSignatures.has(sig)) continue;
+                    seenSignatures.add(sig);
+
+                    scoresPlayed = true;
+                    totalRuns++;
+                    if (eScore > maxEntryScore || !bestMode) {
+                        if (eScore >= maxEntryScore) bestMode = mode;
+                        if (eScore > maxEntryScore) maxEntryScore = eScore;
+                    }
+                    if (eLvl > maxEntryLevel) maxEntryLevel = eLvl;
+                    if (eBoss) anyEntryBossWon = true;
+                }
+            }
+
+            const played = progPlayed || scoresPlayed;
+            const bestScore = played ? Math.max(progBestScore, maxEntryScore) : 0;
+            const bossWon = played ? (progBossWon || anyEntryBossWon) : false;
+            let maxLevel = played ? Math.max(progMaxLevel, maxEntryLevel) : 0;
+            if (bossWon && maxLevel < 10) maxLevel = 10;
+
+            let levelLabel = '—';
+            if (played) {
+                if (maxLevel > 0) {
+                    levelLabel = `${gameDef.levelUnit} ${maxLevel}`;
+                } else if (bestMode === 'race') {
+                    levelLabel = 'Tijdrace';
+                } else if (bestMode === 'endless') {
+                    levelLabel = 'Survival';
+                } else if (bestMode === 'practice') {
+                    levelLabel = 'Vrij oefenen';
+                } else {
+                    levelLabel = `${gameDef.levelUnit} 1`;
+                }
+            }
+
+            return {
+                played,
+                bestScore,
+                maxLevel,
+                levelLabel,
+                bossWon,
+                totalRuns,
+                bestMode: bestMode || (played ? 'classic' : '')
+            };
+        }
+
+        // Student Name Sync (kassa-lastname <-> dsort-lastname)
+        function sanitizeStudentName(raw, trimEdges = true) {
+            const cleaned = String(raw ?? '').replace(/[\u0000-\u001F\u007F]/g, '');
+            return (trimEdges ? cleaned.trim() : cleaned).slice(0, 24);
+        }
+
+        function readAndHealStudentName() {
+            const rawK = SafeStorage.get('kassa-lastname', null);
+            const rawD = SafeStorage.get('dsort-lastname', null);
+            const chosen = sanitizeStudentName(rawK ?? '', true) || sanitizeStudentName(rawD ?? '', true) || '';
+            if (chosen) {
+                if (rawK !== chosen) SafeStorage.set('kassa-lastname', chosen);
+                if (rawD !== chosen) SafeStorage.set('dsort-lastname', chosen);
+            } else {
+                if (rawK !== null) SafeStorage.remove('kassa-lastname');
+                if (rawD !== null) SafeStorage.remove('dsort-lastname');
+            }
+            return chosen;
+        }
+
+        function persistStudentName(rawVal, sourceInputEl = null, trimInput = false) {
+            const clean = sanitizeStudentName(rawVal, true);
+            if (clean) {
+                SafeStorage.set('kassa-lastname', clean);
+                SafeStorage.set('dsort-lastname', clean);
+            } else {
+                SafeStorage.remove('kassa-lastname');
+                SafeStorage.remove('dsort-lastname');
+            }
+            if (trimInput && sourceInputEl && sourceInputEl.value !== clean) {
+                sourceInputEl.value = clean;
+            }
+            const barInp = document.getElementById('passport-name-input');
+            const modInp = document.getElementById('passport-modal-name-input');
+            if (barInp && barInp !== sourceInputEl && document.activeElement !== barInp) barInp.value = clean;
+            if (modInp && modInp !== sourceInputEl && document.activeElement !== modInp) modInp.value = clean;
+        }
+
+        function computeMasteryRank(playedCount, bossCount) {
+            if (playedCount >= 7 && bossCount >= 7) return { icon: '🏆', label: 'Gecertificeerd ROCvA Retail- & Kassaspecialist' };
+            if (playedCount >= 7) return { icon: '⭐', label: 'Allround Retailmedewerker' };
+            if (playedCount >= 4) return { icon: '💼', label: 'Gevorderde Winkelmedewerker' };
+            if (playedCount >= 1) return { icon: '🛒', label: 'Kassamedewerker in Opleiding' };
+            return { icon: '🌱', label: 'Startende Kassamedewerker' };
+        }
+
+        function renderCardStatusInnerHtml(gameDef, st) {
+            if (!st.played) {
+                return `<span class="status-pill is-unplayed" data-testid="card-unplayed-${gameDef.id}">○ Nog niet gespeeld</span>`;
+            }
+            return [
+                `<span class="status-pill is-score" data-testid="card-score-${gameDef.id}">⭐ Topscore: <strong>${st.bestScore}</strong></span>`,
+                `<span class="status-pill is-level" data-testid="card-level-${gameDef.id}">📈 ${esc(st.levelLabel)}</span>`,
+                st.bossWon
+                    ? `<span class="status-pill is-boss" data-testid="card-boss-${gameDef.id}">🏆 Eindbaas Behaald</span>`
+                    : ''
+            ].join('');
+        }
+
+        function renderPassportModalBody(snapshots, playedCount, bossCount, totalScoreSum, pct, rank) {
+            const tbody = document.getElementById('passport-table-body');
+            if (tbody) {
+                tbody.innerHTML = snapshots.map(({ game: g, st }) => `
+                    <tr data-testid="passport-row-${g.id}" class="${st.bossWon ? 'row-boss' : st.played ? 'row-played' : 'row-unplayed'}">
+                        <td class="col-num">${g.num}</td>
+                        <td>
+                            <div class="col-title-flex">
+                                <span class="row-icon" aria-hidden="true">${g.icon}</span>
+                                <div>
+                                    <div class="row-game-name">${esc(g.title)}</div>
+                                    <div class="row-cat">${esc(g.categoryLabel)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${st.played ? '<span class="tbl-badge ok">✅ Gespeeld</span>' : '<span class="tbl-badge muted">○ Nog niet gespeeld</span>'}</td>
+                        <td>${st.played ? `<strong>${st.bestScore}</strong> pt` : '—'}</td>
+                        <td>${st.played ? esc(st.levelLabel) : '—'}</td>
+                        <td>${st.bossWon ? '<span class="tbl-badge gold">🏆 Eindbaas Behaald</span>' : '<span class="tbl-badge muted">Nog open</span>'}</td>
+                    </tr>
+                `).join('');
+            }
+            const sumPlayed = document.getElementById('passport-modal-played');
+            if (sumPlayed) sumPlayed.textContent = `${playedCount} / 7 onderdelen gespeeld (${pct}%)`;
+            const sumBoss = document.getElementById('passport-modal-bosses');
+            if (sumBoss) sumBoss.textContent = `${bossCount} / 7 Eindbazen verslagen 🏆`;
+            const sumScore = document.getElementById('passport-modal-total-score');
+            if (sumScore) sumScore.textContent = `Totaalscore: ${totalScoreSum} pt`;
+            const sumRank = document.getElementById('passport-modal-rank');
+            if (sumRank) sumRank.textContent = `${rank.icon} ${rank.label}`;
+            const dateEl = document.getElementById('passport-modal-date');
+            if (dateEl) {
+                try {
+                    dateEl.textContent = new Date().toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' });
+                } catch (_e) {
+                    dateEl.textContent = new Date().toISOString().slice(0, 16).replace('T', ' ');
+                }
+            }
+        }
+
+        function refreshPassportUI() {
+            const studentName = readAndHealStudentName();
+            const barInp = document.getElementById('passport-name-input');
+            if (barInp && document.activeElement !== barInp) barInp.value = studentName;
+            const modInp = document.getElementById('passport-modal-name-input');
+            if (modInp && document.activeElement !== modInp) modInp.value = studentName;
+
+            let playedCount = 0;
+            let bossCount = 0;
+            let totalScoreSum = 0;
+            const snapshots = [];
+
+            for (const g of GAME_DEFS) {
+                const st = readGameProgress(g);
+                snapshots.push({ game: g, st });
+                if (st.played) playedCount++;
+                if (st.bossWon) bossCount++;
+                totalScoreSum += st.bestScore;
+
+                const cardEl = document.querySelector(`[data-game-id="${g.id}"]`);
+                if (cardEl) {
+                    cardEl.dataset.played = String(st.played);
+                    cardEl.dataset.bossWon = String(st.bossWon);
+                    cardEl.classList.toggle('card-is-played', st.played);
+                    cardEl.classList.toggle('card-is-mastered', st.bossWon);
+                }
+                const statusEl = document.getElementById(`card-status-${g.id}`);
+                if (statusEl) {
+                    statusEl.innerHTML = renderCardStatusInnerHtml(g, st);
+                }
+            }
+
+            const pct = Math.round((playedCount / GAME_DEFS.length) * 100);
+            const playedEl = document.getElementById('passport-played');
+            if (playedEl) playedEl.textContent = `${playedCount} / 7 onderdelen gespeeld`;
+
+            const bossesEl = document.getElementById('passport-bosses');
+            if (bossesEl) bossesEl.textContent = `${bossCount} / 7 Eindbazen verslagen 🏆`;
+
+            const barEl = document.getElementById('passport-progress-bar');
+            if (barEl) barEl.setAttribute('aria-valuenow', String(playedCount));
+
+            const fillEl = document.getElementById('passport-progress-fill');
+            if (fillEl) fillEl.style.width = `${pct}%`;
+
+            const pctEl = document.getElementById('passport-progress-pct');
+            if (pctEl) pctEl.textContent = `${pct}%`;
+
+            const rank = computeMasteryRank(playedCount, bossCount);
+            const rankEl = document.getElementById('passport-rank-badge');
+            if (rankEl) rankEl.textContent = `${rank.icon} ${rank.label}`;
+
+            renderPassportModalBody(snapshots, playedCount, bossCount, totalScoreSum, pct, rank);
+        }
+
+        // Bind student name inputs
+        for (const inpId of ['passport-name-input', 'passport-modal-name-input']) {
+            const el = document.getElementById(inpId);
+            if (!el) continue;
+            el.addEventListener('input', () => persistStudentName(el.value, el, false));
+            el.addEventListener('change', () => persistStudentName(el.value, el, true));
+            el.addEventListener('blur', () => persistStudentName(el.value, el, true));
+        }
+
+        // Bind live cross-tab / bfcache / focus listeners
+        window.addEventListener('storage', (ev) => {
+            if (!ev.key || ev.key.startsWith('kassa-') || ev.key.startsWith('dsort-')) {
+                refreshPassportUI();
+            }
+        });
+        window.addEventListener('pageshow', () => refreshPassportUI());
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) refreshPassportUI();
+        });
+        window.addEventListener('focus', () => refreshPassportUI());
+
+        // =====================================================================
+        //  6. FILTER TABS (Accessible Roving Tabindex & Section Visibility)
+        // =====================================================================
+        const tabButtons = Array.from(document.querySelectorAll('[role="tab"][data-filter]'));
+        const secDeel1 = document.getElementById('sec-deel-1');
+        const secDeel2 = document.getElementById('sec-deel-2');
+        const gridDeel2 = document.getElementById('grid-deel-2');
+        const allCards = Array.from(document.querySelectorAll('.game-card[data-category]'));
+        const filterLiveRegion = document.getElementById('filter-live-region');
+
+        function applyCategoryFilter(filterKey, announce = false) {
+            for (const btn of tabButtons) {
+                const active = (btn.dataset.filter === filterKey);
+                btn.setAttribute('aria-selected', String(active));
+                btn.tabIndex = active ? 0 : -1;
+            }
+
+            let visibleDeel1 = 0;
+            let visibleDeel2 = 0;
+            for (const card of allCards) {
+                const cat = card.dataset.category;
+                const show = (filterKey === 'all') || (cat === filterKey);
+                card.hidden = !show;
+                if (show) {
+                    if (cat === 'basis') visibleDeel1++;
+                    else visibleDeel2++;
+                }
+            }
+
+            if (secDeel1) secDeel1.hidden = (visibleDeel1 === 0);
+            if (secDeel2) secDeel2.hidden = (visibleDeel2 === 0);
+            if (gridDeel2) gridDeel2.dataset.visibleCount = String(visibleDeel2);
+
+            if (announce && filterLiveRegion) {
+                const totalShown = visibleDeel1 + visibleDeel2;
+                filterLiveRegion.textContent = `${totalShown} van de 7 onderdelen zichtbaar.`;
+            }
+        }
+
+        tabButtons.forEach((btn, idx) => {
+            btn.addEventListener('click', () => applyCategoryFilter(btn.dataset.filter, true));
+            btn.addEventListener('keydown', (e) => {
+                let nextIdx = -1;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabButtons.length;
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx + tabButtons.length - 1) % tabButtons.length;
+                else if (e.key === 'Home') nextIdx = 0;
+                else if (e.key === 'End') nextIdx = tabButtons.length - 1;
+
+                if (nextIdx >= 0) {
+                    e.preventDefault();
+                    const targetBtn = tabButtons[nextIdx];
+                    targetBtn.focus();
+                    applyCategoryFilter(targetBtn.dataset.filter, true);
+                }
+            });
+        });
+
+        // =====================================================================
+        //  7. SANDBOX-SAFE TOAST & HEADER FULLSCREEN TOGGLE
+        // =====================================================================
+        let toastTimer = null;
+        const toastEl = document.getElementById('portal-toast');
+        const toastMsgEl = document.getElementById('portal-toast-msg');
+        const toastLinkEl = document.getElementById('portal-toast-link');
+        const toastCloseBtn = document.getElementById('portal-toast-close');
+
+        function showPortalToast(message, linkUrl) {
+            if (!toastEl || !toastMsgEl || !toastLinkEl) return;
+            toastMsgEl.textContent = message;
+            toastLinkEl.setAttribute('href', linkUrl || GH_KASSA_BASE);
+            toastEl.hidden = false;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.hidden = true;
+            }, 6500);
+        }
+
+        if (toastCloseBtn && toastEl) {
+            toastCloseBtn.addEventListener('click', () => {
+                clearTimeout(toastTimer);
+                toastEl.hidden = true;
+            });
+        }
+
+        function isFullscreenBlockedInFrame() {
+            if (!isEmbeddedFrame()) return false;
+            if (!window.origin || window.origin === 'null') return true;
+            const fp = document.permissionsPolicy || document.featurePolicy;
+            const hasFp = Boolean(fp && typeof fp.allowsFeature === 'function');
+            if (hasFp && !fp.allowsFeature('fullscreen')) return true;
+
+            const fe = getSameOriginFrameElement();
+            if (fe) {
+                if (fe.hasAttribute('sandbox') && !/\ballow-fullscreen\b/i.test(fe.getAttribute('sandbox') || '')) {
+                    return true;
+                }
+                if (
+                    !fe.hasAttribute('allowfullscreen') &&
+                    !fe.hasAttribute('webkitallowfullscreen') &&
+                    !/\bfullscreen\b/i.test(fe.getAttribute('allow') || '')
+                ) {
+                    return true;
+                }
+                return false;
+            }
+
+            // Cross-origin iframe without Permissions Policy API (e.g. WebKit): avoid touching
+            // document.fullscreenEnabled / requestFullscreen, which emits a WebKit pageerror when
+            // allow="fullscreen" is absent.
+            if (!hasFp) return true;
+            return false;
+        }
+
+        function toggleFullscreen() {
+            const fallbackUrl = (window.location.protocol === 'file:' || !window.origin || window.origin === 'null')
+                ? GH_KASSA_BASE
+                : window.location.href;
+            if (isFullscreenBlockedInFrame()) {
+                showPortalToast('Volledig scherm is geblokkeerd in dit ingesloten kader.', fallbackUrl);
+                return;
+            }
+
+            const docEl = document.documentElement;
+            const activeFs = document.fullscreenElement || document.webkitFullscreenElement;
+            if (activeFs) {
+                const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+                if (exitFn) {
+                    try {
+                        const p = exitFn.call(document);
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                    } catch (_err) {}
+                }
+                return;
+            }
+
+            const canFs = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+            const reqFn = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+
+            if (!canFs || !reqFn) {
+                showPortalToast('Volledig scherm is niet beschikbaar in dit venster.', fallbackUrl);
+                return;
+            }
+
+            try {
+                const res = reqFn.call(docEl);
+                if (res && typeof res.catch === 'function') {
+                    res.catch(() => showPortalToast('Volledig scherm geweigerd door de browser.', fallbackUrl));
+                }
+            } catch (_err) {
+                showPortalToast('Volledig scherm is niet beschikbaar.', fallbackUrl);
+            }
+        }
+
+        const fsBtn = document.getElementById('btn-fullscreen');
+        if (fsBtn) {
+            fsBtn.addEventListener('click', toggleFullscreen);
+            const syncFsBtnLabel = () => {
+                if (isFullscreenBlockedInFrame()) return;
+                const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+                const lbl = active ? 'Volledig scherm sluiten' : 'Volledig scherm';
+                fsBtn.setAttribute('aria-label', lbl);
+                fsBtn.setAttribute('title', lbl);
+            };
+            document.addEventListener('fullscreenchange', syncFsBtnLabel);
+            document.addEventListener('webkitfullscreenchange', syncFsBtnLabel);
+        }
+
+        // =====================================================================
+        //  8. MODAL MANAGEMENT: KASSAPASPOORT OVERZICHT & CANVAS EMBED HUB
+        // =====================================================================
+        const passportBackdrop = document.getElementById('passport-modal-backdrop');
+        const passportModal = document.getElementById('passport-modal');
+        const passportPrintNotice = document.getElementById('passport-print-notice');
+        const embedBackdrop = document.getElementById('embed-modal-backdrop');
+        const embedModal = document.getElementById('embed-modal');
+
+        let lastModalTrigger = null;
+
+        function getActiveModalPanel() {
+            if (passportBackdrop && !passportBackdrop.hidden) return passportModal;
+            if (embedBackdrop && !embedBackdrop.hidden) return embedModal;
+            return null;
+        }
+
+        function closeAllModals(restoreFocus = true) {
+            if (passportBackdrop && !passportBackdrop.hidden) {
+                passportBackdrop.hidden = true;
+                document.body.classList.remove('passport-modal-open');
+            }
+            if (embedBackdrop && !embedBackdrop.hidden) {
+                embedBackdrop.hidden = true;
+            }
+            if (restoreFocus && lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+                try { lastModalTrigger.focus({ preventScroll: true }); } catch (_e) {}
+                lastModalTrigger = null;
+            }
+        }
+
+        function openPassportModal(triggerEl = null) {
+            closeAllModals(false);
+            lastModalTrigger = triggerEl || document.activeElement;
+            refreshPassportUI();
+            if (passportPrintNotice) passportPrintNotice.hidden = true;
+            if (passportBackdrop) {
+                passportBackdrop.hidden = false;
+                document.body.classList.add('passport-modal-open');
+            }
+            const printBtn = document.getElementById('btn-passport-print');
+            if (printBtn) {
+                try { printBtn.focus({ preventScroll: true }); } catch (_e) {}
+            }
+        }
+
+        function isSandboxedModalBlocked() {
+            if (!isEmbeddedFrame()) return false;
+            if (!window.origin || window.origin === 'null' || !SafeStorage.isPersistent()) return true;
+            const fe = getSameOriginFrameElement();
+            if (!fe) return true;
+            if (fe.hasAttribute('sandbox') && !/\ballow-modals\b/i.test(fe.getAttribute('sandbox') || '')) {
+                return true;
+            }
+            return false;
+        }
+
+        function handlePrintPassport() {
+            if (passportBackdrop && passportBackdrop.hidden) {
+                openPassportModal();
+            }
+            if (isSandboxedModalBlocked()) {
+                if (passportPrintNotice) {
+                    const printFallbackUrl = (window.location.protocol === 'file:' || !window.origin || window.origin === 'null')
+                        ? GH_KASSA_BASE
+                        : window.location.href;
+                    passportPrintNotice.hidden = false;
+                    passportPrintNotice.innerHTML =
+                        '💡 Printen vanuit een ingesloten kader: ' +
+                        `<a href="${esc(printFallbackUrl)}" target="_blank" rel="noopener">↗ Open het portaal in een nieuw tabblad</a> om je Kassapaspoort te printen of op te slaan als PDF.`;
+                }
+                return;
+            }
+            if (passportPrintNotice) passportPrintNotice.hidden = true;
+            try {
+                window.print();
+            } catch (_err) {}
+        }
+
+        // Teacher Canvas LMS Embed Generator
+        const embedTargetSelect = document.getElementById('embed-target-select');
+        const embedHeightSelect = document.getElementById('embed-height-select');
+        const embedHeightHint = document.getElementById('embed-height-hint');
+        const embedOutputEl = document.getElementById('embed-code-output');
+        const embedCopyBtn = document.getElementById('btn-copy-embed');
+        const embedCopyStatus = document.getElementById('embed-copy-status');
+        const fmtButtons = Array.from(document.querySelectorAll('.fmt-btn[data-embed-format]'));
+
+        let currentEmbedFormat = 'canvas';
+        let embedCopyTimer = null;
+
+        function getSelectedEmbedTarget() {
+            const id = normalizeEmbedTargetId(embedTargetSelect ? embedTargetSelect.value : 'portal');
+            return EMBED_TARGETS.find((t) => t.id === id) || EMBED_TARGETS[0];
+        }
+
+        function buildEmbedSnippet(target, heightPx, format) {
+            const H = String(heightPx || target.defaultHeight || 800);
+            if (format === 'url') {
+                return target.url;
+            }
+            if (format === 'responsive') {
+                return (
+                    `<div style="position: relative; width: 100%; max-width: 1400px; margin: 0 auto; padding-bottom: 56.25%; border: 1px solid #d5dce4; border-radius: 16px; overflow: hidden;">\n` +
+                    `  <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" title="${esc(target.iframeTitle)}" src="${target.url}" width="100%" height="${H}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen="allowfullscreen" webkitallowfullscreen="webkitallowfullscreen" mozallowfullscreen="mozallowfullscreen"></iframe>\n` +
+                    `</div>\n` +
+                    `<p style="text-align: right; font-size: 13px; margin-top: 4px; max-width: 1400px; margin-left: auto; margin-right: auto;"><a href="${target.url}" target="_blank" rel="noopener">↗ Open ${esc(target.shortName)} in een nieuw tabblad</a></p>`
+                );
+            }
+            // Default: Instructure Canvas LMS Vast (100% RCE-allowlisted)
+            return (
+                `<p><iframe style="border: 1px solid #d5dce4; border-radius: 16px; width: 100%; height: ${H}px;" title="${esc(target.iframeTitle)}" src="${target.url}" width="100%" height="${H}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen="allowfullscreen" webkitallowfullscreen="webkitallowfullscreen" mozallowfullscreen="mozallowfullscreen"></iframe></p>\n` +
+                `<p style="text-align: right; font-size: 13px; margin-top: 4px;"><a href="${target.url}" target="_blank" rel="noopener">↗ Open ${esc(target.shortName)} in een nieuw tabblad</a></p>`
+            );
+        }
+
+        function resetCopyFeedback() {
+            clearTimeout(embedCopyTimer);
+            if (embedCopyBtn) {
+                embedCopyBtn.textContent = '📋 Kopieer Canvas Embed';
+                embedCopyBtn.classList.remove('is-copied');
+            }
+            if (embedCopyStatus) {
+                embedCopyStatus.textContent = '';
+            }
+        }
+
+        function updateEmbedModalOutput() {
+            const target = getSelectedEmbedTarget();
+            const isFixedHeightUsed = (currentEmbedFormat === 'canvas');
+            if (embedHeightSelect) {
+                embedHeightSelect.disabled = !isFixedHeightUsed;
+                embedHeightSelect.title = isFixedHeightUsed
+                    ? 'Kies de iframe-hoogte in Canvas LMS'
+                    : 'Vaste hoogte geldt alleen voor Canvas LMS Vast';
+            }
+            if (embedHeightHint) {
+                embedHeightHint.textContent = `Aanbevolen hoogte voor dit onderdeel: ${target.defaultHeight} px`;
+            }
+            for (const b of fmtButtons) {
+                b.setAttribute('aria-pressed', String(b.dataset.embedFormat === currentEmbedFormat));
+            }
+            const chosenH = (embedHeightSelect && embedHeightSelect.value) ? embedHeightSelect.value : String(target.defaultHeight);
+            if (embedOutputEl) {
+                embedOutputEl.value = buildEmbedSnippet(target, chosenH, currentEmbedFormat);
+            }
+            resetCopyFeedback();
+        }
+
+        function openEmbedModal(targetId = 'portal', triggerEl = null) {
+            closeAllModals(false);
+            lastModalTrigger = triggerEl || document.activeElement;
+            const normId = normalizeEmbedTargetId(targetId);
+            const target = EMBED_TARGETS.find((t) => t.id === normId) || EMBED_TARGETS[0];
+
+            currentEmbedFormat = 'canvas';
+            if (embedTargetSelect) embedTargetSelect.value = target.id;
+            if (embedHeightSelect) embedHeightSelect.value = String(target.defaultHeight);
+            updateEmbedModalOutput();
+
+            if (embedBackdrop) embedBackdrop.hidden = false;
+            if (embedCopyBtn) {
+                try { embedCopyBtn.focus({ preventScroll: true }); } catch (_e) {}
+            }
+        }
+
+        function copyEmbedSnippet() {
+            if (!embedOutputEl || !embedCopyBtn || !embedCopyStatus) return;
+            const text = embedOutputEl.value;
+            let copiedSync = false;
+
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;';
+                document.body.appendChild(ta);
+                ta.focus({ preventScroll: true });
+                ta.select();
+                ta.setSelectionRange(0, text.length);
+                copiedSync = Boolean(document.execCommand && document.execCommand('copy'));
+                document.body.removeChild(ta);
+            } catch (_err) {}
+
+            try {
+                embedOutputEl.focus({ preventScroll: true });
+                embedOutputEl.select();
+                embedOutputEl.setSelectionRange(0, text.length);
+            } catch (_err) {}
+
+            embedCopyBtn.textContent = '✅ Gekopieerd!';
+            embedCopyBtn.classList.add('is-copied');
+            embedCopyStatus.textContent = copiedSync
+                ? '✅ Code gekopieerd! Plak nu met Ctrl+V in de Canvas HTML-editor (</>).'
+                : '✅ Code klaar om te plakken (Ctrl+V / Ctrl+C) in de Canvas HTML-editor (</>).';
+
+            const fp = document.permissionsPolicy || document.featurePolicy;
+            const inFrame = isEmbeddedFrame();
+            const canAsyncClipboard = Boolean(
+                navigator.clipboard &&
+                typeof navigator.clipboard.writeText === 'function' &&
+                (inFrame
+                    ? (!copiedSync && window.origin !== 'null' && fp && typeof fp.allowsFeature === 'function' && fp.allowsFeature('clipboard-write'))
+                    : (!fp || typeof fp.allowsFeature !== 'function' || fp.allowsFeature('clipboard-write')))
+            );
+
+            if (canAsyncClipboard) {
+                try {
+                    const p = navigator.clipboard.writeText(text);
+                    if (p && typeof p.catch === 'function') {
+                        p.then(() => {
+                            if (embedCopyBtn.classList.contains('is-copied')) {
+                                embedCopyStatus.textContent = '✅ Code gekopieerd! Plak nu met Ctrl+V in de Canvas HTML-editor (</>).';
+                            }
+                        }).catch(() => {});
+                    }
+                } catch (_err) {}
+            }
+
+            clearTimeout(embedCopyTimer);
+            embedCopyTimer = setTimeout(() => {
+                resetCopyFeedback();
+            }, 2600);
+        }
+
+        // Bind Modal Triggers & Controls
+        const btnPassportOpen = document.getElementById('btn-passport-modal');
+        if (btnPassportOpen) btnPassportOpen.addEventListener('click', () => openPassportModal(btnPassportOpen));
+
+        const btnPassportClose = document.getElementById('btn-passport-close');
+        if (btnPassportClose) btnPassportClose.addEventListener('click', () => closeAllModals(true));
+
+        const btnPassportPrint = document.getElementById('btn-passport-print');
+        if (btnPassportPrint) btnPassportPrint.addEventListener('click', handlePrintPassport);
+
+        if (passportBackdrop) {
+            passportBackdrop.addEventListener('click', (e) => {
+                if (e.target === passportBackdrop) closeAllModals(true);
+            });
+        }
+
+        const btnEmbedOpen = document.getElementById('btn-open-embed-modal');
+        if (btnEmbedOpen) btnEmbedOpen.addEventListener('click', () => openEmbedModal('portal', btnEmbedOpen));
+
+        const btnEmbedClose = document.getElementById('btn-close-embed-modal');
+        if (btnEmbedClose) btnEmbedClose.addEventListener('click', () => closeAllModals(true));
+
+        if (embedBackdrop) {
+            embedBackdrop.addEventListener('click', (e) => {
+                if (e.target === embedBackdrop) closeAllModals(true);
+            });
+        }
+
+        document.querySelectorAll('[data-embed-target]').forEach((btn) => {
+            btn.addEventListener('click', () => openEmbedModal(btn.dataset.embedTarget, btn));
+        });
+
+        if (embedTargetSelect) {
+            embedTargetSelect.addEventListener('change', () => {
+                const target = getSelectedEmbedTarget();
+                if (embedHeightSelect) embedHeightSelect.value = String(target.defaultHeight);
+                updateEmbedModalOutput();
+            });
+        }
+        if (embedHeightSelect) {
+            embedHeightSelect.addEventListener('change', updateEmbedModalOutput);
+        }
+        fmtButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                currentEmbedFormat = btn.dataset.embedFormat || 'canvas';
+                updateEmbedModalOutput();
+            });
+        });
+        if (embedCopyBtn) {
+            embedCopyBtn.addEventListener('click', copyEmbedSnippet);
+        }
+
+        // Global Escape & Dialog Focus Trap
+        document.addEventListener('keydown', (e) => {
+            const activePanel = getActiveModalPanel();
+            if (!activePanel) return;
+
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeAllModals(true);
+                return;
+            }
+            if (e.key === 'Tab') {
+                const focusables = Array.from(
+                    activePanel.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+                ).filter((el) => !el.hidden && el.offsetParent !== null);
+                if (focusables.length === 0) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        // Initial synchronous hydration on page load
+        applySmartCardUrls();
+        refreshPassportUI();
+        updateEmbedModalOutput();
+    })();
+    </script>
 </body>
 </html>

@@ -2,38 +2,39 @@
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Winkel Rush PRO – Hectische top-view winkel-actiegame van ROC van Amsterdam. Help klanten, neem goederen aan, vul schappen, dweil en reken razendsnel af!">
     <title>Winkel Rush PRO – Run de Winkel! · ROC van Amsterdam</title>
-    <link rel="icon" href="assets/favicon-rocva.ico" sizes="any">
-    <link rel="icon" type="image/svg+xml" href="assets/logo-rocva.svg">
-    <link rel="apple-touch-icon" href="assets/logo-rocva.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ED1A3B'/%3E%3Cpath d='M12 0h20v64H12A12 12 0 0 1 0 52V12A12 12 0 0 1 12 0z' fill='%23ffffff'/%3E%3Ctext x='16' y='41' font-family='Arial,sans-serif' font-weight='900' font-size='24' text-anchor='middle' fill='%23ED1A3B'%3ER%3C/text%3E%3Ctext x='48' y='41' font-family='Arial,sans-serif' font-weight='900' font-size='19' text-anchor='middle' fill='%23ffffff'%3EOC%3C/text%3E%3C/svg%3E">
     <style>
         :root {
             --roc-red: #ED1A3B;
             --roc-red-dark: #C10D1A;
             --roc-ink: #36404D;
+            --roc-slate: #52677F;
             --roc-muted: #52677F;
             --roc-soft: #617993;
             --roc-bg: #EAEDF1;
+            --roc-surface: #F4F5F7;
             --roc-light: #F4F5F7;
-            --green: #059669;
+            --ok: #15803D;
+            --green: #15803D;
+            --err: #DC2626;
+            --info-blue: #2563EB;
             --amber: #D97706;
         }
         *, *::before, *::after { box-sizing: border-box; }
         html, body {
             margin: 0; padding: 0; width: 100%; height: 100%;
-            font-family: 'Figtree', Helvetica, Arial, sans-serif;
+            font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background: var(--roc-bg);
             color: var(--roc-ink);
             overflow: hidden;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
+            touch-action: manipulation;
         }
+        button, input, select, textarea { font-family: inherit; touch-action: manipulation; }
         #app {
             position: relative;
             width: 100%;
@@ -54,26 +55,26 @@
             justify-content: space-between;
             gap: 8px;
             padding: 7px 14px;
-            background: rgba(255,255,255,0.95);
+            background: rgba(255,255,255,0.96);
             border-bottom: 2px solid var(--roc-bg);
             z-index: 30;
             flex-shrink: 0;
             flex-wrap: wrap;
         }
         .hud-grp { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-        .roc-logo-sm { height: 34px; width: auto; border-radius: 6px; border: 1px solid var(--roc-bg); background: #fff; }
-        .roc-logo-lg { height: 68px; width: auto; border-radius: 10px; border: 1px solid var(--roc-bg); box-shadow: 0 8px 20px rgba(54,64,77,0.12); background: #fff; margin-bottom: 10px; }
+        .roc-logo-sm, .rocva-hud-logo { height: 34px; width: auto; border-radius: 6px; border: 1px solid var(--roc-bg); background: #fff; flex-shrink: 0; }
+        .roc-logo-lg, .rocva-logo-menu { height: 64px; width: auto; border-radius: 10px; border: 1px solid var(--roc-bg); box-shadow: 0 8px 20px rgba(54,64,77,0.12); background: #fff; margin-bottom: 8px; }
         .pill {
             background: #fff;
             border: 1px solid #d5dce4;
             border-radius: 12px;
             padding: 4px 11px;
             text-align: center;
-            min-width: 68px;
+            min-width: 64px;
             box-shadow: 0 2px 5px rgba(54,64,77,0.06);
         }
-        .pill .l { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; }
-        .pill .v { font-size: 19px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .pill .l { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.78; }
+        .pill .v { font-size: 18.5px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
         .pill.red { background: var(--roc-red); color: #fff; border-color: var(--roc-red-dark); }
         .pill.dark { background: var(--roc-ink); color: #fff; border-color: #1f2933; }
         .pill.green { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
@@ -81,11 +82,12 @@
         @keyframes pulsePop { to { transform: scale(1.06); } }
 
         .icon-btn {
-            width: 40px; height: 40px; border-radius: 11px; border: 1px solid #d5dce4;
-            background: #fff; font-size: 18px; cursor: pointer;
+            width: 38px; height: 38px; border-radius: 11px; border: 1px solid #d5dce4;
+            background: #fff; color: var(--roc-ink); font-size: 18px; cursor: pointer;
             display: inline-flex; align-items: center; justify-content: center;
-            transition: transform 0.1s;
+            transition: transform 0.1s, background 0.12s;
         }
+        .icon-btn:hover { background: var(--roc-surface); }
         .icon-btn:active { transform: scale(0.92); }
 
         /* Canvas Stage */
@@ -102,80 +104,180 @@
         }
         canvas#world { display: block; touch-action: none; cursor: pointer; }
 
+        /* Floating Touch Sprint-Dash Button */
+        .dash-fab {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            z-index: 45;
+            min-width: 92px;
+            height: 46px;
+            padding: 0 15px;
+            border-radius: 999px;
+            border: 2.5px solid #ffffff;
+            background: linear-gradient(135deg, var(--roc-red), #f59e0b);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 13.5px;
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 10px 22px rgba(237, 26, 59, 0.35);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.1s, opacity 0.15s;
+        }
+        .dash-fab:active { transform: scale(0.92); }
+        .dash-fab.cd {
+            background: var(--roc-ink);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+            opacity: 0.84;
+            cursor: default;
+        }
+
         /* Quick Mini-Check Popup above Register */
         #mini-check {
             position: absolute;
-            bottom: 18px;
+            bottom: 14px;
             left: 50%;
             transform: translateX(-50%);
             background: #ffffff;
             border: 3px solid var(--roc-red);
             border-radius: 20px;
-            padding: 12px 16px;
-            box-shadow: 0 20px 40px rgba(15,23,42,0.28);
+            padding: 12px 15px;
+            box-shadow: 0 20px 42px rgba(15,23,42,0.32);
             z-index: 60;
-            width: min(92vw, 480px);
+            width: min(94vw, 540px);
             display: none;
-            animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+            touch-action: manipulation;
+            animation: popIn 0.2s cubic-bezier(0.34,1.56,0.64,1);
         }
-        @keyframes popIn { from { transform: translateX(-50%) scale(0.85); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+        @keyframes popIn { from { transform: translateX(-50%) scale(0.88); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+        .mc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+        .mc-cat { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--roc-red); }
+        .mc-timer-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+        .mc-timer-fill { height: 100%; width: 100%; background: #10b981; transition: width 0.08s linear; }
+        .mc-q { font-size: 14.5px; font-weight: 800; color: var(--roc-ink); margin-bottom: 10px; line-height: 1.3; text-align: left; }
+        #mini-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        #mini-opts button {
+            font-size: 13px; padding: 9px 8px; border-radius: 11px; line-height: 1.2;
+            display: flex; align-items: center; justify-content: flex-start; gap: 6px; text-align: left;
+            touch-action: manipulation;
+        }
+        .mc-key {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 6px; padding: 2px 5px; font-size: 11px; font-weight: 900; flex-shrink: 0;
+        }
 
         /* Damage flash & Toast */
         #flash { position: absolute; inset: 0; background: rgba(237,26,59,0.26); pointer-events: none; opacity: 0; z-index: 50; transition: opacity 0.15s; }
         .toast {
-            position: absolute; top: 16%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
-            padding: 10px 22px; border-radius: 14px; font-weight: 900; font-size: 22px;
-            pointer-events: none; opacity: 0; z-index: 80; white-space: nowrap;
-            box-shadow: 0 14px 30px rgba(0,0,0,0.22); transition: all 0.28s cubic-bezier(0.34,1.56,0.64,1);
+            position: absolute; top: 15%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+            padding: 9px 18px; border-radius: 14px; font-weight: 900; font-size: clamp(14px, 3.8vw, 20px);
+            max-width: calc(100vw - 24px); white-space: normal; text-align: center;
+            pointer-events: none; opacity: 0; z-index: 80;
+            box-shadow: 0 14px 30px rgba(0,0,0,0.22); transition: all 0.26s cubic-bezier(0.34,1.56,0.64,1);
         }
         .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        .toast.ok { background: #059669; color: #fff; }
-        .toast.err { background: var(--roc-red); color: #fff; }
-        .toast.rush { background: linear-gradient(135deg, #f59e0b, #ed1a3b); color: #fff; }
+        .toast.ok { background: var(--ok); color: #fff; }
+        .toast.err { background: var(--err); color: #fff; }
+        .toast.info { background: var(--info-blue); color: #fff; }
+        .toast.rush { background: linear-gradient(135deg, #f59e0b, var(--roc-red)); color: #fff; }
 
         /* Modals */
         #modal-backdrop {
             position: absolute; inset: 0; z-index: 100;
             background: rgba(30, 41, 59, 0.48); backdrop-filter: blur(3px);
-            display: flex; align-items: center; justify-content: center; padding: 14px;
-            touch-action: pan-y;
+            display: flex; align-items: center; justify-content: center; padding: 12px;
+            touch-action: pan-y pinch-zoom;
         }
         .modal {
-            background: #fff; border-radius: 26px; padding: 24px 26px;
-            width: 100%; max-width: 900px; max-height: 93vh; overflow-y: auto;
+            position: relative;
+            background: #fff; border-radius: 24px; padding: 22px 24px;
+            width: 100%; max-width: 900px; max-height: calc(100dvh - 24px); overflow-y: auto;
             box-shadow: 0 25px 50px -12px rgba(15,23,42,0.35);
             border: 1px solid var(--roc-bg); text-align: center;
-            touch-action: pan-y;
+            touch-action: pan-y pinch-zoom;
+            -webkit-overflow-scrolling: touch;
         }
-        .mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .mode-card { border-radius: 18px; padding: 16px; text-align: left; color: #fff; cursor: pointer; box-shadow: 0 10px 22px -6px rgba(15,23,42,0.22); transition: transform 0.12s; }
-        .mode-card:hover { transform: translateY(-2px); }
+        .modal-corner-btns {
+            position: absolute; top: 14px; right: 16px;
+            display: flex; align-items: center; gap: 6px; z-index: 5;
+        }
+        .mode-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-bottom: 14px; }
+        .mode-card { border-radius: 18px; padding: 15px; text-align: left; color: #fff; cursor: pointer; border: none; width: 100%; box-shadow: 0 10px 22px -6px rgba(15,23,42,0.22); transition: filter 0.14s, box-shadow 0.14s, transform 0.1s; }
+        .mode-card:hover { filter: brightness(1.06); box-shadow: 0 14px 28px -6px rgba(15,23,42,0.32); }
         .mode-card:active { transform: scale(0.96); }
+        .mode-card-icon { font-size: 30px; margin-bottom: 4px; line-height: 1; flex-shrink: 0; }
         .btn {
-            border: none; border-radius: 13px; padding: 11px 16px; font-weight: 800; font-size: 14.5px;
+            border: none; border-radius: 13px; padding: 10px 15px; font-weight: 800; font-size: 14px;
             cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
             transition: transform 0.1s, filter 0.12s; font-family: inherit;
         }
         .btn:active { transform: scale(0.95); }
         .btn-roc { background: var(--roc-red); color: #fff; }
         .btn-dark { background: var(--roc-ink); color: #fff; }
-        .btn-green { background: var(--green); color: #fff; }
-        .btn-light { background: var(--roc-light); color: var(--roc-ink); border: 1px solid #d5dce4; }
-        .info-card { background: var(--roc-light); border: 1px solid #d5dce4; border-radius: 15px; padding: 12px 15px; text-align: left; }
+        .btn-green { background: var(--ok); color: #fff; }
+        .btn-light { background: var(--roc-surface); color: var(--roc-ink); border: 1px solid #d5dce4; }
+        .info-card { background: var(--roc-surface); border: 1px solid #d5dce4; border-radius: 15px; padding: 12px 15px; text-align: left; }
         .upg-card {
-            background: #fff; border: 2px solid #d5dce4; border-radius: 18px; padding: 16px;
-            cursor: pointer; text-align: left; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+            background: #fff; border: 2px solid #d5dce4; border-radius: 18px; padding: 15px;
+            cursor: pointer; text-align: left; transition: border-color 0.14s, box-shadow 0.14s, filter 0.14s, transform 0.1s;
         }
-        .upg-card:hover { border-color: var(--roc-red); transform: translateY(-3px); box-shadow: 0 12px 24px -8px rgba(237,26,59,0.22); }
+        .upg-card:hover { border-color: var(--roc-red); filter: brightness(1.03); box-shadow: 0 12px 24px -8px rgba(237,26,59,0.24); }
         .chip-btn {
             border: 2px solid #d5dce4; background: #fff; color: var(--roc-ink); font-weight: 800;
-            font-size: 13px; padding: 7px 13px; border-radius: 999px; cursor: pointer; font-family: inherit;
+            font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer; font-family: inherit;
         }
         .chip-btn.active { background: var(--roc-red); color: #fff; border-color: var(--roc-red); }
         table.hs { width: 100%; border-collapse: collapse; font-size: 14px; }
         table.hs th { font-size: 11px; text-transform: uppercase; color: var(--roc-soft); padding: 6px; text-align: left; }
-        table.hs td { padding: 8px 6px; border-top: 1px solid var(--roc-light); text-align: left; font-weight: 700; }
+        table.hs td { padding: 8px 6px; border-top: 1px solid var(--roc-surface); text-align: left; font-weight: 700; }
         table.hs tr.me td { background: #fef9c3; font-weight: 900; }
+
+        /* Compact Canvas LMS iframe height (760px–800px) */
+        @media (max-height: 800px) {
+            .modal { padding: 15px 19px; }
+            .roc-logo-lg, .rocva-logo-menu { height: 50px; margin-bottom: 5px; }
+            .mode-card { padding: 11px 13px; }
+            .mode-cards { gap: 9px; margin-bottom: 11px; }
+        }
+        /* Narrow desktop / Canvas column (<= 920px, e.g. 720x760 & 860x780) */
+        @media (max-width: 920px) {
+            .hud { padding: 5px 10px; gap: 5px; }
+            .hud-grp { gap: 5px; }
+            .roc-logo-sm, .rocva-hud-logo { height: 28px; }
+            .pill { padding: 3px 8px; min-width: 48px; border-radius: 10px; }
+            .pill .l { font-size: 8.5px; }
+            .pill .v { font-size: 14.5px; }
+            .icon-btn { width: 34px; height: 34px; font-size: 16px; border-radius: 9px; }
+        }
+        /* Portrait mobile (<= 640px, e.g. 390x844) */
+        @media (max-width: 640px) {
+            .hud { padding: 4px 6px; gap: 4px; }
+            .hud-grp { gap: 4px; }
+            .roc-logo-sm, .rocva-hud-logo { height: 24px; }
+            .pill { padding: 2px 6px; min-width: 40px; border-radius: 8px; }
+            .pill .l { font-size: 7.5px; letter-spacing: 0.02em; }
+            .pill .v { font-size: 12.5px; }
+            .icon-btn { width: 30px; height: 30px; font-size: 14px; border-radius: 8px; }
+            #modal-backdrop { padding: 8px; }
+            .modal { padding: 14px 13px; border-radius: 20px; max-height: calc(100dvh - 16px); }
+            .modal-corner-btns { top: 10px; right: 10px; gap: 4px; }
+            .roc-logo-lg, .rocva-logo-menu { height: 42px; margin-bottom: 4px; }
+            .mode-cards { grid-template-columns: 1fr; gap: 7px; margin-bottom: 10px; }
+            .mode-card { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 14px; }
+            .mode-card-icon { font-size: 26px; margin-bottom: 0; }
+            .btn { padding: 9px 11px; font-size: 13px; border-radius: 11px; }
+            .dash-fab { right: 10px; bottom: 10px; min-width: 78px; height: 42px; padding: 0 12px; font-size: 12.5px; }
+        }
+        @media (max-width: 520px) {
+            #mini-opts { grid-template-columns: 1fr; gap: 6px; }
+            #mini-opts button { padding: 8px 10px; font-size: 13px; }
+        }
     </style>
 </head>
 <body>
@@ -184,11 +286,33 @@
     <div id="flash"></div>
     <div id="toast" class="toast"></div>
 
-    <header id="hud" class="hud" style="display:none"></header>
+    <header id="hud" class="hud" style="display:none">
+        <div class="hud-grp">
+            <img id="hud-logo" alt="ROC van Amsterdam" class="roc-logo-sm rocva-hud-logo">
+            <div class="pill"><div class="l">Score</div><div class="v" id="hud-score">0</div></div>
+            <div class="pill green" id="hud-rev-pill"><div class="l">Omzet</div><div class="v" id="hud-rev">€ 0</div></div>
+            <div class="pill red"><div class="l" id="hud-cust-lbl">Dag 1/10</div><div class="v" id="hud-cust">0/7 👤</div></div>
+            <div class="pill"><div class="l">Combo</div><div class="v" id="hud-combo">x0</div></div>
+            <div class="pill" id="hud-rush-pill"><div class="l">🔥 Rush</div><div class="v" id="hud-rush">0%</div></div>
+        </div>
+        <div class="hud-grp">
+            <div class="pill dark"><div class="l" id="hud-time-lbl">Tijd</div><div class="v" id="hud-time">0:00</div></div>
+            <div class="pill" id="hud-lives-pill"><div class="l">Tevredenheid</div><div class="v" id="hud-lives">❤️❤️❤️❤️</div></div>
+            <button type="button" class="icon-btn" id="hud-sound-btn" onclick="toggleSound()" aria-label="Geluid aan of uit" title="Geluid">🔊</button>
+            <button type="button" class="icon-btn fullscreen-btn" id="btn-fullscreen" onclick="toggleFullscreen()" aria-label="Volledig scherm" title="Volledig scherm (F11)">⛶</button>
+            <button type="button" class="icon-btn" id="hud-pause-btn" onclick="showPause()" aria-label="Pauze" title="Pauze (P / Esc)">⏸</button>
+        </div>
+    </header>
 
     <div id="canvas-wrap">
         <canvas id="world"></canvas>
-        <div id="mini-check"></div>
+        <button id="dash-btn" data-testid="dash-btn" type="button" class="dash-fab" style="display:none"
+                onpointerdown="triggerDash(event)" onclick="triggerDash(event)"
+                aria-label="Sprint-Dash (Shift)" title="Sprint-Dash (Shift)">
+            <span class="dash-ico">⚡</span>
+            <span id="dash-lbl" class="dash-lbl">DASH</span>
+        </button>
+        <div id="mini-check" onpointerdown="event.stopPropagation()"></div>
     </div>
 
     <div id="modal-backdrop" style="display:none">
@@ -242,16 +366,11 @@ const UPGRADES = [
     { id: 'coffee',   icon: '☕', name: 'Barista Turbo-bonen', desc: 'Espresso-sprint duurt langer & laadt sneller op' }
 ];
 
-const MINI_CHECKS = [
-    { q: '🪪 Klant (17 jaar) wil 🍺 bier meenemen!', a: '🚫 Weigeren (NIX18)', b: '✅ Verkopen', ok: 0 },
-    { q: '🪪 Klant (19 jaar, geldig ID) koopt 🍷 wijn', a: '✅ Verkopen (18+)', b: '🚫 Weigeren', ok: 0 },
-    { q: '💶 Bon € 13,50 · Klant geeft € 20,00', a: '€ 6,50 terug', b: '€ 7,50 terug', ok: 0 },
-    { q: '💶 Bon € 14,98 (contant) · Afronden op €0,05:', a: '€ 15,00', b: '€ 14,95', ok: 0 },
-    { q: '🔦 € 50 biljet licht helemaal fel wit op onder UV!', a: '🚫 Vals! Weigeren', b: '✅ Accepteren', ok: 0 },
-    { q: '🏷️ Artikel € 20,00 met sticker -25% korting:', a: '€ 15,00 aanslaan', b: '€ 17,50 aanslaan', ok: 0 },
-    { q: '💶 Bon € 12,20 · Klant past bij met € 20,20:', a: '€ 8,00 terug', b: '€ 7,80 terug', ok: 0 },
-    { q: '🪪 Klant (20j) is ID vergeten bij aankoop tabak:', a: '🚫 Weigeren (geen ID)', b: '✅ Toch meegeven', ok: 0 }
-];
+const PORTAL_URL = 'https://meuwsene-rocva.github.io/Kassatrainer/';
+const GAME_CANONICAL_URL = 'https://meuwsene-rocva.github.io/Kassatrainer/winkelrush.html';
+const CANVAS_EMBED_SNIPPET =
+    '<p><iframe style="border: 1px solid #d5dce4; border-radius: 16px; width: 100%; height: 780px;" title="Winkel Rush PRO – ROC van Amsterdam" src="https://meuwsene-rocva.github.io/Kassatrainer/winkelrush.html" width="100%" height="780" loading="lazy" allow="autoplay; fullscreen" allowfullscreen="allowfullscreen" webkitallowfullscreen="webkitallowfullscreen" mozallowfullscreen="mozallowfullscreen"></iframe></p>\n' +
+    '<p style="text-align: right; font-size: 13px; margin-top: 4px;"><a href="https://meuwsene-rocva.github.io/Kassatrainer/winkelrush.html" target="_blank" rel="noopener">↗ Open Winkel Rush PRO in een nieuw tabblad</a></p>';
 
 const DEFAULT_SETTINGS = {
     theme: 'supermarkt',
@@ -263,25 +382,514 @@ const DEFAULT_SETTINGS = {
     sound: true
 };
 
+const SafeStorage = (() => {
+    const mem = new Map();
+    return {
+        get(key) {
+            try {
+                const v = window.localStorage.getItem(key);
+                if (v !== null) { mem.set(key, v); return v; }
+            } catch (e) {}
+            return mem.has(key) ? mem.get(key) : null;
+        },
+        set(key, val) {
+            const str = String(val);
+            mem.set(key, str);
+            try { window.localStorage.setItem(key, str); } catch (e) {}
+        },
+        remove(key) {
+            mem.delete(key);
+            try { window.localStorage.removeItem(key); } catch (e) {}
+        },
+        getJSON(key, fallback) {
+            const raw = this.get(key);
+            if (!raw) return typeof fallback === 'function' ? fallback() : fallback;
+            try { return JSON.parse(raw); }
+            catch (e) { return typeof fallback === 'function' ? fallback() : fallback; }
+        },
+        setJSON(key, val) {
+            try { this.set(key, JSON.stringify(val)); } catch (e) {}
+        }
+    };
+})();
+
 function loadSettings() {
-    try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('kassa-rush-settings') || '{}') }; }
-    catch (e) { return { ...DEFAULT_SETTINGS }; }
+    const saved = SafeStorage.getJSON('kassa-rush-settings', () => ({}));
+    return { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) };
 }
 let settings = loadSettings();
-function saveSettings() { try { localStorage.setItem('kassa-rush-settings', JSON.stringify(settings)); } catch (e) {} }
+function saveSettings() {
+    SafeStorage.setJSON('kassa-rush-settings', settings);
+}
 
 function loadScores() {
-    try { const s = JSON.parse(localStorage.getItem('kassa-rush-scores') || '{}'); return { career: s.career || [], race: s.race || [], endless: s.endless || [] }; }
-    catch (e) { return { career: [], race: [], endless: [] }; }
+    const s = SafeStorage.getJSON('kassa-rush-scores', () => ({})) || {};
+    return {
+        career: Array.isArray(s.career) ? s.career : [],
+        race: Array.isArray(s.race) ? s.race : [],
+        endless: Array.isArray(s.endless) ? s.endless : []
+    };
 }
-function saveScores(s) { try { localStorage.setItem('kassa-rush-scores', JSON.stringify(s)); } catch (e) {} }
+function saveScores(s) {
+    SafeStorage.setJSON('kassa-rush-scores', s);
+}
+
+function updateRushProgress(reason = '') {
+    const prev = SafeStorage.getJSON('kassa-rush-progress', () => ({})) || {};
+    const wonBossNow = (G.mode === 'career' && reason === 'victory' && G.day >= 10);
+    const bossWon = Boolean(prev.bossWon || wonBossNow);
+    const curLevel = G.mode === 'career'
+        ? (wonBossNow ? 10 : Math.max(1, G.day || 1))
+        : Math.max(1, 1 + Math.floor((G.elapsed || 0) / 22000));
+    const maxLevel = bossWon
+        ? Math.max(10, Number(prev.maxLevel) || 0, curLevel)
+        : Math.max(Number(prev.maxLevel) || 0, curLevel);
+    const bestScore = Math.max(Number(prev.bestScore) || 0, Number(G.score) || 0);
+    SafeStorage.setJSON('kassa-rush-progress', {
+        played: true,
+        bestScore,
+        maxLevel,
+        bossWon,
+        updatedAt: new Date().toISOString()
+    });
+}
+
+function getFrameEnv() {
+    const opaqueOrigin = !window.origin || window.origin === 'null';
+    let embedded = false;
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+    let canInspectFrameEl = false;
+    if (embedded && !opaqueOrigin) {
+        try {
+            const ao = window.location.ancestorOrigins;
+            if (ao && ao.length > 0 && ao[0] === window.origin) {
+                canInspectFrameEl = true;
+            }
+        } catch (e) { canInspectFrameEl = false; }
+    }
+    const frameEl = canInspectFrameEl ? window.frameElement : null;
+    return { opaqueOrigin, embedded, canInspectFrameEl, frameEl };
+}
+
+function isStandaloneOrEmbedded() {
+    if (window.location.protocol === 'file:') return true;
+    try { return window.self !== window.top; }
+    catch (e) { return true; }
+}
+
+function portalLinkHtml(cls = 'btn btn-light', label = '🏠 Alle games') {
+    if (isStandaloneOrEmbedded()) {
+        return `<a href="${PORTAL_URL}" target="_blank" rel="noopener" class="${cls}" data-testid="portal-link" style="text-decoration:none">${label}</a>`;
+    }
+    return `<a href="index.html" class="${cls}" data-testid="portal-link" style="text-decoration:none">${label}</a>`;
+}
+
+function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+}
+
+function copyCanvasEmbed(btnEl) {
+    const box = $('embed-preview-box');
+    if (box) box.style.display = 'block';
+    const finish = (ok) => {
+        if (btnEl) {
+            btnEl.textContent = ok ? '✅ Canvas Embed gekopieerd!' : '📋 Code staat klaar hieronder';
+            setTimeout(() => { if (btnEl.isConnected) btnEl.textContent = '📋 Kopieer Canvas Embed'; }, 2400);
+        }
+        if (box) { box.style.display = 'block'; box.focus(); box.select(); }
+        toast(ok ? '📋 Canvas LMS embedcode gekopieerd!' : '📋 Kopieer de embedcode uit het vak', 'ok');
+    };
+    const { opaqueOrigin, embedded, canInspectFrameEl, frameEl } = getFrameEnv();
+    let policyAllows = !embedded;
+    if (document.permissionsPolicy && typeof document.permissionsPolicy.allowsFeature === 'function') {
+        try { policyAllows = Boolean(document.permissionsPolicy.allowsFeature('clipboard-write')); }
+        catch (e) { policyAllows = false; }
+    }
+    const sandboxedSameOrigin = Boolean(canInspectFrameEl && frameEl && frameEl.hasAttribute('sandbox'));
+    const clipAllowed = !opaqueOrigin && Boolean(window.isSecureContext) && policyAllows && !sandboxedSameOrigin &&
+        Boolean(navigator.clipboard && typeof navigator.clipboard.writeText === 'function');
+
+    if (clipAllowed) {
+        navigator.clipboard.writeText(CANVAS_EMBED_SNIPPET)
+            .then(() => finish(true))
+            .catch(() => finish(fallbackCopyText(CANVAS_EMBED_SNIPPET)));
+    } else {
+        finish(fallbackCopyText(CANVAS_EMBED_SNIPPET));
+    }
+}
+
 const esc = str => String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function fmtEurCents(cents) {
+    const sign = cents < 0 ? '-' : '';
+    const abs = Math.abs(Math.round(cents));
+    return sign + '€ ' + Math.floor(abs / 100) + ',' + String(abs % 100).padStart(2, '0');
+}
+function fmtDateNL(d) {
+    return String(d.getDate()).padStart(2, '0') + '-' +
+           String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+}
+function makeDobRelative(now, yearsAgo, dayOffset = 0) {
+    const y = now.getFullYear() - yearsAgo;
+    const base = new Date(y, now.getMonth(), 1);
+    const maxDay = new Date(y, now.getMonth() + 1, 0).getDate();
+    base.setDate(Math.min(now.getDate(), maxDay) + dayOffset);
+    return base;
+}
+function roundCash5(cents) { return Math.round(cents / 5) * 5; }
+
+// 32 authentieke MBO Retail & Ondernemerschap kassachecks (dynamisch + praktijkscenario's)
+const MINI_CHECK_BANK = [
+    // A. NIX18 & Leeftijdscontrole (1-7)
+    () => {
+        const now = new Date();
+        const daysLeft = 4 + Math.floor(Math.random() * 24);
+        const dob = makeDobRelative(now, 18, daysLeft);
+        const prod = pickOne(['🍺 sixpack pils', '🍷 fles rosé', '🚬 pakje sigaretten', '🍹 blikje gin-tonic']);
+        return {
+            cat: '🪪 NIX18 Controle',
+            q: `Vandaag ${fmtDateNL(now)} · ID geboortedatum ${fmtDateNL(dob)} bij ${prod}:`,
+            correct: '🚫 Weigeren (nog 17j)',
+            wrong: ['✅ Verkopen (18+)', '✅ Alleen met ouder-app'],
+            tip: 'NIX18: pas op de 18e verjaardag zelf mag alcohol of tabak verkocht worden.'
+        };
+    },
+    () => {
+        const now = new Date();
+        const daysPast = 1 + Math.floor(Math.random() * 40);
+        const dob = makeDobRelative(now, 18, -daysPast);
+        const prod = pickOne(['🍺 speciaalbier', '🍷 witte wijn', '🍾 prosecco']);
+        return {
+            cat: '🪪 NIX18 Controle',
+            q: `Vandaag ${fmtDateNL(now)} · Geldig ID met geb.datum ${fmtDateNL(dob)} koopt ${prod}:`,
+            correct: '✅ Verkopen (is 18+)',
+            wrong: ['🚫 Weigeren (onder 18)', '🚫 Pas vanaf 21 jaar'],
+            tip: 'Klant is aantoonbaar 18 jaar of ouder met geldig ID: verkoop toegestaan.'
+        };
+    },
+    () => {
+        const estAge = 19 + Math.floor(Math.random() * 5);
+        return {
+            cat: '🪪 25-Jaarsregel',
+            q: `Klant lijkt ongeveer ${estAge} jaar en legt 🍺 bier op de band. Wat doe je eerst?`,
+            correct: '🪪 Eerst geldig ID vragen',
+            wrong: ['✅ Direct aanslaan', '🚫 Meteen weigeren'],
+            tip: 'Bij iedereen die jonger lijkt dan 25 jaar vraag je altijd eerst naar een geldig ID!'
+        };
+    },
+    () => ({
+        cat: '🪪 ID-Bewijs',
+        q: 'Klant (20j) heeft geen pasje bij zich, maar toont een scherpe foto van zijn ID op zijn telefoon:',
+        correct: '🚫 Weigeren (geen fysiek ID)',
+        wrong: ['✅ Foto op telefoon is geldig', '✅ Goed na inzoomen'],
+        tip: 'Een foto of kopie op een telefoon is géén geldig legitimatiebewijs voor NIX18.'
+    }),
+    () => ({
+        cat: '🪪 0.0% Alcoholvrij',
+        q: 'Klant van 16 jaar wil een sixpack 🍺 0.0% alcoholvrije Radler afrekenen:',
+        correct: '✅ Mag verkocht worden (0.0%)',
+        wrong: ['🚫 Weigeren (NIX18)', '🪪 Alleen met ouder erbij'],
+        tip: '0.0% alcoholvrij valt wettelijk niet onder de Alcoholwet.'
+    }),
+    () => ({
+        cat: '🪪 Wederverstrekking',
+        q: 'Klant (19, met ID) rekent 🍷 wijn af terwijl zijn 16-jarige vriend zegt: "Die is voor mij!":',
+        correct: '🚫 Weigeren (wederverstrekking)',
+        wrong: ['✅ Verkopen want koper is 19', '✅ Verkopen met waarschuwing'],
+        tip: 'Als alcohol zichtbaar bestemd is voor een minderjarige (wederverstrekking), moet je weigeren!'
+    }),
+    () => ({
+        cat: '🪪 Geldig Document',
+        q: 'Klant toont een persoonlijke OV-chipkaart met foto en geboortedatum bij aankoop van tabak:',
+        correct: '🚫 Ongeldig ID: weigeren',
+        wrong: ['✅ Geldig want geboortedatum staat erop', '✅ Geldig samen met bankpas'],
+        tip: 'Alleen paspoort, Nederlandse ID-kaart, rijbewijs of verblijfsdocument tellen als geldig ID.'
+    }),
+
+    // B. Afronden op €0,05 vs. PIN Exact & Cadeaubon (8-13)
+    () => {
+        const euros = 6 + Math.floor(Math.random() * 18);
+        const end = pickOne([-2, -1, 1, 2]);
+        const target = euros * 100;
+        const raw = target + end;
+        return {
+            cat: '💶 Contant Afronden',
+            q: `Kassabon is ${fmtEurCents(raw)} · Klant betaalt CONTANT. Welk bedrag reken je af?`,
+            correct: fmtEurCents(target),
+            wrong: [fmtEurCents(target + (end < 0 ? -5 : 5)), fmtEurCents(raw) + ' (niet afronden)'],
+            tip: 'Contante bedragen op ,98/,99/,01/,02 rond je af naar ,00.'
+        };
+    },
+    () => {
+        const base = (5 + Math.floor(Math.random() * 16)) * 100 + pickOne([0, 50]);
+        const target = base + 5;
+        const raw = target + pickOne([-2, -1, 1, 2]);
+        return {
+            cat: '💶 Contant Afronden',
+            q: `Bontotaal is ${fmtEurCents(raw)} · Klant betaalt CONTANT. Afgerond bedrag:`,
+            correct: fmtEurCents(target),
+            wrong: [fmtEurCents(base), fmtEurCents(base + 10)],
+            tip: 'Eindcijfers 3, 4, 6 en 7 rond je bij contante betaling altijd af naar 5 cent!'
+        };
+    },
+    () => {
+        const euros = 7 + Math.floor(Math.random() * 22);
+        const cents = pickOne([98, 99, 43, 27, 62]);
+        const raw = euros * 100 + cents;
+        const rounded = roundCash5(raw);
+        return {
+            cat: '💳 Pinnen = Exact',
+            q: `Bon is ${fmtEurCents(raw)} · Klant betaalt met PIN / contactloos. Wat slaat de pinautomaat aan?`,
+            correct: `${fmtEurCents(raw)} (exact)`,
+            wrong: [`${fmtEurCents(rounded)} (afgerond)`, `${fmtEurCents(raw + 5)} (+5ct pin)`],
+            tip: 'Bij PIN of contactloos betalen wordt NOOIT op € 0,05 afgerond: altijd op de cent precies!'
+        };
+    },
+    () => {
+        const pairs = [
+            { due: 1635, given: 2135, change: 500, d1: 465, d2: 535 },
+            { due: 1220, given: 2020, change: 800, d1: 780, d2: 820 },
+            { due: 1540, given: 2040, change: 500, d1: 460, d2: 540 },
+            { due: 1115, given: 2115, change: 1000, d1: 885, d2: 985 },
+            { due: 650,  given: 1150, change: 500, d1: 450, d2: 550 }
+        ];
+        const p = pickOne(pairs);
+        return {
+            cat: '🪙 Slim Bijpassen',
+            q: `Te betalen ${fmtEurCents(p.due)} · Klant past slim bij met ${fmtEurCents(p.given)}. Wisselgeld:`,
+            correct: `${fmtEurCents(p.change)} terug`,
+            wrong: [`${fmtEurCents(p.d1)} terug`, `${fmtEurCents(p.d2)} terug`],
+            tip: 'Door de losse centen bij te passen krijgt de klant een mooi rond briefje terug!'
+        };
+    },
+    () => ({
+        cat: '🎁 Cadeaubon',
+        q: 'Klant koopt voor € 14,50 en levert een papieren cadeaubon van € 20,00 in (geen restwaarde op pas):',
+        correct: '🚫 Geen € 5,50 contant teruggeven',
+        wrong: ['💶 € 5,50 contant uit de la geven', '💳 € 5,50 terugpinnen naar bank'],
+        tip: 'Op een cadeaubon geef je geen contant geld terug; adviseer de klant eventueel iets kleins bij te pakken.'
+    }),
+    () => ({
+        cat: '🎁 Cadeaubon + Contant',
+        q: 'Totaal € 18,98 · Klant betaalt € 10,00 met cadeaubon en de rest CONTANT:',
+        correct: '€ 9,00 contant bijbetalen',
+        wrong: ['€ 8,95 contant bijbetalen', '🚫 Combineren mag nooit'],
+        tip: 'Restbedrag € 8,98 wordt bij contante bijbetaling afgerond naar € 9,00.'
+    }),
+
+    // C. Vals-Geld & Betaalprocedures (14-19)
+    () => ({
+        cat: '🔦 UV-Controle',
+        q: 'Je houdt een € 50-biljet onder de UV-lamp: het hele papier licht fel wit/blauw op!',
+        correct: '🚫 Verdacht! Beleefd weigeren',
+        wrong: ['✅ Echt! Katoenvezel hoort fel wit', '✂️ Biljet meteen doorknippen'],
+        tip: 'Echt bankbiljetpapier blijft onder UV dof; alleen kleine vezeltjes en specifieke vlakken lichten op.'
+    }),
+    () => ({
+        cat: '💶 Kijk-Voel-Kantel',
+        q: 'Welke snelle handmatige echtheidscontrole pas je toe op eurobiljetten aan de kassa?',
+        correct: '👀 Voelen, Kijken en Kantelen',
+        wrong: ['🖊️ Alleen met balpen op krassen', '💧 Natmaken bij de kraan'],
+        tip: 'Voel het reliëf aan de rand, kijk tegen het licht naar watermerk/veiligheidsdraad en kantel het smaragdgetal.'
+    }),
+    () => ({
+        cat: '🛡️ Vals-Geld Protocol',
+        q: 'Een biljet van € 20 voelt glad aan en mist het watermerk. Hoe reageer je professioneel?',
+        correct: '🗣️ Kalm ander betaalmiddel vragen',
+        wrong: ['📢 Luid "Vals geld!" roepen in de rij', '🤼 Klant vastpakken achter de balie'],
+        tip: 'Blijf altijd kalm en beleefd ("Ik kan dit biljet helaas niet aannemen, kunt u pinnen?").'
+    }),
+    () => ({
+        cat: '💶 Groot Biljet Beleid',
+        q: 'Bij de ingang hangt een sticker "Geen €200 en €500 biljetten". Klant wil € 6,50 betalen met € 200:',
+        correct: '🚫 Beleefd weigeren (winkelbeleid)',
+        wrong: ['✅ Wettig betaalmiddel dus verplicht', '💶 Accepteren zonder wisselgeld'],
+        tip: 'Als een winkel dit vooraf duidelijk bij de ingang/kassa aangeeft, mag je €200/€500-biljetten weigeren.'
+    }),
+    () => ({
+        cat: '💶 Beschadigd Biljet',
+        q: 'Klant geeft een € 10-biljet met een klein scheurtje aan de rand (echtheidskenmerken kloppen):',
+        correct: '✅ Accepteren (apart houden in la)',
+        wrong: ['🚫 Elk scheurtje is ongeldig', '💶 Slechts € 5,00 waarde rekenen'],
+        tip: 'Een echt biljet met een klein scheurtje waarvan ruim meer dan 50% aanwezig is blijft geldig.'
+    }),
+    () => ({
+        cat: '💳 Contactloos Pinnen',
+        q: 'De pinautomaat vraagt bij contactloos betalen plots om de pincode van de klant:',
+        correct: '🔢 Normale veiligheidscheck: laat pincode toetsen',
+        wrong: ['🚫 Pas is geblokkeerd of gestolen', '🔁 Opnieuw aanslaan als contant'],
+        tip: 'Boven de cumulatieve contactloze limiet vraagt de terminal automatisch om de pincode ter beveiliging.'
+    }),
+
+    // D. Kortingen, Statiegeld & Retour (20-26)
+    () => {
+        const cases = [
+            { p: 2000, pct: 25, ans: 1500, w1: 1750, w2: 1600 },
+            { p: 4000, pct: 25, ans: 3000, w1: 3200, w2: 2500 },
+            { p: 3000, pct: 20, ans: 2400, w1: 2000, w2: 2600 },
+            { p: 2500, pct: 20, ans: 2000, w1: 2250, w2: 1800 },
+            { p: 1800, pct: 50, ans: 900,  w1: 800,  w2: 1300 },
+            { p: 5000, pct: 30, ans: 3500, w1: 3000, w2: 4000 }
+        ];
+        const c = pickOne(cases);
+        return {
+            cat: '🏷️ Actiekorting %',
+            q: `Artikel van ${fmtEurCents(c.p)} heeft een geldige actie-sticker -${c.pct}% korting:`,
+            correct: `${fmtEurCents(c.ans)} aanslaan`,
+            wrong: [`${fmtEurCents(c.w1)} aanslaan`, `${fmtEurCents(c.w2)} aanslaan`],
+            tip: `${c.pct}% korting op ${fmtEurCents(c.p)} = ${fmtEurCents(c.p - c.ans)} eraf → ${fmtEurCents(c.ans)}.`
+        };
+    },
+    () => {
+        const unit = pickOne([250, 300, 400, 450, 600]);
+        const qty = pickOne([2, 4]);
+        const payQty = qty / 2;
+        return {
+            cat: '🏷️ 1+1 Gratis',
+            q: `Actie "1+1 GRATIS" op shampoo van ${fmtEurCents(unit)} per stuk · Klant pakt ${qty} stuks:`,
+            correct: `${fmtEurCents(unit * payQty)} totaal`,
+            wrong: [`${fmtEurCents(unit * qty)} totaal`, `${fmtEurCents(Math.round(unit * qty * 0.75))} totaal`],
+            tip: `Bij 1+1 gratis betaalt de klant bij ${qty} stuks slechts ${payQty}× de stuksprijs.`
+        };
+    },
+    () => {
+        const unit = pickOne([400, 600, 800, 1000, 1200, 2000]);
+        const ans = unit + unit / 2;
+        return {
+            cat: '🏷️ 2e Halve Prijs',
+            q: `Actie "2e artikel halve prijs" · Klant koopt 2 gelijke artikelen van ${fmtEurCents(unit)} p/st:`,
+            correct: `${fmtEurCents(ans)} totaal`,
+            wrong: [`${fmtEurCents(unit)} totaal`, `${fmtEurCents(unit * 2)} totaal`],
+            tip: `1e artikel ${fmtEurCents(unit)} + 2e artikel voor 50% (${fmtEurCents(unit / 2)}) = ${fmtEurCents(ans)}.`
+        };
+    },
+    () => {
+        const kind = Math.random() < 0.5
+            ? { item: 'blikjes fris', count: pickOne([2, 4, 6]), dep: 15, other: 25 }
+            : { item: 'grote 1,5L PET-flessen', count: pickOne([2, 3, 4]), dep: 25, other: 15 };
+        const tot = kind.count * kind.dep;
+        return {
+            cat: '♻️ Statiegeld',
+            q: `Hoeveel statiegeld komt er bovenop ${kind.count} ${kind.item}?`,
+            correct: `+ ${fmtEurCents(tot)} (${fmtEurCents(kind.dep)} p/st)`,
+            wrong: [`+ ${fmtEurCents(kind.count * kind.other)}`, '€ 0,00 (geen statiegeld)'],
+            tip: 'Statiegeld in NL: € 0,15 op blikjes en kleine flesjes, € 0,25 op grote plastic flessen (≥1L).'
+        };
+    },
+    () => {
+        const sub = pickOne([850, 1120, 1460, 1900]);
+        const emb = pickOne([150, 225, 340]);
+        return {
+            cat: '♻️ Emballagebon',
+            q: `Boodschappen ${fmtEurCents(sub)} · Klant levert emballagebon van ${fmtEurCents(emb)} in:`,
+            correct: `${fmtEurCents(sub - emb)} te betalen`,
+            wrong: [`${fmtEurCents(sub + emb)} te betalen`, 'Alleen geldig bij volgende week'],
+            tip: 'Een emballagebon trek je direct af van het totaalbedrag op de kassa.'
+        };
+    },
+    () => ({
+        cat: '🔄 Retourbeleid',
+        q: 'Klant wil binnen 7 dagen een ongedragen jas MET prijskaartje en originele kassabon ruilen:',
+        correct: '✅ Netjes retour nemen volgens bon',
+        wrong: ['🚫 Kleding mag nooit geruild worden', '💶 Slechts 50% terugbetalen'],
+        tip: 'Ongedragen artikel met prijskaartje en kassabon binnen de ruiltermijn neem je klantvriendelijk retour.'
+    }),
+    () => ({
+        cat: '🛠️ Garantie / Klacht',
+        q: 'Klant kocht gisteren een blender (met bon) die bij aanzetten direct kapot bleek:',
+        correct: '✅ Kosteloos omruilen of geld terug',
+        wrong: ['🚫 Verwijzen naar fabriek in het buitenland', '💶 € 5,00 administratiekosten rekenen'],
+        tip: 'Wettelijke garantie: de winkelier moet een ondeugdelijk product kosteloos herstellen, vervangen of vergoeden.'
+    }),
+
+    // E. Klantgerichtheid & Winkelveiligheid (27-32)
+    () => ({
+        cat: '😊 Gastvrijheid',
+        q: 'Je vult een schap bij en een klant komt met een vragende blik naast je staan:',
+        correct: '👋 Oogcontact maken, begroeten & helpen',
+        wrong: ['📦 Eerst zwijgend de hele doos leegmaken', '👉 Zonder kijken naar collega wijzen'],
+        tip: 'Klanten gaan altijd vóór vakkenvullen: maak direct oogcontact en begroet vriendelijk.'
+    }),
+    () => ({
+        cat: '🗣️ Klachtafhandeling',
+        q: 'Een klant klaagt geïrriteerd dat een aanbieding uitverkocht is. Wat werkt het best (LSD)?',
+        correct: '👂 Rustig luisteren, begrip tonen & alternatief checken',
+        wrong: ['😤 Zeggen: "Op = op, had u eerder moeten zijn"', '🚶 Weglopen naar het magazijn zonder uitleg'],
+        tip: 'LSD (Luisteren, Samenvatten, Doorvragen) + meedenken de-escaleert bijna elke klacht.'
+    }),
+    () => ({
+        cat: '⚠️ Winkelveiligheid',
+        q: 'Er is een fles frisdrank kapotgevallen in het gangpad. Wat heeft de hoogste prioriteit?',
+        correct: '🧹 Plek direct beveiligen/waarschuwen & opruimen',
+        wrong: ['⏱️ Laten liggen tot sluitingstijd', '📢 Alleen omroepen en doorlopen'],
+        tip: 'Uitglijd- en schervenrisico voorkom je door de plek direct af te schermen en schoon te maken.'
+    }),
+    () => ({
+        cat: '🚨 Diefstalprotocol',
+        q: 'Een verdachte winkeldief wordt agressief en dreigend bij de uitgang. Wat is regel #1?',
+        correct: '🛡️ Eigen veiligheid eerst! Niet vechten, meld/bel hulp',
+        wrong: ['🥊 Fysiek tackelen en deur op slot draaien', '🏃 Buiten op straat achtervolgen'],
+        tip: 'Eigen veiligheid en die van klanten gaat ALTIJD vóór goederen: nooit fysiek vechten!'
+    }),
+    () => ({
+        cat: '📦 FIFO Vakkenvullen',
+        q: 'Je vult verse zuivel/brood bij met een nieuwere THT-datum dan wat er nog staat (FIFO):',
+        correct: '🔄 Nieuwste datum achteraan, oudste vooraan',
+        wrong: ['⏩ Nieuwe voorraad snel vóóraan duwen', '🗑️ Oude voorraad van morgen weggooien'],
+        tip: 'FIFO = First In, First Out: producten met de kortste houdbaarheid staan vooraan zodat je derving voorkomt.'
+    }),
+    () => ({
+        cat: '🚒 Brandveiligheid',
+        q: 'Het magazijn staat vol; mag je tijdelijk 2 rolcontainers vlak voor de groene nooduitgang zetten?',
+        correct: '🚫 Nee, nooduitgangen moeten altijd 100% vrij zijn',
+        wrong: ['✅ Ja, zolang het korter dan 1 uur duurt', '✅ Ja, als er één persoon langs kan'],
+        tip: 'Vluchtwegen en nooduitgangen mogen geen enkele minuut geblokkeerd worden.'
+    })
+];
+
+function nextMiniCheckSpec() {
+    if (!G.checkDeck || G.checkDeck.length === 0) {
+        G.checkDeck = shuffleArr(MINI_CHECK_BANK.map((_, i) => i));
+    }
+    const idx = G.checkDeck.pop();
+    const spec = MINI_CHECK_BANK[idx]();
+    const opts = shuffleArr([
+        { lbl: spec.correct, ok: true },
+        { lbl: spec.wrong[0], ok: false },
+        { lbl: spec.wrong[1], ok: false }
+    ]);
+    return { idx, cat: spec.cat, q: spec.q, opts, tip: spec.tip };
+}
 
 const Sound = {
     ctx: null,
     init() {
         if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.ctx && this.ctx.state === 'suspended') {
+            try {
+                const p = this.ctx.resume();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            } catch (e) {}
+        }
     },
     tone(freq, dur = 0.1, type = 'sine', vol = 0.13, delay = 0, slide = null) {
         if (!settings.sound || !this.ctx) return;
@@ -295,7 +903,8 @@ const Sound = {
         o.connect(g); g.connect(this.ctx.destination);
         o.start(t); o.stop(t + dur + 0.03);
     },
-    step() { this.tone(320, 0.03, 'triangle', 0.03); },
+    step() { this.tone(320, 0.03, 'triangle', 0.025); },
+    dash() { this.tone(290, 0.09, 'triangle', 0.11, 0, 660); this.tone(540, 0.08, 'sine', 0.08, 0.03, 920); },
     pickup() { this.tone(580, 0.07, 'sine', 0.12, 0, 860); },
     stock() { this.tone(720, 0.07, 'triangle', 0.12); this.tone(980, 0.09, 'triangle', 0.12, 0.05); },
     kaching() { this.tone(1046, 0.07, 'triangle', 0.14); this.tone(1568, 0.18, 'triangle', 0.15, 0.06); },
@@ -311,11 +920,16 @@ const Sound = {
 //  WINKEL PLATTEGROND (Logische wereld 1000 × 620)
 // =====================================================================
 const LW = 1000, LH = 620;
+const WORLD_BOUNDS = { minX: 34, maxX: LW - 34, minY: 64, maxY: LH - 32 };
+const R_PLAYER = 18;
+const R_CUST   = 16;
+const R_THIEF  = 17;
+
 const STATIONS = {
     dock:     { x: 105, y: 135, w: 150, h: 130, standX: 205, standY: 145 },
-    trash:    { x: 90,  y: 255, r: 28,  standX: 140, standY: 255 },
-    register: { x: 145, y: 470, w: 150, h: 95,  standX: 145, standY: 410, custX: 255, custY: 475 },
-    coffee:   { x: 895, y: 105, r: 36,  standX: 845, standY: 120 },
+    trash:    { x: 90,  y: 255, r: 28,          standX: 140, standY: 255 },
+    register: { x: 145, y: 470, w: 150, h: 95,  standX: 145, standY: 398, custX: 256, custY: 462 },
+    coffee:   { x: 895, y: 105, r: 36,          standX: 845, standY: 120 },
     door:     { x: 905, y: 500 }
 };
 
@@ -326,10 +940,312 @@ const SHELF_POS = [
     { x: 655, y: 390, w: 150, h: 74, standX: 655, standY: 325 }
 ];
 
+// Solid obstacle AABBs (4 store shelves + checkout counter desk)
+const SOLID_OBSTACLES = [
+    ...SHELF_POS.map((s, i) => ({
+        id: 'shelf_' + i,
+        minX: s.x - s.w / 2, maxX: s.x + s.w / 2,
+        minY: s.y - s.h / 2, maxY: s.y + s.h / 2
+    })),
+    {
+        id: 'register',
+        minX: STATIONS.register.x - STATIONS.register.w / 2,
+        maxX: STATIONS.register.x + STATIONS.register.w / 2,
+        minY: STATIONS.register.y - STATIONS.register.h / 2,
+        maxY: STATIONS.register.y + STATIONS.register.h / 2
+    }
+];
+
+function ptRectDistSq(px, py, b) {
+    const cx = Math.max(b.minX, Math.min(b.maxX, px));
+    const cy = Math.max(b.minY, Math.min(b.maxY, py));
+    const dx = px - cx, dy = py - cy;
+    return dx * dx + dy * dy;
+}
+
+function ptSegDistSq(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const l2 = dx * dx + dy * dy;
+    if (l2 < 1e-6) return (px - x1) * (px - x1) + (py - y1) * (py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+    const qx = x1 + t * dx, qy = y1 + t * dy;
+    return (px - qx) * (px - qx) + (py - qy) * (py - qy);
+}
+
+function segIntersectsAABB(x1, y1, x2, y2, minX, minY, maxX, maxY) {
+    const dx = x2 - x1, dy = y2 - y1;
+    let t0 = 0, t1 = 1;
+    const p = [-dx, dx, -dy, dy];
+    const q = [x1 - minX, maxX - x1, y1 - minY, maxY - y1];
+    for (let i = 0; i < 4; i++) {
+        if (Math.abs(p[i]) < 1e-8) {
+            if (q[i] < 0) return false;
+        } else {
+            const r = q[i] / p[i];
+            if (p[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+            else          { if (r < t0) return false; if (r < t1) t1 = r; }
+        }
+    }
+    return t0 <= t1;
+}
+
+function segRectDistSq(x1, y1, x2, y2, b) {
+    if (segIntersectsAABB(x1, y1, x2, y2, b.minX, b.minY, b.maxX, b.maxY)) return 0;
+    let best = Math.min(ptRectDistSq(x1, y1, b), ptRectDistSq(x2, y2, b));
+    const xs = [b.minX, b.maxX], ys = [b.minY, b.maxY];
+    for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+            const d2 = ptSegDistSq(xs[i], ys[j], x1, y1, x2, y2);
+            if (d2 < best) best = d2;
+        }
+    }
+    return best;
+}
+
+function isCapsuleClear(x1, y1, x2, y2, radius) {
+    const r2 = radius * radius;
+    for (let i = 0; i < SOLID_OBSTACLES.length; i++) {
+        if (segRectDistSq(x1, y1, x2, y2, SOLID_OBSTACLES[i]) < r2) return false;
+    }
+    return true;
+}
+
+function clampOutOfObstacles(x, y, radius = R_PLAYER) {
+    let rx = Math.max(WORLD_BOUNDS.minX, Math.min(WORLD_BOUNDS.maxX, x));
+    let ry = Math.max(WORLD_BOUNDS.minY, Math.min(WORLD_BOUNDS.maxY, y));
+    for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < SOLID_OBSTACLES.length; i++) {
+            const b = SOLID_OBSTACLES[i];
+            const cx = Math.max(b.minX, Math.min(b.maxX, rx));
+            const cy = Math.max(b.minY, Math.min(b.maxY, ry));
+            const dx = rx - cx, dy = ry - cy;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > 0 && d2 < radius * radius) {
+                const d = Math.sqrt(d2);
+                rx += (dx / d) * (radius - d);
+                ry += (dy / d) * (radius - d);
+            } else if (d2 === 0) {
+                const dl = rx - b.minX, dr = b.maxX - rx, dt = ry - b.minY, db = b.maxY - ry;
+                const m = Math.min(dl, dr, dt, db);
+                if (m === dl) rx = b.minX - radius;
+                else if (m === dr) rx = b.maxX + radius;
+                else if (m === dt) ry = b.minY - radius;
+                else ry = b.maxY + radius;
+            }
+        }
+        rx = Math.max(WORLD_BOUNDS.minX, Math.min(WORLD_BOUNDS.maxX, rx));
+        ry = Math.max(WORLD_BOUNDS.minY, Math.min(WORLD_BOUNDS.maxY, ry));
+    }
+    return { x: rx, y: ry };
+}
+
+function resolveObstacles(ent, radius = R_PLAYER) {
+    const res = clampOutOfObstacles(ent.x, ent.y, radius);
+    ent.x = res.x;
+    ent.y = res.y;
+}
+
+// Precompute 20 corner waypoints + static visibility graph
+const NAV_PAD = 22;
+const NAV_NODES = [];
+SOLID_OBSTACLES.forEach(b => {
+    [b.minX - NAV_PAD, b.maxX + NAV_PAD].forEach(wx => {
+        [b.minY - NAV_PAD, b.maxY + NAV_PAD].forEach(wy => {
+            if (wx >= WORLD_BOUNDS.minX && wx <= WORLD_BOUNDS.maxX && wy >= WORLD_BOUNDS.minY && wy <= WORLD_BOUNDS.maxY) {
+                NAV_NODES.push({ x: wx, y: wy });
+            }
+        });
+    });
+});
+const NAV_ADJ = NAV_NODES.map(() => []);
+for (let i = 0; i < NAV_NODES.length; i++) {
+    for (let j = i + 1; j < NAV_NODES.length; j++) {
+        const a = NAV_NODES[i], b = NAV_NODES[j];
+        if (isCapsuleClear(a.x, a.y, b.x, b.y, 18.5)) {
+            const d = Math.hypot(b.x - a.x, b.y - a.y);
+            NAV_ADJ[i].push({ to: j, w: d });
+            NAV_ADJ[j].push({ to: i, w: d });
+        }
+    }
+}
+
+function buildPath(sx, sy, rawTx, rawTy, radius = R_PLAYER) {
+    const goal = clampOutOfObstacles(rawTx, rawTy, radius + 1.5);
+    const tx = goal.x, ty = goal.y;
+    const rc = Math.max(12, radius - 0.5);
+    if (isCapsuleClear(sx, sy, tx, ty, rc)) return [{ x: tx, y: ty }];
+
+    const n = NAV_NODES.length;
+    const total = n + 2;
+    const dist = new Float64Array(total).fill(1e18);
+    const prev = new Int16Array(total).fill(-1);
+    const used = new Uint8Array(total);
+    dist[n] = 0;
+
+    const startEdges = [];
+    const goalVis = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+        const nd = NAV_NODES[i];
+        if (isCapsuleClear(sx, sy, nd.x, nd.y, rc)) {
+            startEdges.push({ to: i, w: Math.hypot(nd.x - sx, nd.y - sy) });
+        }
+        if (isCapsuleClear(nd.x, nd.y, tx, ty, rc)) {
+            goalVis[i] = 1;
+        }
+    }
+
+    for (let step = 0; step < total; step++) {
+        let u = -1, best = 1e18;
+        for (let k = 0; k < total; k++) {
+            if (!used[k] && dist[k] < best) { best = dist[k]; u = k; }
+        }
+        if (u === -1 || u === n + 1) break;
+        used[u] = 1;
+        if (u === n) {
+            for (let k = 0; k < startEdges.length; k++) {
+                const e = startEdges[k];
+                if (dist[u] + e.w < dist[e.to]) { dist[e.to] = dist[u] + e.w; prev[e.to] = u; }
+            }
+        } else if (u < n) {
+            const nd = NAV_NODES[u];
+            if (goalVis[u]) {
+                const gw = Math.hypot(tx - nd.x, ty - nd.y);
+                if (dist[u] + gw < dist[n + 1]) { dist[n + 1] = dist[u] + gw; prev[n + 1] = u; }
+            }
+            const adj = NAV_ADJ[u];
+            for (let k = 0; k < adj.length; k++) {
+                const e = adj[k];
+                if (dist[u] + e.w < dist[e.to]) { dist[e.to] = dist[u] + e.w; prev[e.to] = u; }
+            }
+        }
+    }
+
+    if (prev[n + 1] === -1) {
+        // Fallback if entity is tightly wedged near an obstacle edge: route via nearest unobstructed NAV_NODES
+        dist.fill(1e18);
+        prev.fill(-1);
+        used.fill(0);
+        dist[n] = 0;
+        const looseStart = [];
+        const looseGoal = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+            const nd = NAV_NODES[i];
+            const clearS = SOLID_OBSTACLES.every(b => !segIntersectsAABB(sx, sy, nd.x, nd.y, b.minX, b.minY, b.maxX, b.maxY));
+            const clearG = SOLID_OBSTACLES.every(b => !segIntersectsAABB(nd.x, nd.y, tx, ty, b.minX, b.minY, b.maxX, b.maxY));
+            if (clearS) looseStart.push({ to: i, w: Math.hypot(nd.x - sx, nd.y - sy) });
+            if (clearG) looseGoal[i] = 1;
+        }
+        for (let step = 0; step < total; step++) {
+            let u = -1, best = 1e18;
+            for (let k = 0; k < total; k++) {
+                if (!used[k] && dist[k] < best) { best = dist[k]; u = k; }
+            }
+            if (u === -1 || u === n + 1) break;
+            used[u] = 1;
+            if (u === n) {
+                for (let k = 0; k < looseStart.length; k++) {
+                    const e = looseStart[k];
+                    if (dist[u] + e.w < dist[e.to]) { dist[e.to] = dist[u] + e.w; prev[e.to] = u; }
+                }
+            } else if (u < n) {
+                const nd = NAV_NODES[u];
+                if (looseGoal[u]) {
+                    const gw = Math.hypot(tx - nd.x, ty - nd.y);
+                    if (dist[u] + gw < dist[n + 1]) { dist[n + 1] = dist[u] + gw; prev[n + 1] = u; }
+                }
+                const adj = NAV_ADJ[u];
+                for (let k = 0; k < adj.length; k++) {
+                    const e = adj[k];
+                    if (dist[u] + e.w < dist[e.to]) { dist[e.to] = dist[u] + e.w; prev[e.to] = u; }
+                }
+            }
+        }
+        if (prev[n + 1] === -1) return [{ x: tx, y: ty }];
+    }
+    const pts = [{ x: tx, y: ty }];
+    let cur = prev[n + 1];
+    while (cur !== -1 && cur !== n) {
+        pts.push({ x: NAV_NODES[cur].x, y: NAV_NODES[cur].y });
+        cur = prev[cur];
+    }
+    pts.reverse();
+    return pts;
+}
+
+function moveDeltaWithSlide(ent, dx, dy, radius) {
+    const total = Math.hypot(dx, dy);
+    if (total < 1e-5) return 0;
+    const steps = Math.max(1, Math.ceil(total / 12));
+    const sx = dx / steps, sy = dy / steps;
+    const ox = ent.x, oy = ent.y;
+    for (let i = 0; i < steps; i++) {
+        ent.x += sx;
+        ent.y += sy;
+        resolveObstacles(ent, radius);
+    }
+    return Math.hypot(ent.x - ox, ent.y - oy);
+}
+
+function followPath(ent, tx, ty, speed, dtSec, radius) {
+    if (!ent.path || !ent.path.length || Math.hypot((ent.pathGoalX ?? -999) - tx, (ent.pathGoalY ?? -999) - ty) > 4) {
+        ent.path = buildPath(ent.x, ent.y, tx, ty, radius);
+        ent.pathGoalX = tx;
+        ent.pathGoalY = ty;
+        ent.replanCd = 0;
+    }
+    if (ent.replanCd > 0) ent.replanCd = Math.max(0, ent.replanCd - dtSec);
+
+    let rem = speed * dtSec;
+    for (let iter = 0; iter < 5 && rem > 0.001 && ent.path && ent.path.length > 0; iter++) {
+        const wp = ent.path[0];
+        const isFinal = ent.path.length === 1;
+        const arriveTol = isFinal ? 3.5 : 4.5;
+        const dx = wp.x - ent.x, dy = wp.y - ent.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist <= arriveTol) {
+            ent.path.shift();
+            if (!ent.path.length) return true;
+            continue;
+        }
+
+        const step = Math.min(dist, rem);
+        const actualMoved = moveDeltaWithSlide(ent, (dx / dist) * step, (dy / dist) * step, radius);
+        rem -= step;
+
+        const postDist = Math.hypot(wp.x - ent.x, wp.y - ent.y);
+        if (postDist <= arriveTol) {
+            ent.path.shift();
+            if (!ent.path.length) return true;
+            continue;
+        }
+
+        if (actualMoved < step * 0.25 && dist > 5) {
+            if (!ent.replanCd || ent.replanCd <= 0) {
+                ent.path = buildPath(ent.x, ent.y, tx, ty, radius);
+                ent.pathGoalX = tx;
+                ent.pathGoalY = ty;
+                ent.replanCd = 0.12;
+                if (ent.path.length === 1 && Math.hypot(ent.path[0].x - ent.x, ent.path[0].y - ent.y) <= 4.5) {
+                    ent.path.shift();
+                    return true;
+                }
+            }
+        }
+        break;
+    }
+    return !ent.path || ent.path.length === 0;
+}
+
+function getQueueSlotPos(idx) {
+    if (idx <= 2) return { x: 256, y: 462 + idx * 48 };
+    return { x: 256 + (idx - 2) * 48, y: 558 };
+}
+
 const AVATARS = ['👩🏽‍🦱', '👨🏼‍🦳', '👱🏻‍♀️', '🧑🏽‍💻', '👵🏼', '🧑🏻‍🎤', '🧕🏽', '👨🏾‍💼', '👧🏽', '🧔🏼'];
 
 const G = {
-    mode: 'career', // 'career' | 'race' | 'endless'
+    mode: 'career',
     running: false,
     paused: false,
     day: 1,
@@ -339,11 +1255,18 @@ const G = {
     bestCombo: 0,
     lives: 4,
     helped: 0,
+    totalHelped: 0,
+    checksOk: 0,
+    checksWrong: 0,
+    sinceLastCheck: 1,
+    checkDeck: [],
+    lastEndReason: '',
+    lastStars: 1,
     dayTarget: 8,
     fastCount: 0,
     missedCount: 0,
-    rushCharge: 0,   // 0..100
-    rushTimer: 0,    // >0 tijdens Super Rush!
+    rushCharge: 0,
+    rushTimer: 0,
     timeLeft: 0,
     elapsed: 0,
     selfScanTimer: 0,
@@ -351,28 +1274,76 @@ const G = {
     coffeeBoost: 0,
     upg: { speed: 0, carry: 0, scan: 0, patience: 0, selfscan: 0, coffee: 0 },
     shelves: [],
-    deliveries: [],  // kratten op laadperron { id, shelfIdx, timer, maxTimer, x, y }
+    deliveries: [],
     customers: [],
     spills: [],
     thieves: [],
     floats: [],
     particles: [],
+    dustPuffs: [],
+    coinPops: [],
     tapRings: [],
+    wave: { bannerTimer: 0, bannerMax: 0, bannerText: '', spawnBoostTimer: 0, spawnMult: 1, seen: {} },
     miniCheck: null,
     spawnCustAcc: 0,
     spawnDelivAcc: 0,
     spawnEventAcc: 0,
+    queueSeq: 0,
+    lastInputMode: 'mouse',
     player: {
-        x: 280, y: 300, vx: 0, vy: 0,
+        x: 275, y: 295, vx: 0, vy: 0,
+        faceX: 1, faceY: 0,
         target: null, nextTarget: null,
-        carrying: [], // array van shelfIdx
+        path: [], pathGoalX: 0, pathGoalY: 0,
+        carrying: [],
         busyTimer: 0, busyMax: 0, busyLabel: '',
+        busyAction: null,
+        dashTimer: 0, dashCd: 0, dashDirX: 1, dashDirY: 0,
+        autoPickupCd: 0, autoCheckoutCd: 0,
+        stepDustAcc: 0, stepSfxAcc: 0,
         bob: 0
     },
     keys: {},
     lastTime: 0,
     modalKind: ''
 };
+
+function clearPlayerBusy() {
+    const p = G.player;
+    p.busyTimer = 0;
+    p.busyMax = 0;
+    p.busyLabel = '';
+    p.busyAction = null;
+}
+
+function closeMiniCheck() {
+    G.miniCheck = null;
+    const box = $('mini-check');
+    if (box) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+    }
+    if (G.player && G.player.busyLabel === '🪪 Kassa-check...') {
+        G.player.busyLabel = '';
+    }
+    updateDashBtnDom();
+}
+
+function setPlayerTarget(task) {
+    G.player.target = task || null;
+    if (task) {
+        G.player.path = buildPath(G.player.x, G.player.y, task.tx, task.ty, R_PLAYER);
+        G.player.pathGoalX = task.tx;
+        G.player.pathGoalY = task.ty;
+    } else {
+        G.player.path = [];
+    }
+}
+
+function getHelpCustomerStandPos(c) {
+    const rawY = c.y < 200 ? c.y - 26 : (c.y > 420 ? c.y + 26 : c.y + (G.player.y < c.y ? -26 : 26));
+    return clampOutOfObstacles(c.x, rawY, R_PLAYER + 2);
+}
 
 function curTheme() { return STORE_THEMES[settings.theme] || STORE_THEMES.supermarkt; }
 function maxCarry() { return 2 + G.upg.carry; }
@@ -381,6 +1352,7 @@ function playerSpeed() {
     let s = 295 * (1 + G.upg.speed * 0.20);
     if (G.coffeeBoost > 0) s *= 1.50;
     if (G.rushTimer > 0) s *= 1.30;
+    if (G.player.dashTimer > 0) s *= 2.35;
     return s;
 }
 
@@ -398,18 +1370,28 @@ function initFloorForRun(resetUpgrades = false) {
     G.thieves = [];
     G.floats = [];
     G.particles = [];
+    G.dustPuffs = [];
+    G.coinPops = [];
     G.tapRings = [];
-    G.miniCheck = null;
-    $('mini-check').style.display = 'none';
-    G.player.x = 275; G.player.y = 295;
-    G.player.target = null; G.player.nextTarget = null;
-    G.player.carrying = [];
-    G.player.busyTimer = 0;
+    G.wave = { bannerTimer: 0, bannerMax: 0, bannerText: '', spawnBoostTimer: 0, spawnMult: 1, seen: {} };
+    G.queueSeq = 0;
+    closeMiniCheck();
+    clearPlayerBusy();
+    G.worldDirty = true;
+    if ($('flash')) $('flash').style.opacity = '0';
+    const p = G.player;
+    p.x = 275; p.y = 295;
+    p.faceX = 1; p.faceY = 0;
+    p.target = null; p.nextTarget = null; p.path = [];
+    p.carrying = [];
+    p.dashTimer = 0; p.dashCd = 0;
+    p.autoPickupCd = 0; p.autoCheckoutCd = 0;
+    p.stepDustAcc = 0; p.stepSfxAcc = 0;
     G.coffeeCd = 0; G.coffeeBoost = 0;
+    G.selfScanTimer = 0;
     G.spawnCustAcc = 1400;
     G.spawnDelivAcc = 1800;
     G.spawnEventAcc = 0;
-    // Zet meteen 2 startkratten klaar op het laadperron!
     spawnDelivery(0);
     spawnDelivery(2);
 }
@@ -422,7 +1404,12 @@ function startRun(mode) {
     G.day = 1; G.score = 0; G.revenue = 0;
     G.combo = 0; G.bestCombo = 0;
     G.lives = settings.lives;
-    G.helped = 0; G.fastCount = 0; G.missedCount = 0;
+    G.helped = 0; G.totalHelped = 0;
+    G.checksOk = 0; G.checksWrong = 0;
+    G.sinceLastCheck = 1;
+    G.checkDeck = [];
+    G.lastEndReason = ''; G.lastStars = 1;
+    G.fastCount = 0; G.missedCount = 0;
     G.dayTarget = mode === 'career' ? 7 : 9999;
     G.rushCharge = 0; G.rushTimer = 0; G.elapsed = 0;
     G.timeLeft = mode === 'race' ? settings.raceTime * 1000 : 0;
@@ -447,7 +1434,7 @@ function startNextDay() {
 }
 
 // =====================================================================
-//  SPAWNERS (Leveringen, Klanten, Vlekken, Winkeldieven)
+//  SPAWNERS, JUICE FX & RUSH-HOUR GOLVEN
 // =====================================================================
 function difficultyFactor() {
     const d = G.mode === 'career' ? G.day : (1 + Math.floor(G.elapsed / 22000));
@@ -456,7 +1443,6 @@ function difficultyFactor() {
 
 function spawnDelivery(forceShelf = null) {
     if (G.deliveries.length >= 3) return;
-    // Kies bij voorkeur het schap met de laagste voorraad!
     let shelfIdx = forceShelf;
     if (shelfIdx === null) {
         const sorted = G.shelves.slice().sort((a, b) => a.stock - b.stock);
@@ -481,7 +1467,7 @@ function spawnCustomer() {
     if (G.customers.length >= 9) return;
     const vip = (G.day >= 2 || G.elapsed > 20000) && Math.random() < 0.18;
     const wantCount = vip ? 2 : (Math.random() < 0.4 ? 2 : 1);
-    const shelfIds = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, wantCount);
+    const shelfIds = shuffleArr([0, 1, 2, 3]).slice(0, wantCount);
     const basePat = (vip ? 18000 : 25000) * (1 + G.upg.patience * 0.25) / Math.max(0.85, difficultyFactor() * 0.72);
     const askQuestion = Math.random() < 0.28;
 
@@ -493,8 +1479,12 @@ function spawnCustomer() {
         y: STATIONS.door.y + (Math.random() - 0.5) * 30,
         wants: shelfIds,
         bag: 0,
+        bagItems: [],
+        path: [],
+        beingScanned: false,
+        checkedMini: false,
         askQuestion,
-        state: 'walk_shelf', // 'walk_shelf' | 'wait_stock' | 'ask_help' | 'walk_queue' | 'in_queue' | 'leaving'
+        state: 'walk_shelf',
         patience: basePat,
         maxPatience: basePat,
         happy: true
@@ -503,27 +1493,109 @@ function spawnCustomer() {
 
 function spawnSpill() {
     if (G.spills.length >= 2) return;
-    G.spills.push({
-        uid: Math.random(),
-        x: 290 + Math.random() * 440,
-        y: 265 + (Math.random() - 0.5) * 90,
-        r: 28
-    });
-    floatText(500, 280, '💧 Gemorst op de vloer!', '#0284c7');
+    for (let tries = 0; tries < 8; tries++) {
+        const sx = 285 + Math.random() * 450;
+        const sy = 262 + Math.random() * 52;
+        if (G.spills.some(s => Math.hypot(s.x - sx, s.y - sy) < 68)) continue;
+        G.spills.push({ uid: Math.random(), x: sx, y: sy, r: 28, beingMopped: false });
+        floatText(sx, sy - 24, '💧 Gemorst op de vloer!', '#0284c7');
+        return;
+    }
 }
 
 function spawnThief() {
     if (!settings.enableThief || G.thieves.length >= 1) return;
     Sound.alarm();
+    const pos = clampOutOfObstacles(525, 120 + Math.random() * 280, R_THIEF + 4);
     G.thieves.push({
         uid: Math.random(),
-        x: 520,
-        y: 120 + Math.random() * 280,
+        x: pos.x,
+        y: pos.y,
         tx: STATIONS.door.x + 30,
         ty: STATIONS.door.y,
-        speed: 62 + Math.min(35, G.day * 4)
+        speed: 62 + Math.min(35, G.day * 4),
+        path: []
     });
-    toast('🚨 WINKELDIEF! Tik op hem vóór de uitgang!', 'err');
+    toast('🚨 WINKELDIEF! Pak hem vóór de uitgang!', 'err');
+}
+
+function emitFootstepDust(x, y, dirX, dirY, turbo = false) {
+    if (G.dustPuffs.length > 45) return;
+    const spread = (Math.random() - 0.5) * 8;
+    G.dustPuffs.push({
+        x: x - dirX * 13 + spread * 0.4,
+        y: y + 15 - dirY * 5 + (Math.random() - 0.5) * 4,
+        vx: -dirX * (turbo ? 1.1 : 0.45) + (Math.random() - 0.5) * 0.5,
+        vy: -0.35 - Math.random() * 0.35,
+        r: turbo ? 5.5 : 4,
+        maxR: turbo ? 11 : 8,
+        color: turbo ? 'rgba(245, 158, 11,' : 'rgba(148, 163, 184,',
+        life: turbo ? 24 : 18,
+        maxLife: turbo ? 24 : 18
+    });
+}
+
+function spawnCoinPop(x, y, euroAmount, icons = '') {
+    if (!euroAmount || euroAmount <= 0) return;
+    const fmt = Number.isInteger(euroAmount) ? euroAmount : euroAmount.toFixed(2).replace('.', ',');
+    G.coinPops.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: -1.85,
+        text: '🪙 +€ ' + fmt,
+        sub: icons,
+        life: 58,
+        maxLife: 58
+    });
+    burstFx(x, y, '#fbbf24', 8);
+}
+
+function triggerRushWave(key, label, boostSec = 8, mult = 1.38) {
+    if (G.wave.seen[key]) return;
+    G.wave.seen[key] = true;
+    G.wave.bannerText = label;
+    G.wave.bannerMax = 3400;
+    G.wave.bannerTimer = 3400;
+    G.wave.spawnBoostTimer = boostSec * 1000;
+    G.wave.spawnMult = mult;
+    Sound.rush();
+    spawnCustomer();
+}
+
+function updateRushWaves(dtMs) {
+    if (G.wave.bannerTimer > 0) G.wave.bannerTimer = Math.max(0, G.wave.bannerTimer - dtMs);
+    if (G.wave.spawnBoostTimer > 0) {
+        G.wave.spawnBoostTimer = Math.max(0, G.wave.spawnBoostTimer - dtMs);
+        if (G.wave.spawnBoostTimer === 0) G.wave.spawnMult = 1;
+    }
+
+    if (G.mode === 'career') {
+        const prog = G.dayTarget > 0 ? G.helped / G.dayTarget : 0;
+        if (G.day === 10) {
+            if (prog >= 0.28) triggerRushWave('bf1', '🛍️ BLACK FRIDAY GOLF! De winkel stroomt vol!', 9, 1.45);
+            if (prog >= 0.66) triggerRushWave('bf2', '🔥 BLACK FRIDAY FINALE! Laatste sprint!', 9, 1.50);
+        } else {
+            if (prog >= 0.34) triggerRushWave('lunch', '🕛 LUNCHSPITS! Extra klanten onderweg!', 7.5, 1.32);
+            if (G.day >= 2 && prog >= 0.72) triggerRushWave('avond', '🕔 AVONDSPITS! Drukte bij de kassa!', 8, 1.38);
+        }
+    } else if (G.mode === 'race') {
+        const totalMs = settings.raceTime * 1000;
+        const frac = totalMs > 0 ? 1 - (G.timeLeft / totalMs) : 0;
+        if (frac >= 0.33) triggerRushWave('r_lunch', '🕛 LUNCHSPITS! Tempo gaat omhoog!', 8, 1.35);
+        if (frac >= 0.70) triggerRushWave('r_avond', '🕔 AVONDSPITS! Laatste 30% eindsprint!', 9, 1.45);
+    } else {
+        const waveIdx = Math.floor(G.elapsed / 40000);
+        if (waveIdx >= 1) {
+            const labels = [
+                '🕛 LUNCHSPITS! Extra drukte op de vloer!',
+                '🕔 AVONDSPITS! Alle schappen draaien!',
+                '🛍️ KOOPAVOND GOLF! Houd de rij kort!',
+                '🔥 WEEKEND DRUKTE! Topdrukte in de winkel!'
+            ];
+            triggerRushWave('e_' + waveIdx, labels[(waveIdx - 1) % labels.length], 8.5, 1.38);
+        }
+    }
 }
 
 // =====================================================================
@@ -557,12 +1629,13 @@ function awardSpeedAction(x, y, patRatio, basePts, baseEuro, label) {
     }
     const comboPts = Math.min(25, G.combo * 3);
     const pts = (basePts + speedBonus + comboPts) * mult;
-    const euro = baseEuro + tip;
+    const euro = Math.round((baseEuro + tip) * 100) / 100;
     G.score += pts;
-    G.revenue += euro;
+    G.revenue = Math.round((G.revenue + euro) * 100) / 100;
     burstFx(x, y, patRatio >= 0.62 ? '#10b981' : '#f59e0b', 14);
     floatText(x, y - 22, tag + '+' + pts + ' pt (€' + euro + ')', patRatio >= 0.62 ? '#059669' : '#d97706');
     renderHud();
+    return euro;
 }
 
 function triggerSuperRush() {
@@ -577,8 +1650,10 @@ function penalizeMiss(x, y, reason) {
     G.combo = 0;
     G.missedCount++;
     Sound.wrong();
-    $('flash').style.opacity = '1';
-    setTimeout(() => $('flash').style.opacity = '0', 160);
+    if ($('flash')) {
+        $('flash').style.opacity = '1';
+        setTimeout(() => { if ($('flash')) $('flash').style.opacity = '0'; }, 160);
+    }
     floatText(x, y - 20, '😡 ' + reason, '#ED1A3B');
     if (G.mode !== 'race') {
         G.lives--;
@@ -594,18 +1669,18 @@ function penalizeMiss(x, y, reason) {
 //  1-TIK SLIMME TOUCH-AANSTURING & ACTIE-UITVOERING
 // =====================================================================
 function assignTask(task, queueIfBusy = false) {
-    if (!G.running || G.paused) return;
+    if (!G.running || G.paused || G.miniCheck) return;
     G.tapRings.push({ x: task.tx, y: task.ty, r: 6, alpha: 1 });
     if (G.player.busyTimer > 0 || (queueIfBusy && G.player.target)) {
         G.player.nextTarget = task;
     } else {
-        G.player.target = task;
+        setPlayerTarget(task);
         G.player.nextTarget = null;
     }
 }
 
 function handleWorldTap(wx, wy) {
-    if (!G.running || G.paused) return;
+    if (!G.running || G.paused || G.miniCheck) return;
     Sound.init();
 
     // 1. Tik op Winkeldief (hoogste prioriteit!)
@@ -617,7 +1692,7 @@ function handleWorldTap(wx, wy) {
     }
     // 2. Tik op Vlek op de vloer
     for (const sp of G.spills) {
-        if (Math.hypot(wx - sp.x, wy - sp.y) < 44) {
+        if (!sp.beingMopped && Math.hypot(wx - sp.x, wy - sp.y) < 44) {
             assignTask({ kind: 'spill', ref: sp, tx: sp.x, ty: sp.y });
             return;
         }
@@ -625,7 +1700,8 @@ function handleWorldTap(wx, wy) {
     // 3. Tik op Klant met vraag (❓)
     for (const c of G.customers) {
         if (c.state === 'ask_help' && Math.hypot(wx - c.x, wy - c.y) < 46) {
-            assignTask({ kind: 'help_cust', ref: c, tx: c.x, ty: c.y + 24 });
+            const stand = getHelpCustomerStandPos(c);
+            assignTask({ kind: 'help_cust', ref: c, tx: stand.x, ty: stand.y });
             return;
         }
     }
@@ -642,13 +1718,14 @@ function handleWorldTap(wx, wy) {
     // 6. Tik op Specifieke Leveringskrat of Laadperron
     for (const del of G.deliveries) {
         if (Math.hypot(wx - del.x, wy - del.y) < 34) {
-            assignTask({ kind: 'pickup', ref: del, tx: STATIONS.dock.standX, ty: STATIONS.dock.standY });
+            assignTask({ kind: 'pickup', ref: del, tx: Math.max(WORLD_BOUNDS.minX + 4, del.x), ty: del.y + 14 });
             return;
         }
     }
     if (wx >= STATIONS.dock.x - 80 && wx <= STATIONS.dock.x + 95 && wy >= STATIONS.dock.y - 70 && wy <= STATIONS.dock.y + 70) {
         if (G.deliveries.length) {
-            assignTask({ kind: 'pickup', ref: G.deliveries[0], tx: STATIONS.dock.standX, ty: STATIONS.dock.standY });
+            const del0 = G.deliveries[0];
+            assignTask({ kind: 'pickup', ref: del0, tx: Math.max(WORLD_BOUNDS.minX + 4, del0.x), ty: del0.y + 14 });
             return;
         }
     }
@@ -660,10 +1737,14 @@ function handleWorldTap(wx, wy) {
             } else {
                 const matchingDel = G.deliveries.find(d => d.shelfIdx === sh.id);
                 if (matchingDel && G.player.carrying.length < maxCarry()) {
-                    // Haal automatisch eerst de krat op en vul daarna meteen het schap!
-                    G.player.target = { kind: 'pickup', ref: matchingDel, tx: STATIONS.dock.standX, ty: STATIONS.dock.standY };
-                    G.player.nextTarget = { kind: 'restock', shelfId: sh.id, tx: sh.standX, ty: sh.standY };
+                    const pTask = { kind: 'pickup', ref: matchingDel, tx: Math.max(WORLD_BOUNDS.minX + 4, matchingDel.x), ty: matchingDel.y + 14, chainRestock: sh.id };
                     G.tapRings.push({ x: sh.x, y: sh.y, r: 6, alpha: 1 });
+                    if (G.player.busyTimer > 0) {
+                        G.player.nextTarget = pTask;
+                    } else {
+                        setPlayerTarget(pTask);
+                        G.player.nextTarget = { kind: 'restock', shelfId: sh.id, tx: sh.standX, ty: sh.standY };
+                    }
                 } else {
                     assignTask({ kind: 'restock', shelfId: sh.id, tx: sh.standX, ty: sh.standY });
                 }
@@ -679,13 +1760,177 @@ function handleWorldTap(wx, wy) {
         return;
     }
 
-    // 9. Anders: loop gewoon naar het aangetikte punt op de winkelvloer
-    assignTask({ kind: 'move', tx: Math.max(55, Math.min(LW - 55, wx)), ty: Math.max(70, Math.min(LH - 50, wy)) });
+    // 9. Anders: loop gewoon naar het aangetikte punt op de winkelvloer (buiten obstakels)
+    const cl = clampOutOfObstacles(wx, wy, R_PLAYER + 2);
+    assignTask({ kind: 'move', tx: cl.x, ty: cl.y });
+}
+
+function findInteractable(px, py, explicit = false) {
+    const p = G.player;
+
+    // 1. Winkeldief (36px tackle-radius)
+    for (const th of G.thieves) {
+        const d = Math.hypot(px - th.x, py - th.y);
+        if (d <= 36) {
+            return { kind: 'thief', ref: th, x: th.x, y: th.y, r: 28, label: '🛡️ Pak dief!' };
+        }
+    }
+
+    // 2. Vlek op de vloer
+    for (const sp of G.spills) {
+        if (sp.beingMopped) continue;
+        if (Math.hypot(px - sp.x, py - sp.y) <= (explicit ? 48 : 36)) {
+            return { kind: 'spill', ref: sp, x: sp.x, y: sp.y, r: 32, label: '🧹 Dweilen' };
+        }
+    }
+
+    // 3. Klant met vraag (❓)
+    for (const c of G.customers) {
+        if (c.state === 'ask_help' && Math.hypot(px - c.x, py - c.y) <= (explicit ? 52 : 42)) {
+            return { kind: 'help_cust', ref: c, x: c.x, y: c.y, r: 28, label: '💬 Klant helpen' };
+        }
+    }
+
+    // 4. Schap bijvullen (vanaf elke zijde van het schap!)
+    for (let i = 0; i < G.shelves.length; i++) {
+        const sh = G.shelves[i];
+        const box = SOLID_OBSTACLES[i];
+        const d = Math.sqrt(ptRectDistSq(px, py, box));
+        if (d <= (explicit ? 42 : 28)) {
+            if (p.carrying.includes(sh.id) && sh.stock < sh.maxStock) {
+                return { kind: 'restock', shelfId: sh.id, auto: !explicit, x: sh.x, y: sh.y, r: 44, label: sh.emoji + ' Bijvullen' };
+            }
+            if (explicit && (!p.carrying.includes(sh.id) || sh.stock >= sh.maxStock)) {
+                return { kind: 'restock', shelfId: sh.id, x: sh.x, y: sh.y, r: 44, label: sh.emoji + ' Bijvullen' };
+            }
+        }
+    }
+
+    // 5. Kassa-balie (wanneer klant vooraan in de rij wacht & geen open mini-check)
+    const regBox = SOLID_OBSTACLES[4];
+    const regDist = Math.min(
+        Math.hypot(px - STATIONS.register.standX, py - STATIONS.register.standY),
+        py <= STATIONS.register.y ? Math.sqrt(ptRectDistSq(px, py, regBox)) : 999
+    );
+    const hasQ0 = !G.miniCheck && G.customers.some(c => c.state === 'in_queue' && c.queueIdx === 0 && !c.beingScanned);
+    if (regDist <= (explicit ? 46 : 28) && (explicit || (hasQ0 && p.autoCheckoutCd <= 0))) {
+        return { kind: 'checkout', auto: !explicit, x: STATIONS.register.x, y: STATIONS.register.y - 18, r: 48, label: '💳 Afrekenen' };
+    }
+
+    // 6. Leveringskrat op laadperron
+    if (G.deliveries.length > 0 && p.carrying.length < maxCarry()) {
+        let bestDel = null, bestD = 1e9;
+        for (const del of G.deliveries) {
+            const d = Math.hypot(px - del.x, py - del.y);
+            if (d < bestD) { bestD = d; bestDel = del; }
+        }
+        const dockStandD = Math.hypot(px - STATIONS.dock.standX, py - STATIONS.dock.standY);
+        if (explicit && (bestD <= 62 || dockStandD <= 46)) {
+            return { kind: 'pickup', ref: bestDel, x: bestDel.x, y: bestDel.y, r: 26, label: '📦 Pak krat' };
+        }
+        const shNeeds = bestDel && G.shelves[bestDel.shelfIdx] && G.shelves[bestDel.shelfIdx].stock < G.shelves[bestDel.shelfIdx].maxStock;
+        if (!explicit && p.autoPickupCd <= 0 && bestD <= 30 && (p.carrying.length === 0 || shNeeds)) {
+            return { kind: 'pickup', ref: bestDel, auto: true, x: bestDel.x, y: bestDel.y, r: 26, label: '📦 Pak krat' };
+        }
+    }
+
+    // 7. Espresso-bar — alleen expliciet (Spatie/E of tik), zodat voorbijlopen nooit cooldown verspilt
+    if (explicit && Math.hypot(px - STATIONS.coffee.x, py - STATIONS.coffee.y) <= 62) {
+        return { kind: 'coffee', x: STATIONS.coffee.x, y: STATIONS.coffee.y, r: 42, label: '☕ Espresso!' };
+    }
+
+    // 8. Retourbak — alleen expliciet (Spatie/E of tik), zodat je nooit per ongeluk kratten weggooit
+    if (explicit && p.carrying.length > 0 && Math.hypot(px - STATIONS.trash.x, py - STATIONS.trash.y) <= 56) {
+        return { kind: 'trash', x: STATIONS.trash.x, y: STATIONS.trash.y, r: 34, label: '♻️ Terugleggen' };
+    }
+
+    return null;
+}
+
+function triggerExplicitInteract() {
+    if (!G.running || G.paused || G.miniCheck || G.player.busyTimer > 0) return;
+    Sound.init();
+    const hit = findInteractable(G.player.x, G.player.y, true);
+    if (hit) {
+        setPlayerTarget(null);
+        executeArrivedTask(hit);
+    }
+}
+
+function triggerDash(ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (!G.running || G.paused || G.miniCheck) return;
+    const p = G.player;
+    if (p.busyTimer > 0 || p.dashCd > 0 || p.dashTimer > 0) return;
+    Sound.init();
+    Sound.dash();
+
+    let kx = 0, ky = 0;
+    if (G.keys['ArrowLeft'] || G.keys['a'] || G.keys['A']) kx -= 1;
+    if (G.keys['ArrowRight'] || G.keys['d'] || G.keys['D']) kx += 1;
+    if (G.keys['ArrowUp'] || G.keys['w'] || G.keys['W']) ky -= 1;
+    if (G.keys['ArrowDown'] || G.keys['s'] || G.keys['S']) ky += 1;
+
+    if (kx !== 0 || ky !== 0) {
+        const l = Math.hypot(kx, ky);
+        p.dashDirX = kx / l; p.dashDirY = ky / l;
+        p.faceX = p.dashDirX; p.faceY = p.dashDirY;
+    } else if (p.target && p.path && p.path.length) {
+        const dx = p.path[0].x - p.x, dy = p.path[0].y - p.y;
+        const l = Math.hypot(dx, dy) || 1;
+        p.dashDirX = dx / l; p.dashDirY = dy / l;
+        p.faceX = p.dashDirX; p.faceY = p.dashDirY;
+    } else {
+        p.dashDirX = p.faceX || 1; p.dashDirY = p.faceY || 0;
+    }
+
+    p.dashTimer = 220;
+    p.dashCd = Math.max(2600, 3500 - G.upg.speed * 250);
+    burstFx(p.x - p.dashDirX * 14, p.y - p.dashDirY * 10, '#fbbf24', 10);
+    for (let k = 0; k < 3; k++) emitFootstepDust(p.x, p.y, p.dashDirX, p.dashDirY, true);
+    updateDashBtnDom();
+}
+
+function catchThief(th) {
+    const idx = G.thieves.indexOf(th);
+    if (idx === -1) return false;
+    G.thieves.splice(idx, 1);
+    const p = G.player;
+    if (p.target && p.target.kind === 'thief' && p.target.ref === th) {
+        const nxt = p.nextTarget;
+        p.nextTarget = null;
+        setPlayerTarget(nxt);
+    }
+    if (p.nextTarget && p.nextTarget.kind === 'thief' && p.nextTarget.ref === th) {
+        p.nextTarget = null;
+    }
+    const pts = 55 * (G.rushTimer > 0 ? 2 : 1);
+    G.score += pts;
+    G.rushCharge = Math.min(100, G.rushCharge + 25);
+    Sound.fastBonus();
+    burstFx(th.x, th.y, '#10b981', 20);
+    floatText(th.x, th.y - 25, '🛡️ Winkeldief gestopt! +' + pts + ' pt', '#059669');
+    if (G.rushCharge >= 100 && G.rushTimer <= 0) triggerSuperRush();
+    renderHud();
+    return true;
+}
+
+function collectShelfItem(cust, shelf) {
+    shelf.stock = Math.max(0, shelf.stock - 1);
+    if (!cust.bagItems) cust.bagItems = [];
+    cust.bagItems.push({
+        shelfIdx: shelf.id,
+        name: shelf.name,
+        emoji: shelf.emoji,
+        price: shelf.price
+    });
+    cust.bag = cust.bagItems.length;
+    cust.wants.shift();
 }
 
 function executeArrivedTask(t) {
     const p = G.player;
-    if (t.kind === 'move') return;
+    if (!t || t.kind === 'move') return;
 
     if (t.kind === 'trash') {
         if (p.carrying.length) {
@@ -713,67 +1958,79 @@ function executeArrivedTask(t) {
         const del = G.deliveries.includes(t.ref) ? t.ref : G.deliveries[0];
         if (!del) return;
         if (p.carrying.length >= maxCarry()) {
-            floatText(p.x, p.y - 28, '🙌 Handen vol! Vul eerst een schap', '#ED1A3B');
+            if (!t.auto) floatText(p.x, p.y - 28, '🙌 Handen vol! Vul eerst een schap', '#ED1A3B');
             return;
         }
         const idx = G.deliveries.indexOf(del);
         if (idx > -1) G.deliveries.splice(idx, 1);
         p.carrying.push(del.shelfIdx);
+        p.autoPickupCd = 360;
         Sound.pickup();
         const ratio = del.timer / del.maxTimer;
         const pts = ratio > 0.5 ? 18 : 10;
         G.score += pts * (G.rushTimer > 0 ? 2 : 1);
         floatText(p.x, p.y - 28, '📦 Goederen aangenomen! +' + pts, '#059669');
         renderHud();
+        if (t.chainRestock !== undefined && !p.nextTarget) {
+            const sh = SHELF_POS[t.chainRestock];
+            if (sh) p.nextTarget = { kind: 'restock', shelfId: t.chainRestock, tx: sh.standX, ty: sh.standY };
+        }
         return;
     }
 
     if (t.kind === 'restock') {
         const sh = G.shelves[t.shelfId];
+        if (!sh) return;
         const cIdx = p.carrying.indexOf(sh.id);
         if (cIdx === -1) {
-            floatText(sh.x, sh.y - 30, '📦 Pak eerst ' + sh.emoji + ' bij het laadperron!', '#d97706');
+            if (!t.auto) floatText(sh.x, sh.y - 30, '📦 Pak eerst ' + sh.emoji + ' bij het laadperron!', '#d97706');
+            return;
+        }
+        if (sh.stock >= sh.maxStock) {
+            if (!t.auto) floatText(sh.x, sh.y - 30, '✅ ' + sh.name + ' is al vol!', '#059669');
             return;
         }
         p.carrying.splice(cIdx, 1);
         sh.stock = sh.maxStock;
         Sound.stock();
-        G.score += 22 * (G.rushTimer > 0 ? 2 : 1);
+        const pts = 22 * (G.rushTimer > 0 ? 2 : 1);
+        G.score += pts;
+        G.rushCharge = Math.min(100, G.rushCharge + 8);
         burstFx(sh.x, sh.y, sh.color, 14);
-        floatText(sh.x, sh.y - 28, sh.emoji + ' Schap bijgevuld! +22 pt', '#059669');
+        floatText(sh.x, sh.y - 28, sh.emoji + ' Schap bijgevuld! +' + pts + ' pt', '#059669');
+        if (G.rushCharge >= 100 && G.rushTimer <= 0) triggerSuperRush();
         renderHud();
         return;
     }
 
     if (t.kind === 'spill') {
-        const idx = G.spills.indexOf(t.ref);
-        if (idx === -1) return;
-        p.busyTimer = 450; p.busyMax = 450; p.busyLabel = '🧹 Dweilen...';
-        setTimeout(() => {
-            const i2 = G.spills.indexOf(t.ref);
+        const sp = t.ref;
+        if (!sp || !G.spills.includes(sp) || sp.beingMopped) return;
+        sp.beingMopped = true;
+        p.busyTimer = 440;
+        p.busyMax = 440;
+        p.busyLabel = '🧹 Dweilen...';
+        p.busyAction = () => {
+            const i2 = G.spills.indexOf(sp);
             if (i2 > -1) {
                 G.spills.splice(i2, 1);
-                G.score += 25;
+                const pts = 25 * (G.rushTimer > 0 ? 2 : 1);
+                G.score += pts;
+                G.rushCharge = Math.min(100, G.rushCharge + 8);
                 Sound.fastBonus();
-                burstFx(t.ref.x, t.ref.y, '#38bdf8', 14);
-                floatText(t.ref.x, t.ref.y - 20, '🧹 Vloer schoon! +25 pt', '#0284c7');
+                burstFx(sp.x, sp.y, '#38bdf8', 14);
+                floatText(sp.x, sp.y - 20, '🧹 Vloer schoon! +' + pts + ' pt', '#0284c7');
+                if (G.rushCharge >= 100 && G.rushTimer <= 0) triggerSuperRush();
                 renderHud();
             }
-        }, 420);
+        };
         return;
     }
 
     if (t.kind === 'thief') {
-        const idx = G.thieves.indexOf(t.ref);
-        if (idx === -1) return;
-        G.thieves.splice(idx, 1);
-        G.score += 55 * (G.rushTimer > 0 ? 2 : 1);
-        G.rushCharge = Math.min(100, G.rushCharge + 25);
-        Sound.fastBonus();
-        burstFx(t.ref.x, t.ref.y, '#10b981', 20);
-        floatText(t.ref.x, t.ref.y - 25, '🛡️ Winkeldief gestopt! +55 pt', '#059669');
-        if (G.rushCharge >= 100 && G.rushTimer <= 0) triggerSuperRush();
-        renderHud();
+        if (t.ref && Math.hypot(p.x - t.ref.x, p.y - t.ref.y) <= 36) {
+            catchThief(t.ref);
+        }
         return;
     }
 
@@ -781,68 +2038,141 @@ function executeArrivedTask(t) {
         const c = t.ref;
         if (!c || c.state !== 'ask_help') return;
         c.askQuestion = false;
+        c.path = [];
         c.state = c.wants.length ? 'walk_shelf' : 'walk_queue';
-        awardSpeedAction(c.x, c.y, c.patience / c.maxPatience, 22, 3, 'Klantadvies');
+        const earned = awardSpeedAction(c.x, c.y, c.patience / c.maxPatience, 22, 3, 'Klantadvies');
+        spawnCoinPop(c.x, c.y - 24, earned, '💬');
         c.patience = c.maxPatience;
         return;
     }
 
     if (t.kind === 'checkout') {
-        const qCust = G.customers.find(c => c.state === 'in_queue' && c.queueIdx === 0);
+        if (G.miniCheck) return;
+        const qCust = G.customers.find(c => c.state === 'in_queue' && c.queueIdx === 0 && !c.beingScanned);
         if (!qCust) {
-            floatText(STATIONS.register.x, STATIONS.register.y - 40, 'Geen klant bij de kassa', '#64748b');
+            if (!t.auto) floatText(STATIONS.register.x, STATIONS.register.y - 40, 'Geen klant bij de kassa', '#64748b');
             return;
         }
-        // Kans op snelle Kassa-Minicheck voor dubbele snelheidsbonus!
-        if (settings.enableMiniCheck && !G.miniCheck && Math.random() < 0.34) {
+        if (settings.enableMiniCheck && !G.miniCheck && !qCust.checkedMini && (G.sinceLastCheck >= 2 || (G.sinceLastCheck >= 1 && Math.random() < 0.55))) {
+            qCust.checkedMini = true;
+            G.sinceLastCheck = 0;
             openMiniCheck(qCust);
             return;
         }
-        const scanMs = Math.max(320, 820 / (1 + G.upg.scan * 0.35));
-        p.busyTimer = scanMs; p.busyMax = scanMs; p.busyLabel = '💳 Scannen...';
-        setTimeout(() => finishCheckoutCustomer(qCust, 0), scanMs - 20);
+        G.sinceLastCheck++;
+        const scanMs = Math.max(300, Math.round(800 / (1 + G.upg.scan * 0.35)));
+        qCust.beingScanned = true;
+        p.busyTimer = scanMs;
+        p.busyMax = scanMs;
+        p.busyLabel = '💳 Scannen...';
+        p.busyAction = () => {
+            qCust.beingScanned = false;
+            finishCheckoutCustomer(qCust, 0, false);
+        };
+        return;
     }
 }
 
 function openMiniCheck(cust) {
-    const raw = MINI_CHECKS[Math.floor(Math.random() * MINI_CHECKS.length)];
-    const swap = Math.random() < 0.5;
-    const opts = swap ? [{ lbl: raw.b, ok: false }, { lbl: raw.a, ok: true }] : [{ lbl: raw.a, ok: true }, { lbl: raw.b, ok: false }];
-    G.miniCheck = { cust, opts, timer: 5500 };
+    const spec = nextMiniCheckSpec();
+    const maxTimer = 7800;
+    G.miniCheck = {
+        cust,
+        cat: spec.cat,
+        q: spec.q,
+        opts: spec.opts,
+        tip: spec.tip,
+        timer: maxTimer,
+        maxTimer
+    };
+    clearAllKeys();
+    const p = G.player;
+    setPlayerTarget(null);
+    p.nextTarget = null;
+    p.busyLabel = '🪪 Kassa-check...';
+    updateDashBtnDom();
+
     const box = $('mini-check');
     box.style.display = 'block';
     box.innerHTML = `
-        <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#ED1A3B;margin-bottom:3px">⚡ SNELLE KASSA-CHECK (BONUSPUNTEN!)</div>
-        <div style="font-size:15px;font-weight:800;color:#36404D;margin-bottom:10px">${esc(raw.q)}</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button class="btn btn-dark" style="font-size:14px;padding:12px" onpointerdown="resolveMiniCheck(0, event)">${esc(opts[0].lbl)}</button>
-            <button class="btn btn-dark" style="font-size:14px;padding:12px" onpointerdown="resolveMiniCheck(1, event)">${esc(opts[1].lbl)}</button>
+        <div class="mc-head">
+            <span class="mc-cat">${esc(spec.cat)} · +35 BONUS</span>
+            <span style="font-size:11px;font-weight:800;color:#64748b">Toets 1 · 2 · 3</span>
+        </div>
+        <div class="mc-timer-track"><div id="mini-timer-fill" class="mc-timer-fill"></div></div>
+        <div class="mc-q">${esc(spec.q)}</div>
+        <div id="mini-opts">
+            ${spec.opts.map((o, i) => `
+                <button type="button" class="btn btn-dark" data-opt-idx="${i}" onclick="resolveMiniCheck(${i}, event)">
+                    <span class="mc-key">[${i + 1}]</span>
+                    <span>${esc(o.lbl)}</span>
+                </button>
+            `).join('')}
         </div>`;
 }
 
 function resolveMiniCheck(idx, ev) {
-    if (ev) ev.preventDefault();
-    if (!G.miniCheck) return;
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (!G.miniCheck || !G.running || G.paused) return;
     const mc = G.miniCheck;
-    G.miniCheck = null;
-    $('mini-check').style.display = 'none';
-    if (mc.opts[idx].ok) {
-        finishCheckoutCustomer(mc.cust, 35);
+    const chosen = mc.opts[idx];
+    if (!chosen) return;
+    closeMiniCheck();
+    G.player.autoCheckoutCd = 450;
+
+    if (chosen.ok) {
+        G.checksOk++;
+        floatText(STATIONS.register.x, STATIONS.register.y - 52, '✅ Check goed! +35 bonus', '#059669');
+        finishCheckoutCustomer(mc.cust, 35, false);
     } else {
-        penalizeMiss(STATIONS.register.x, STATIONS.register.y - 30, 'Foute kassabeslissing!');
-        if (G.running) finishCheckoutCustomer(mc.cust, -10, true);
+        G.checksWrong++;
+        penalizeMiss(STATIONS.register.x, STATIONS.register.y - 34, 'Foute kassabeslissing!');
+        if (mc.tip) toast('💡 ' + mc.tip, 'err');
+        if (G.running && mc.cust && G.customers.includes(mc.cust) && mc.cust.state !== 'leaving') {
+            mc.cust.happy = false;
+            mc.cust.state = 'leaving';
+            mc.cust.path = [];
+        }
+        renderHud();
     }
 }
 
-function finishCheckoutCustomer(cust, extraPts = 0, skipAward = false) {
-    if (!G.customers.includes(cust) || cust.state === 'leaving') return;
+function finishCheckoutCustomer(cust, extraPts = 0, failedCheck = false) {
+    if (!cust || !G.customers.includes(cust) || cust.state === 'leaving') return;
+    cust.beingScanned = false;
     cust.state = 'leaving';
-    const shelfPrices = curTheme().shelves[0].price;
-    const euro = (Math.max(1, cust.bag) * shelfPrices + (cust.vip ? 18 : 4));
-    if (!skipAward) {
-        awardSpeedAction(cust.x, cust.y, cust.patience / cust.maxPatience, 25 + extraPts + (cust.vip ? 25 : 0), euro, 'Afgerekend');
+    cust.path = [];
+
+    if (failedCheck) {
+        cust.happy = false;
+        renderHud();
+        return;
     }
+
+    const itemsSum = (cust.bagItems && cust.bagItems.length > 0)
+        ? cust.bagItems.reduce((sum, it) => sum + it.price, 0)
+        : Math.max(1, cust.bag || 1) * curTheme().shelves[0].price;
+
+    const serviceExtra = cust.vip ? 12 : 2;
+    const rushBonus = G.rushTimer > 0 ? Math.round(itemsSum * 0.25) : 0;
+    const baseEuro = itemsSum + serviceExtra + rushBonus;
+
+    const itemIcons = (cust.bagItems && cust.bagItems.length)
+        ? cust.bagItems.map(it => it.emoji).join('')
+        : '';
+
+    const earnedEuro = awardSpeedAction(
+        cust.x, cust.y,
+        cust.patience / cust.maxPatience,
+        25 + extraPts + (cust.vip ? 25 : 0),
+        baseEuro,
+        (itemIcons ? itemIcons + ' ' : '') + 'Afgerekend'
+    );
+
+    spawnCoinPop(STATIONS.register.x, STATIONS.register.y - 26, earnedEuro, itemIcons);
+
     G.helped++;
+    G.totalHelped++;
     renderHud();
     if (G.mode === 'career' && G.helped >= G.dayTarget) {
         completeDay();
@@ -851,8 +2181,10 @@ function finishCheckoutCustomer(cust, extraPts = 0, skipAward = false) {
 
 function completeDay() {
     G.running = false;
-    G.miniCheck = null;
-    $('mini-check').style.display = 'none';
+    clearPlayerBusy();
+    closeMiniCheck();
+    updateRushProgress(G.day >= 10 ? 'victory' : 'day');
+    renderHud();
     Sound.victory();
     if (G.day >= 10) {
         endRun('victory');
@@ -862,19 +2194,11 @@ function completeDay() {
 }
 
 // =====================================================================
-//  SIMULATIE-STAP (60 FPS)
+//  SIMULATIE-STAP (60 FPS, PAUZE-VEILIG & OBSTAKEL-BEWUST)
 // =====================================================================
-function moveTowards(obj, tx, ty, speed, dtSec) {
-    const dx = tx - obj.x, dy = ty - obj.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist <= speed * dtSec) { obj.x = tx; obj.y = ty; return true; }
-    obj.x += (dx / dist) * speed * dtSec;
-    obj.y += (dy / dist) * speed * dtSec;
-    return false;
-}
-
 function stepSim(dtMs) {
     const dt = dtMs / 1000;
+    const p = G.player;
     G.elapsed += dtMs;
 
     if (G.mode === 'race') {
@@ -885,38 +2209,60 @@ function stepSim(dtMs) {
     if (G.rushTimer > 0) G.rushTimer = Math.max(0, G.rushTimer - dtMs);
     if (G.coffeeCd > 0) G.coffeeCd = Math.max(0, G.coffeeCd - dtMs);
     if (G.coffeeBoost > 0) G.coffeeBoost = Math.max(0, G.coffeeBoost - dtMs);
+    if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dtMs);
+    if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dtMs);
+    if (p.autoPickupCd > 0) p.autoPickupCd = Math.max(0, p.autoPickupCd - dtMs);
+    if (p.autoCheckoutCd > 0) p.autoCheckoutCd = Math.max(0, p.autoCheckoutCd - dtMs);
 
-    // Zelfscan-upgrade helpt automatisch klanten in de rij!
+    // Zelfscan-upgrade helpt automatisch klanten in de rij (nooit tijdens actieve scan of miniCheck!)
     if (G.upg.selfscan > 0) {
         G.selfScanTimer += dtMs;
         const interval = Math.max(4500, 9500 - (G.upg.selfscan - 1) * 2000);
         if (G.selfScanTimer >= interval) {
-            const q0 = G.customers.find(c => c.state === 'in_queue' && c.queueIdx === 0);
+            const q0 = G.customers.find(c => c.state === 'in_queue' && c.queueIdx === 0 && !c.beingScanned);
             if (q0 && !G.miniCheck) {
                 G.selfScanTimer = 0;
                 floatText(STATIONS.register.x, STATIONS.register.y - 48, '🤖 Zelfscan geholpen!', '#059669');
-                finishCheckoutCustomer(q0, 5);
+                finishCheckoutCustomer(q0, 5, false);
                 if (!G.running) return;
             }
         }
     }
 
-    // MiniCheck timeout
+    // MiniCheck countdown & timeout-straf (geen gratis vrijstelling!)
     if (G.miniCheck) {
         G.miniCheck.timer -= dtMs;
+        const fill = $('mini-timer-fill');
+        if (fill) {
+            const pct = Math.max(0, (G.miniCheck.timer / G.miniCheck.maxTimer) * 100);
+            fill.style.width = pct.toFixed(1) + '%';
+            fill.style.background = pct < 30 ? '#ED1A3B' : (pct < 60 ? '#f59e0b' : '#10b981');
+        }
         if (G.miniCheck.timer <= 0) {
-            const c = G.miniCheck.cust;
-            G.miniCheck = null;
-            $('mini-check').style.display = 'none';
-            finishCheckoutCustomer(c, 0);
+            const expiredCust = G.miniCheck.cust;
+            const tip = G.miniCheck.tip;
+            closeMiniCheck();
+            p.autoCheckoutCd = 450;
+            G.checksWrong++;
+            penalizeMiss(STATIONS.register.x, STATIONS.register.y - 34, '⏰ Te laat bij kassa-check!');
+            if (tip) toast('💡 ' + tip, 'err');
+            if (G.running && expiredCust && G.customers.includes(expiredCust) && expiredCust.state !== 'leaving') {
+                expiredCust.happy = false;
+                expiredCust.state = 'leaving';
+                expiredCust.path = [];
+            }
+            renderHud();
             if (!G.running) return;
         }
     }
 
-    // Spawns
+    // Rush-hour spitsgolven & spawns
+    updateRushWaves(dtMs);
     const df = difficultyFactor();
+    const effDf = df * (G.wave.spawnBoostTimer > 0 ? G.wave.spawnMult : 1);
+
     G.spawnCustAcc += dtMs;
-    if (G.spawnCustAcc >= Math.max(2100, 5400 / df)) {
+    if (G.spawnCustAcc >= Math.max(1750, 5400 / effDf)) {
         G.spawnCustAcc = 0;
         spawnCustomer();
     }
@@ -944,40 +2290,66 @@ function stepSim(dtMs) {
         }
     }
 
-    // Winkeldieven lopen naar de deur
+    // Winkeldieven lopen langs obstakels naar de uitgang (met 36px tackle & schone annulering bij ontsnapping)
     for (let i = G.thieves.length - 1; i >= 0; i--) {
         const th = G.thieves[i];
-        if (moveTowards(th, th.tx, th.ty, th.speed, dt)) {
+        if (!G.miniCheck && p.busyTimer <= 0 && Math.hypot(p.x - th.x, p.y - th.y) <= 36) {
+            catchThief(th);
+            continue;
+        }
+        if (followPath(th, th.tx, th.ty, th.speed, dt, R_THIEF)) {
             G.thieves.splice(i, 1);
-            G.revenue = Math.max(0, G.revenue - 20);
+            if (p.target && p.target.kind === 'thief' && p.target.ref === th) {
+                const nxt = p.nextTarget;
+                p.nextTarget = null;
+                setPlayerTarget(nxt);
+                floatText(p.x, p.y - 28, '💨 Dief is al ontsnapt!', '#64748b');
+            }
+            if (p.nextTarget && p.nextTarget.kind === 'thief' && p.nextTarget.ref === th) {
+                p.nextTarget = null;
+            }
+            G.revenue = Math.max(0, Math.round((G.revenue - 20) * 100) / 100);
             penalizeMiss(STATIONS.door.x - 40, STATIONS.door.y, 'Dief ontsnapt (-€20)!');
             if (!G.running) return;
         }
     }
 
-    // Kassarij posities bijwerken
-    const queueList = G.customers.filter(c => c.state === 'in_queue');
-    queueList.forEach((c, idx) => { c.queueIdx = idx; });
+    // L-vormige kassarij: unieke slotposities voor zowel wachtenden als aanlopende klanten
+    const inQueue = G.customers
+        .filter(c => c.state === 'in_queue')
+        .sort((a, b) => (a.queueOrder || 0) - (b.queueOrder || 0));
+    inQueue.forEach((c, idx) => { c.queueIdx = idx; });
 
-    // Klanten AI
+    const tailPos = getQueueSlotPos(inQueue.length);
+    const walkingQueue = G.customers
+        .filter(c => c.state === 'walk_queue')
+        .sort((a, b) => Math.hypot(a.x - tailPos.x, a.y - tailPos.y) - Math.hypot(b.x - tailPos.x, b.y - tailPos.y));
+    walkingQueue.forEach((c, rank) => { c.targetQueueSlot = inQueue.length + rank; });
+
+    // Klanten AI (met obstakel-routing & bevroren rij-geduld tijdens actieve miniCheck/scan)
     for (let i = G.customers.length - 1; i >= 0; i--) {
         const c = G.customers[i];
         const nearSpill = G.spills.some(s => Math.hypot(c.x - s.x, c.y - s.y) < s.r + 22);
         const cSpeed = (c.vip ? 128 : 108) * (nearSpill ? 0.48 : 1);
 
         if (c.state === 'leaving') {
-            if (moveTowards(c, STATIONS.door.x + 35, STATIONS.door.y, 165, dt)) {
+            if (followPath(c, STATIONS.door.x + 35, STATIONS.door.y, 165, dt, R_CUST)) {
                 G.customers.splice(i, 1);
             }
             continue;
         }
 
-        // Geduld loopt terug als klant wacht op voorraad, hulp vraagt of in de kassarij staat
-        if (c.state === 'wait_stock' || c.state === 'ask_help' || c.state === 'in_queue') {
+        const drainPatience =
+            c.state === 'wait_stock' ||
+            c.state === 'ask_help' ||
+            (c.state === 'in_queue' && !G.miniCheck && !c.beingScanned);
+
+        if (drainPatience) {
             c.patience -= dtMs;
             if (c.patience <= 0) {
                 c.happy = false;
                 c.state = 'leaving';
+                c.path = [];
                 penalizeMiss(c.x, c.y, 'Klant liep boos weg!');
                 if (!G.running) return;
                 continue;
@@ -986,20 +2358,13 @@ function stepSim(dtMs) {
 
         if (c.state === 'walk_shelf') {
             const targetShelf = G.shelves[c.wants[0]];
-            const tx = targetShelf.x + (c.uid - 0.5) * 40;
-            const ty = targetShelf.y + (targetShelf.y < 300 ? -56 : 56);
-            if (moveTowards(c, tx, ty, cSpeed, dt)) {
+            const tx = targetShelf.x + (c.uid - 0.5) * 44;
+            const ty = targetShelf.y + (targetShelf.y < 300 ? -60 : 60);
+            if (followPath(c, tx, ty, cSpeed, dt, R_CUST)) {
                 if (targetShelf.stock > 0) {
-                    targetShelf.stock--;
-                    c.bag++;
-                    c.wants.shift();
-                    if (c.askQuestion) {
-                        c.state = 'ask_help';
-                    } else if (c.wants.length > 0) {
-                        c.state = 'walk_shelf';
-                    } else {
-                        c.state = 'walk_queue';
-                    }
+                    collectShelfItem(c, targetShelf);
+                    c.path = [];
+                    c.state = c.askQuestion ? 'ask_help' : (c.wants.length > 0 ? 'walk_shelf' : 'walk_queue');
                 } else {
                     c.state = 'wait_stock';
                 }
@@ -1007,74 +2372,161 @@ function stepSim(dtMs) {
         } else if (c.state === 'wait_stock') {
             const targetShelf = G.shelves[c.wants[0]];
             if (targetShelf.stock > 0) {
-                targetShelf.stock--;
-                c.bag++;
-                c.wants.shift();
-                c.state = c.askQuestion ? 'ask_help' : (c.wants.length ? 'walk_shelf' : 'walk_queue');
+                collectShelfItem(c, targetShelf);
+                c.path = [];
+                c.state = c.askQuestion ? 'ask_help' : (c.wants.length > 0 ? 'walk_shelf' : 'walk_queue');
             }
         } else if (c.state === 'walk_queue') {
-            const qPos = queueList.length;
-            const qx = STATIONS.register.custX + qPos * 46;
-            const qy = STATIONS.register.custY;
-            if (moveTowards(c, qx, qy, cSpeed, dt)) {
+            const slot = getQueueSlotPos(c.targetQueueSlot ?? inQueue.length);
+            if (followPath(c, slot.x, slot.y, cSpeed, dt, R_CUST)) {
                 c.state = 'in_queue';
-                c.queueIdx = queueList.length;
+                c.queueOrder = ++G.queueSeq;
+                c.queueIdx = inQueue.length;
+                inQueue.push(c);
+                c.path = [];
             }
         } else if (c.state === 'in_queue') {
-            const qx = STATIONS.register.custX + (c.queueIdx || 0) * 48;
-            const qy = STATIONS.register.custY;
-            moveTowards(c, qx, qy, 130, dt);
+            const slot = getQueueSlotPos(c.queueIdx || 0);
+            if (Math.hypot(slot.x - c.x, slot.y - c.y) > 1.5) {
+                followPath(c, slot.x, slot.y, 135, dt, R_CUST);
+            }
         }
     }
 
-    // Speler bewegen (WASD/pijltjes óf 1-tik doel)
-    const p = G.player;
+    // Pauze-veilige actie-timer (dweilen / scannen)
     if (p.busyTimer > 0) {
         p.busyTimer = Math.max(0, p.busyTimer - dtMs);
-        if (p.busyTimer === 0 && p.nextTarget) {
-            p.target = p.nextTarget;
-            p.nextTarget = null;
+        if (p.busyTimer === 0) {
+            const act = p.busyAction;
+            clearPlayerBusy();
+            if (act) act();
+            if (!G.running || G.paused) return;
+            if (!G.miniCheck && p.nextTarget) {
+                const nxt = p.nextTarget;
+                p.nextTarget = null;
+                setPlayerTarget(nxt);
+            }
         }
+        updateHudTimers();
+        updateDashBtnDom();
         return;
     }
 
+    // Tijdens een open kassa-minicheck blijft de speler bij de kassa vergrendeld
+    if (G.miniCheck) {
+        updateHudTimers();
+        updateDashBtnDom();
+        return;
+    }
+
+    // Speler bewegen (WASD/pijltjes, 1-tik corner-routing óf Sprint-Dash)
     let kx = 0, ky = 0;
     if (G.keys['ArrowLeft'] || G.keys['a'] || G.keys['A']) kx -= 1;
     if (G.keys['ArrowRight'] || G.keys['d'] || G.keys['D']) kx += 1;
     if (G.keys['ArrowUp'] || G.keys['w'] || G.keys['W']) ky -= 1;
     if (G.keys['ArrowDown'] || G.keys['s'] || G.keys['S']) ky += 1;
 
+    let movedDist = 0;
     if (kx !== 0 || ky !== 0) {
-        p.target = null;
+        setPlayerTarget(null);
         const len = Math.hypot(kx, ky);
-        p.x = Math.max(48, Math.min(LW - 48, p.x + (kx / len) * playerSpeed() * dt));
-        p.y = Math.max(65, Math.min(LH - 45, p.y + (ky / len) * playerSpeed() * dt));
-        p.bob += dt * 14;
+        p.faceX = kx / len; p.faceY = ky / len;
+        const spd = playerSpeed();
+        movedDist = moveDeltaWithSlide(p, p.faceX * spd * dt, p.faceY * spd * dt, R_PLAYER);
     } else if (p.target) {
-        // Volg dynamische positie als het een lopende dief of klant is
-        if (p.target.kind === 'thief' && G.thieves.includes(p.target.ref)) {
-            p.target.tx = p.target.ref.x; p.target.ty = p.target.ref.y;
+        if (p.target.kind === 'thief') {
+            if (!G.thieves.includes(p.target.ref)) {
+                const nxt = p.nextTarget;
+                p.nextTarget = null;
+                setPlayerTarget(nxt);
+            } else {
+                p.target.tx = p.target.ref.x;
+                p.target.ty = p.target.ref.y;
+            }
         }
-        p.bob += dt * 14;
-        if (moveTowards(p, p.target.tx, p.target.ty, playerSpeed(), dt)) {
-            const doneTask = p.target;
-            p.target = p.nextTarget;
-            p.nextTarget = null;
-            executeArrivedTask(doneTask);
+        if (p.target) {
+            const ox = p.x, oy = p.y;
+            const arrived = followPath(p, p.target.tx, p.target.ty, playerSpeed(), dt, R_PLAYER);
+            movedDist = Math.hypot(p.x - ox, p.y - oy);
+            if (movedDist > 0.2) {
+                p.faceX = (p.x - ox) / movedDist;
+                p.faceY = (p.y - oy) / movedDist;
+            }
+            if (p.target.kind === 'thief') {
+                const th = p.target.ref;
+                if (!th || !G.thieves.includes(th)) {
+                    const nxt = p.nextTarget;
+                    p.nextTarget = null;
+                    setPlayerTarget(nxt);
+                } else if (Math.hypot(p.x - th.x, p.y - th.y) <= 36) {
+                    const doneTask = p.target;
+                    const nxt = p.nextTarget;
+                    p.nextTarget = null;
+                    setPlayerTarget(null);
+                    executeArrivedTask(doneTask);
+                    if (nxt && !G.miniCheck && G.running) {
+                        if (p.busyTimer > 0) p.nextTarget = nxt;
+                        else setPlayerTarget(nxt);
+                    }
+                } else if (arrived) {
+                    p.target.tx = th.x;
+                    p.target.ty = th.y;
+                    p.path = buildPath(p.x, p.y, th.x, th.y, R_PLAYER);
+                    p.pathGoalX = th.x;
+                    p.pathGoalY = th.y;
+                }
+            } else {
+                const closeHelp = p.target.kind === 'help_cust' && p.target.ref && Math.hypot(p.x - p.target.ref.x, p.y - p.target.ref.y) <= 44;
+                if (arrived || closeHelp) {
+                    const doneTask = p.target;
+                    const nxt = p.nextTarget;
+                    p.nextTarget = null;
+                    setPlayerTarget(null);
+                    executeArrivedTask(doneTask);
+                    if (nxt && !G.miniCheck && G.running) {
+                        if (p.busyTimer > 0) p.nextTarget = nxt;
+                        else setPlayerTarget(nxt);
+                    }
+                }
+            }
+        }
+    } else if (p.dashTimer > 0) {
+        const spd = playerSpeed();
+        movedDist = moveDeltaWithSlide(p, p.dashDirX * spd * dt, p.dashDirY * spd * dt, R_PLAYER);
+    }
+
+    if (movedDist > 0.4) {
+        p.bob += dt * (p.dashTimer > 0 ? 22 : 14);
+        const isTurbo = G.coffeeBoost > 0 || G.rushTimer > 0 || p.dashTimer > 0;
+        p.stepDustAcc += dtMs;
+        p.stepSfxAcc += dtMs;
+        const dustIv = p.dashTimer > 0 ? 38 : (isTurbo ? 55 : 105);
+        if (p.stepDustAcc >= dustIv) {
+            p.stepDustAcc = 0;
+            emitFootstepDust(p.x, p.y, p.faceX, p.faceY, isTurbo);
+        }
+        const sfxIv = isTurbo ? 165 : 250;
+        if (p.stepSfxAcc >= sfxIv) {
+            p.stepSfxAcc = 0;
+            Sound.step();
         }
     }
 
-    // Update HUD timer in race mode
-    const tv = $('hud-time');
-    if (tv) {
-        const s = G.mode === 'race' ? Math.ceil(G.timeLeft / 1000) : Math.floor(G.elapsed / 1000);
-        tv.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    // Continue 36px dief-tackle + veilige automatische station-interactie bij nabijheid
+    if (G.running && !G.paused && !G.miniCheck && p.busyTimer <= 0) {
+        for (let i = G.thieves.length - 1; i >= 0; i--) {
+            if (Math.hypot(p.x - G.thieves[i].x, p.y - G.thieves[i].y) <= 36) {
+                catchThief(G.thieves[i]);
+            }
+        }
+        if (!p.target && !G.miniCheck && p.busyTimer <= 0) {
+            const autoHit = findInteractable(p.x, p.y, false);
+            if (autoHit) executeArrivedTask(autoHit);
+        }
     }
-    const rb = $('hud-rush');
-    if (rb) {
-        rb.textContent = G.rushTimer > 0 ? '🔥 ' + Math.ceil(G.rushTimer / 1000) + 's' : G.rushCharge + '%';
-        rb.parentElement.classList.toggle('rush-ready', G.rushTimer > 0);
-    }
+
+    updateHudTimers();
+    updateDashBtnDom();
 }
 
 // =====================================================================
@@ -1082,26 +2534,44 @@ function stepSim(dtMs) {
 // =====================================================================
 const canvas = $('world');
 const ctx = canvas.getContext('2d');
+const CANVAS_FONT = "'Figtree', Helvetica, Arial, sans-serif";
 let viewScale = 1;
+let lblScale = 1;
+
+function cFont(weight, px, boostOnNarrow = false) {
+    const mult = boostOnNarrow ? lblScale : 1;
+    const sz = Math.round(px * mult * 10) / 10;
+    return (weight ? weight + ' ' : '') + sz + 'px ' + CANVAS_FONT;
+}
 
 function resizeWorld() {
     const wrap = $('canvas-wrap');
+    if (!wrap) return;
+    const ww = Math.max(1, wrap.clientWidth);
+    const wh = Math.max(1, wrap.clientHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const s = Math.min(wrap.clientWidth / LW, wrap.clientHeight / LH);
+    const s = Math.min(ww / LW, wh / LH);
     viewScale = s;
+    lblScale = s < 0.72 ? Math.min(1.40, 0.72 / Math.max(0.36, s)) : 1;
     const cw = Math.round(LW * s), ch = Math.round(LH * s);
     canvas.style.width = cw + 'px';
     canvas.style.height = ch + 'px';
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
+    G.worldDirty = true;
 }
 window.addEventListener('resize', resizeWorld);
+if (typeof ResizeObserver !== 'undefined' && $('canvas-wrap')) {
+    new ResizeObserver(() => resizeWorld()).observe($('canvas-wrap'));
+}
 
 canvas.addEventListener('pointerdown', e => {
+    G.lastInputMode = e.pointerType === 'touch' ? 'touch' : 'mouse';
     const r = canvas.getBoundingClientRect();
-    const wx = (e.clientX - r.left) / viewScale;
-    const wy = (e.clientY - r.top) / viewScale;
+    if (!r.width || !r.height) return;
+    const wx = ((e.clientX - r.left) / r.width) * LW;
+    const wy = ((e.clientY - r.top) / r.height) * LH;
     handleWorldTap(wx, wy);
 });
 
@@ -1168,41 +2638,44 @@ function drawWorld(f) {
     ctx.fillStyle = '#ED1A3B';
     ctx.fillRect(0, 40, LW, 5);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 15px Figtree, sans-serif';
+    ctx.font = cFont(800, 14.5, true);
     ctx.textAlign = 'left';
-    ctx.fillText(th.icon + ' ' + th.name.toUpperCase() + '  ·  TIK OP KLANTEN, KRATTEN, SCHAPPEN OF DE KASSA!', 18, 27);
+    ctx.textBaseline = 'alphabetic';
+    const wallMsg = viewScale < 0.56
+        ? th.icon + ' ' + th.name.toUpperCase() + ' · TIK OF WASD OM TE HELPEN!'
+        : th.icon + ' ' + th.name.toUpperCase() + '  ·  1-TIK TOUCH OF WASD + [SPATIE/E] + ⚡ SHIFT DASH!';
+    ctx.fillText(wallMsg, 18, 27, LW - 36);
 
     // 2. Laadperron / Magazijn (Linksboven)
     ctx.fillStyle = '#e2e8f0';
     rRect(30, 62, 165, 138, 16); ctx.fill();
     ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#36404D'; ctx.font = '900 12px Figtree, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🚚 LAADPERRON (GOEDEREN)', 112, 82);
+    ctx.fillStyle = '#36404D'; ctx.font = cFont(900, 12, true); ctx.textAlign = 'center';
+    ctx.fillText('🚚 LAADPERRON (GOEDEREN)', 112, 82, 154);
 
     G.deliveries.forEach(del => {
         const sh = G.shelves[del.shelfIdx];
         ctx.fillStyle = '#fef3c7';
         ctx.strokeStyle = sh.color; ctx.lineWidth = 3;
         rRect(del.x - 19, del.y - 18, 38, 38, 9); ctx.fill(); ctx.stroke();
-        ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = cFont('', 22); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(sh.emoji, del.x, del.y);
-        // Timerbalk onder krat
         const tr = Math.max(0, del.timer / del.maxTimer);
         ctx.fillStyle = '#cbd5e1'; ctx.fillRect(del.x - 17, del.y + 24, 34, 5);
         ctx.fillStyle = tr > 0.35 ? '#10b981' : '#ED1A3B';
         ctx.fillRect(del.x - 17, del.y + 24, 34 * tr, 5);
     });
     if (!G.deliveries.length) {
-        ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Figtree, sans-serif'; ctx.textBaseline = 'middle';
-        ctx.fillText('Wacht op levering…', 112, 138);
+        ctx.fillStyle = '#94a3b8'; ctx.font = cFont(700, 12, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Wacht op levering…', 112, 138, 150);
     }
 
     // Retourbak
     ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(STATIONS.trash.x, STATIONS.trash.y, STATIONS.trash.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = cFont('', 20); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('♻️', STATIONS.trash.x, STATIONS.trash.y - 2);
-    ctx.fillStyle = '#52677F'; ctx.font = '800 10px Figtree, sans-serif';
+    ctx.fillStyle = '#52677F'; ctx.font = cFont(800, 10, true);
     ctx.fillText('TERUGLEGGEN', STATIONS.trash.x, STATIONS.trash.y + 38);
 
     // 3. Koffie-bar (Rechtsboven)
@@ -1210,8 +2683,9 @@ function drawWorld(f) {
     ctx.fillStyle = cofReady ? '#fffbeb' : '#f1f5f9';
     ctx.strokeStyle = cofReady ? '#f59e0b' : '#cbd5e1'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(STATIONS.coffee.x, STATIONS.coffee.y, STATIONS.coffee.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.font = '26px sans-serif'; ctx.fillText('☕', STATIONS.coffee.x, STATIONS.coffee.y);
-    ctx.fillStyle = cofReady ? '#b45309' : '#64748b'; ctx.font = '900 11px Figtree, sans-serif';
+    ctx.font = cFont('', 26); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('☕', STATIONS.coffee.x, STATIONS.coffee.y);
+    ctx.fillStyle = cofReady ? '#b45309' : '#64748b'; ctx.font = cFont(900, 11, true);
     ctx.fillText(cofReady ? 'TURBO KOFFIE!' : Math.ceil(G.coffeeCd / 1000) + 's', STATIONS.coffee.x, STATIONS.coffee.y + 48);
 
     // 4. In-/Uitgang met Alarmpoortjes (Rechtsonder)
@@ -1220,9 +2694,8 @@ function drawWorld(f) {
     ctx.strokeStyle = G.thieves.length ? '#ED1A3B' : '#60a5fa';
     ctx.lineWidth = G.thieves.length ? 5 : 2.5;
     ctx.stroke();
-    ctx.fillStyle = '#1e3a8a'; ctx.font = '900 12px Figtree, sans-serif';
-    ctx.fillText('🚪 IN / UITGANG', 917, 460);
-    // Alarmpoortjes
+    ctx.fillStyle = '#1e3a8a'; ctx.font = cFont(900, 12, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🚪 IN / UITGANG', 917, 460, 106);
     ctx.fillStyle = G.thieves.length ? '#ED1A3B' : '#64748b';
     ctx.fillRect(865, 472, 8, 72);
     ctx.fillRect(962, 472, 8, 72);
@@ -1239,22 +2712,34 @@ function drawWorld(f) {
         ctx.lineWidth = low ? 3.5 : 2.5;
         rRect(sh.x - sh.w / 2, sh.y - sh.h / 2, sh.w, sh.h, 14); ctx.stroke();
 
-        ctx.font = '24px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = cFont('', 24); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.fillText(sh.emoji, sh.x - sh.w / 2 + 12, sh.y - 8);
-        ctx.fillStyle = '#36404D'; ctx.font = '800 12.5px Figtree, sans-serif';
-        ctx.fillText(sh.name, sh.x - sh.w / 2 + 42, sh.y - 12);
+        ctx.fillStyle = '#36404D'; ctx.font = cFont(800, 12.5, true);
+        ctx.fillText(sh.name, sh.x - sh.w / 2 + 42, sh.y - 12, sh.w - 48);
 
-        // Voorraadblokjes op het schap
         const bw = (sh.w - 28) / sh.maxStock;
         for (let k = 0; k < sh.maxStock; k++) {
             ctx.fillStyle = k < sh.stock ? sh.color : '#e2e8f0';
             rRect(sh.x - sh.w / 2 + 14 + k * bw, sh.y + 10, bw - 4, 14, 4); ctx.fill();
         }
         if (low) {
-            ctx.fillStyle = '#ED1A3B'; ctx.font = '900 11px Figtree, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('⚠️ LEEG! VUL BIJ!', sh.x, sh.y - sh.h / 2 - 10);
+            ctx.fillStyle = '#ED1A3B'; ctx.font = cFont(900, 11, true); ctx.textAlign = 'center';
+            ctx.fillText('⚠️ LEEG! VUL BIJ!', sh.x, sh.y - sh.h / 2 - 11);
         }
     });
+
+    // Subtiele L-vormige kassarij-vloermarkering
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(256, 462);
+    ctx.lineTo(256, 558);
+    ctx.lineTo(496, 558);
+    ctx.stroke();
+    ctx.restore();
 
     // 6. De Kassa-balie (Linksonder)
     const reg = STATIONS.register;
@@ -1267,13 +2752,13 @@ function drawWorld(f) {
     ctx.strokeStyle = qHas ? '#10b981' : '#ED1A3B';
     ctx.lineWidth = qHas ? 4 : 2.5;
     rRect(reg.x - reg.w / 2, reg.y - reg.h / 2, reg.w, reg.h, 16); ctx.stroke();
-    ctx.fillStyle = '#FFFFFF'; ctx.font = '900 14px Figtree, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('💳 KASSA 1', reg.x, reg.y - 12);
-    ctx.fillStyle = qHas ? '#6ee7b7' : '#cbd5e1'; ctx.font = '800 11.5px Figtree, sans-serif';
-    ctx.fillText(qHas ? '👆 TIK OM AF TE REKENEN!' : 'Wacht op klanten', reg.x, reg.y + 14);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = cFont(900, 14, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('💳 KASSA 1', reg.x, reg.y - 12, reg.w - 16);
+    ctx.fillStyle = qHas ? '#6ee7b7' : '#cbd5e1'; ctx.font = cFont(800, 11.5, true);
+    ctx.fillText(qHas ? '👆 TIK OM AF TE REKENEN!' : 'Wacht op klanten', reg.x, reg.y + 14, reg.w - 16);
     if (G.upg.selfscan > 0) {
-        ctx.fillStyle = '#fef3c7'; ctx.font = '800 11px Figtree, sans-serif';
-        ctx.fillText('🤖 Zelfscan actief', reg.x, reg.y + 33);
+        ctx.fillStyle = '#fef3c7'; ctx.font = cFont(800, 11, true);
+        ctx.fillText('🤖 Zelfscan actief', reg.x, reg.y + 33, reg.w - 16);
     }
 
     // 7. Vlekken op de vloer
@@ -1281,9 +2766,9 @@ function drawWorld(f) {
         ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
         ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(sp.x + 14, sp.y + 8, sp.r * 0.6, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = cFont('', 20); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('💧', sp.x, sp.y);
-        ctx.fillStyle = '#0369a1'; ctx.font = '900 11px Figtree, sans-serif';
+        ctx.fillStyle = '#0369a1'; ctx.font = cFont(900, 11, true);
         ctx.fillText('DWEILEN!', sp.x, sp.y + 30);
     });
 
@@ -1300,7 +2785,7 @@ function drawWorld(f) {
         const nt = G.player.nextTarget;
         ctx.fillStyle = '#ED1A3B';
         ctx.beginPath(); ctx.arc(nt.tx, nt.ty, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = '900 11px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff'; ctx.font = cFont(900, 11, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('2', nt.tx, nt.ty);
     }
 
@@ -1313,24 +2798,26 @@ function drawWorld(f) {
         ctx.strokeStyle = c.vip ? '#f59e0b' : '#cbd5e1';
         ctx.lineWidth = c.vip ? 3 : 2;
         ctx.beginPath(); ctx.arc(c.x, c.y, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = cFont('', 22); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(c.avatar, c.x, c.y + 1);
 
         if (c.vip) {
-            ctx.font = '14px sans-serif';
+            ctx.font = cFont('', 14);
             ctx.fillText('👑', c.x, c.y - 24);
         }
         if (c.state === 'ask_help') {
+            const cw = 64 * lblScale, ch = 22 * Math.min(1.22, lblScale);
             ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 2;
-            rRect(c.x - 32, c.y - 48, 64, 22, 8); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#854d0e'; ctx.font = '900 11px Figtree, sans-serif';
-            ctx.fillText('❓ VRAAG!', c.x, c.y - 37);
+            rRect(c.x - cw / 2, c.y - 48, cw, ch, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#854d0e'; ctx.font = cFont(900, 11, true);
+            ctx.fillText('❓ VRAAG!', c.x, c.y - 48 + ch / 2);
         } else if (c.state === 'wait_stock' && c.wants.length) {
             const sh = G.shelves[c.wants[0]];
+            const cw = 58 * lblScale, ch = 22 * Math.min(1.22, lblScale);
             ctx.fillStyle = '#fee2e2'; ctx.strokeStyle = '#ED1A3B'; ctx.lineWidth = 2;
-            rRect(c.x - 28, c.y - 48, 56, 22, 8); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#991b1b'; ctx.font = '900 11px Figtree, sans-serif';
-            ctx.fillText(sh.emoji + ' OP!', c.x, c.y - 37);
+            rRect(c.x - cw / 2, c.y - 48, cw, ch, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#991b1b'; ctx.font = cFont(900, 11, true);
+            ctx.fillText(sh.emoji + ' OP!', c.x, c.y - 48 + ch / 2);
         }
     });
 
@@ -1338,17 +2825,65 @@ function drawWorld(f) {
     G.thieves.forEach(th => {
         ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#ED1A3B'; ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.arc(th.x, th.y, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = cFont('', 22); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('🕶️', th.x, th.y + 1);
-        ctx.fillStyle = '#ED1A3B'; ctx.font = '900 11px Figtree, sans-serif';
+        ctx.fillStyle = '#ED1A3B'; ctx.font = cFont(900, 11, true);
         ctx.fillText('🚨 TIK DIEF!', th.x, th.y - 30);
     });
+
+    // Voetstap- & Dash-stofwolkjes achter speler
+    for (let i = G.dustPuffs.length - 1; i >= 0; i--) {
+        const dp = G.dustPuffs[i];
+        dp.x += dp.vx * f;
+        dp.y += dp.vy * f;
+        dp.life -= f;
+        if (dp.life <= 0) { G.dustPuffs.splice(i, 1); continue; }
+        const prog = 1 - dp.life / dp.maxLife;
+        const rad = dp.r + (dp.maxR - dp.r) * prog;
+        const alpha = (1 - prog) * 0.48;
+        ctx.fillStyle = dp.color + alpha.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(dp.x, dp.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Interactie-prompt ring voor dichtstbijzijnde station binnen bereik ([Spatie / E])
+    if (G.running && !G.paused && !G.miniCheck && G.player.busyTimer <= 0) {
+        const hint = findInteractable(G.player.x, G.player.y, true);
+        if (hint) {
+            const pulse = Math.sin(G.elapsed * 0.009) * 3;
+            ctx.save();
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.arc(hint.x, hint.y, hint.r + pulse, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const keyTag = G.lastInputMode === 'touch' ? '👆 ' : '[Spatie / E] ';
+            const txt = keyTag + hint.label;
+            ctx.font = cFont(800, 11, true);
+            const pw = ctx.measureText(txt).width + 14;
+            const ph = 20 * Math.min(1.2, lblScale);
+            const px = Math.max(8, Math.min(LW - pw - 8, hint.x - pw / 2));
+            const py = hint.y - hint.r - ph - 4 < 50 ? hint.y + hint.r + 6 : hint.y - hint.r - ph - 4;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            rRect(px, py, pw, ph, 7);
+            ctx.fill();
+            ctx.fillStyle = '#6ee7b7';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, px + pw / 2, py + ph / 2 + 0.5);
+            ctx.restore();
+        }
+    }
 
     // 11. Speler (Jouw winkelmedewerker in ROCvA-rood!)
     const p = G.player;
     const bobY = Math.sin(p.bob) * 2.5;
-    if (G.coffeeBoost > 0 || G.rushTimer > 0) {
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+    if (G.coffeeBoost > 0 || G.rushTimer > 0 || p.dashTimer > 0) {
+        ctx.fillStyle = p.dashTimer > 0 ? 'rgba(251, 191, 36, 0.42)' : 'rgba(245, 158, 11, 0.28)';
         ctx.beginPath(); ctx.arc(p.x, p.y, 31, 0, Math.PI * 2); ctx.fill();
     }
     ctx.save();
@@ -1357,26 +2892,57 @@ function drawWorld(f) {
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.arc(p.x, p.y + bobY, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
-    ctx.font = '23px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = cFont('', 23); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('🧑‍💼', p.x, p.y + bobY + 1);
 
     // Gedragen kratten boven hoofd van speler
     p.carrying.forEach((shId, idx) => {
         const sh = G.shelves[shId];
+        if (!sh) return;
         const cy = p.y - 34 - idx * 24 + bobY;
         ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = sh.color; ctx.lineWidth = 2;
         rRect(p.x - 14, cy - 11, 28, 22, 6); ctx.fill(); ctx.stroke();
-        ctx.font = '15px sans-serif'; ctx.fillText(sh.emoji, p.x, cy);
+        ctx.font = cFont('', 15); ctx.fillText(sh.emoji, p.x, cy);
     });
 
-    // Voortgangsbalk boven speler tijdens scannen/dweilen
-    if (p.busyTimer > 0) {
-        const ratio = 1 - p.busyTimer / p.busyMax;
-        ctx.fillStyle = '#1e293b'; rRect(p.x - 36, p.y + 28, 72, 10, 5); ctx.fill();
-        ctx.fillStyle = '#10b981'; rRect(p.x - 34, p.y + 30, 68 * ratio, 6, 3); ctx.fill();
+    // Voortgangsbalk + p.busyLabel boven speler tijdens scannen/dweilen/kassa-check
+    if ((p.busyTimer > 0 && p.busyMax > 0) || G.miniCheck) {
+        const ratio = G.miniCheck
+            ? Math.max(0, Math.min(1, G.miniCheck.timer / G.miniCheck.maxTimer))
+            : Math.max(0, Math.min(1, 1 - p.busyTimer / p.busyMax));
+        const label = p.busyLabel || (G.miniCheck ? '🪪 Kassa-check...' : 'Bezig...');
+        ctx.save();
+        ctx.font = cFont(900, 11.5, true);
+        const tw = Math.max(78, ctx.measureText(label).width + 18);
+        const bh = 30 * Math.min(1.18, lblScale);
+        const carryOff = p.carrying.length * 24;
+        const bx = Math.max(8, Math.min(LW - tw - 8, p.x - tw / 2));
+        let by = p.y - 60 - carryOff;
+        if (by < 50) by = p.y + 28;
+
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        rRect(bx, by, tw, bh, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, bx + tw / 2, by + bh * 0.36);
+
+        const barW = tw - 16;
+        ctx.fillStyle = '#334155';
+        rRect(bx + 8, by + bh - 9, barW, 6, 3);
+        ctx.fill();
+        ctx.fillStyle = G.miniCheck ? '#f59e0b' : '#10b981';
+        rRect(bx + 8, by + bh - 9, Math.max(4, barW * ratio), 6, 3);
+        ctx.fill();
+        ctx.restore();
     }
 
-    // 12. Deeltjes & Zwevende teksten
+    // 12. Deeltjes, Zwevende Teksten, Munt-Popups & Spitsgolf-Banner
     for (let i = G.particles.length - 1; i >= 0; i--) {
         const pt = G.particles[i];
         pt.x += pt.vx * f; pt.y += pt.vy * f; pt.life -= f;
@@ -1392,41 +2958,158 @@ function drawWorld(f) {
         if (fl.life <= 0) { G.floats.splice(i, 1); continue; }
         ctx.globalAlpha = Math.min(1, fl.life / 20);
         ctx.fillStyle = fl.color;
-        ctx.font = '900 15px Figtree, sans-serif';
+        ctx.font = cFont(900, 15, true);
         ctx.textAlign = 'center';
-        ctx.fillText(fl.text, fl.x, fl.y);
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fl.text, Math.max(60, Math.min(LW - 60, fl.x)), fl.y, LW - 32);
         ctx.globalAlpha = 1;
+    }
+    for (let i = G.coinPops.length - 1; i >= 0; i--) {
+        const cp = G.coinPops[i];
+        cp.x += cp.vx * f;
+        cp.y += cp.vy * f;
+        cp.vy *= Math.pow(0.97, f);
+        cp.life -= f;
+        if (cp.life <= 0) { G.coinPops.splice(i, 1); continue; }
+        const t = 1 - cp.life / cp.maxLife;
+        const popScale = t < 0.16 ? (0.7 + (t / 0.16) * 0.42) : (t < 0.3 ? 1.12 - ((t - 0.16) / 0.14) * 0.12 : 1);
+        const alpha = cp.life < 16 ? cp.life / 16 : 1;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.translate(cp.x, cp.y);
+        ctx.scale(popScale, popScale);
+        ctx.font = cFont(900, 15, true);
+        const label = cp.sub ? cp.sub + ' ' + cp.text : cp.text;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 20, ph = 26 * Math.min(1.18, lblScale);
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        rRect(-pw / 2, -ph / 2, pw, ph, 13);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#065f46';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, 0, 1);
+        ctx.restore();
+    }
+
+    if (G.wave && G.wave.bannerTimer > 0) {
+        const bt = G.wave.bannerTimer, bm = G.wave.bannerMax;
+        const slide = bt > bm - 260 ? (bm - bt) / 260 : (bt < 320 ? bt / 320 : 1);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, slide));
+        const bw = Math.min(430, LW - 40), bh = 32;
+        const bx = LW / 2 - bw / 2;
+        const by = 48 - (1 - slide) * 14;
+        const grad = ctx.createLinearGradient(bx, by, bx + bw, by);
+        grad.addColorStop(0, '#ED1A3B');
+        grad.addColorStop(1, '#d97706');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        rRect(bx, by, bw, bh, 16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = cFont(900, 13.5, true);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(G.wave.bannerText, LW / 2, by + bh / 2 + 0.5, bw - 24);
+        ctx.restore();
     }
 }
 
 // =====================================================================
-//  HUD, MODALS, UPGRADES, DOCENT & HIGHSCORES
+//  FLICKER-FREE HUD, MODALS, UPGRADES, DOCENT & HIGHSCORES
 // =====================================================================
+function setTxt(id, val) {
+    const el = $(id);
+    const str = String(val);
+    if (el && el.textContent !== str) el.textContent = str;
+}
+
+function updateHudTimers() {
+    const s = G.mode === 'race' ? Math.max(0, Math.ceil(G.timeLeft / 1000)) : Math.floor(G.elapsed / 1000);
+    setTxt('hud-time', Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
+    setTxt('hud-rush', G.rushTimer > 0 ? '🔥 ' + Math.ceil(G.rushTimer / 1000) + 's' : G.rushCharge + '%');
+    const rp = $('hud-rush-pill');
+    if (rp) rp.classList.toggle('rush-ready', G.rushTimer > 0);
+}
+
+function updateDashBtnDom() {
+    const btn = $('dash-btn');
+    if (!btn) return;
+    const show = G.running && !G.paused && !G.miniCheck;
+    const wantDisp = show ? 'inline-flex' : 'none';
+    if (btn.style.display !== wantDisp) btn.style.display = wantDisp;
+    if (!show) return;
+    const onCd = G.player.dashCd > 0;
+    btn.classList.toggle('cd', onCd);
+    setTxt('dash-lbl', onCd ? (G.player.dashCd / 1000).toFixed(1) + 's' : 'DASH');
+}
+
+function syncFullscreenBtnTestId() {
+    const fsBtn = $('btn-fullscreen');
+    if (!fsBtn) return;
+    const modalOpen = Boolean(G.modalKind) || Boolean($('modal-backdrop') && $('modal-backdrop').style.display !== 'none');
+    const wantOnHud = (G.running || G.paused) && !modalOpen;
+    if (wantOnHud) {
+        if (fsBtn.getAttribute('data-testid') !== 'fullscreen-btn') {
+            fsBtn.setAttribute('data-testid', 'fullscreen-btn');
+        }
+    } else {
+        fsBtn.removeAttribute('data-testid');
+    }
+}
+
 function renderHud() {
     const hud = $('hud');
-    if (!G.running && !G.paused) { hud.style.display = 'none'; return; }
-    hud.style.display = 'flex';
-    const s = G.mode === 'race' ? Math.ceil(G.timeLeft / 1000) : Math.floor(G.elapsed / 1000);
-    const tStr = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const shouldShow = G.running || G.paused;
+    updateDashBtnDom();
 
-    hud.innerHTML = `
-        <div class="hud-grp">
-            <img src="assets/logo-rocva.svg" onerror="this.onerror=null;this.src=ROCVA_LOGO_URI" alt="ROC van Amsterdam" class="roc-logo-sm">
-            <div class="pill"><div class="l">Score</div><div class="v">${G.score}</div></div>
-            <div class="pill green"><div class="l">Omzet</div><div class="v">€ ${G.revenue}</div></div>
-            ${G.mode === 'career'
-                ? `<div class="pill red"><div class="l">Dag ${G.day}/10</div><div class="v">${G.helped}/${G.dayTarget} 👤</div></div>`
-                : `<div class="pill red"><div class="l">Klanten</div><div class="v">${G.helped} 👤</div></div>`}
-            <div class="pill"><div class="l">Combo</div><div class="v">x${G.combo}</div></div>
-            <div class="pill ${G.rushTimer > 0 ? 'rush-ready' : ''}"><div class="l">🔥 Rush</div><div class="v" id="hud-rush">${G.rushTimer > 0 ? Math.ceil(G.rushTimer / 1000) + 's' : G.rushCharge + '%'}</div></div>
-        </div>
-        <div class="hud-grp">
-            <div class="pill dark"><div class="l">${G.mode === 'race' ? 'Resterend' : 'Tijd'}</div><div class="v" id="hud-time">${tStr}</div></div>
-            ${G.mode !== 'race' ? `<div class="pill"><div class="l">Tevredenheid</div><div class="v">${G.lives > 0 ? '❤️'.repeat(G.lives) : '💔'}</div></div>` : ''}
-            <button class="icon-btn" onclick="toggleSound()" title="Geluid">${settings.sound ? '🔊' : '🔇'}</button>
-            <button class="icon-btn" onclick="toggleFullscreen()" title="Volledig scherm">⛶</button>
-            <button class="icon-btn" onclick="showPause()" title="Pauze">⏸</button>
-        </div>`;
+    if (!shouldShow) {
+        syncFullscreenBtnTestId();
+        if (hud.style.display !== 'none') {
+            hud.style.display = 'none';
+            resizeWorld();
+        }
+        return;
+    }
+
+    syncFullscreenBtnTestId();
+    const wasHidden = hud.style.display === 'none';
+    if (wasHidden) hud.style.display = 'flex';
+
+    setTxt('hud-score', G.score);
+    const revStr = Number.isInteger(G.revenue) ? '€ ' + G.revenue : '€ ' + G.revenue.toFixed(2).replace('.', ',');
+    setTxt('hud-rev', revStr);
+
+    if (G.mode === 'career') {
+        setTxt('hud-cust-lbl', 'Dag ' + G.day + '/10');
+        setTxt('hud-cust', G.helped + '/' + G.dayTarget + ' 👤');
+    } else {
+        setTxt('hud-cust-lbl', 'Klanten');
+        setTxt('hud-cust', G.helped + ' 👤');
+    }
+    setTxt('hud-combo', 'x' + G.combo);
+    setTxt('hud-time-lbl', G.mode === 'race' ? 'Resterend' : 'Tijd');
+    updateHudTimers();
+
+    const lp = $('hud-lives-pill');
+    if (lp) {
+        const showLives = G.mode !== 'race';
+        if ((lp.style.display !== 'none') !== showLives) {
+            lp.style.display = showLives ? '' : 'none';
+        }
+        if (showLives) setTxt('hud-lives', G.lives > 0 ? '❤️'.repeat(G.lives) : '💔');
+    }
+    setTxt('hud-sound-btn', settings.sound ? '🔊' : '🔇');
+
+    if (wasHidden) resizeWorld();
 }
 
 function toast(msg, kind = 'ok') {
@@ -1434,85 +3117,202 @@ function toast(msg, kind = 'ok') {
     el.className = 'toast ' + kind + ' show';
     el.textContent = msg;
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove('show'), 1550);
+    toast._t = setTimeout(() => el.classList.remove('show'), 1850);
 }
+
 function showModal(html, kind = '') {
-    $('modal').innerHTML = html; $('modal').scrollTop = 0;
-    $('modal-backdrop').style.display = 'flex';
-    G.modalKind = kind;
+    clearAllKeys();
     if (G.running) G.paused = true;
+    G.modalKind = kind || 'modal';
+    const cornerHtml = `<div class="modal-corner-btns">
+           ${kind === 'menu' ? `<button type="button" class="icon-btn" onclick="toggleSound();showMenu()" aria-label="Geluid aan of uit" title="Geluid">${settings.sound ? '🔊' : '🔇'}</button>` : ''}
+           <button type="button" class="icon-btn fullscreen-btn" data-testid="fullscreen-btn" onclick="toggleFullscreen()" aria-label="Volledig scherm" title="Volledig scherm (F11)">⛶</button>
+       </div>`;
+    $('modal').innerHTML = cornerHtml + html;
+    $('modal').scrollTop = 0;
+    $('modal-backdrop').style.display = 'flex';
+    G.worldDirty = true;
+    syncFullscreenBtnTestId();
+    updateDashBtnDom();
 }
-function hideModal() { $('modal-backdrop').style.display = 'none'; G.modalKind = ''; }
-function resumeRun() { hideModal(); G.paused = false; G.lastTime = 0; }
-function toggleSound() { settings.sound = !settings.sound; saveSettings(); Sound.init(); renderHud(); }
+
+function hideModal() {
+    $('modal-backdrop').style.display = 'none';
+    $('modal').innerHTML = '';
+    G.modalKind = '';
+    G.worldDirty = true;
+    syncFullscreenBtnTestId();
+}
+
+function resumeRun() {
+    hideModal();
+    G.paused = false;
+    G.lastTime = 0;
+    renderHud();
+}
+
+function toggleSound() {
+    settings.sound = !settings.sound;
+    saveSettings();
+    Sound.init();
+    renderHud();
+}
+
+function fullscreenFallback() {
+    const targetUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+        ? window.location.href
+        : GAME_CANONICAL_URL;
+    const { opaqueOrigin, embedded, canInspectFrameEl, frameEl } = getFrameEnv();
+    const isOfflineFile = (window.location.protocol === 'file:' && navigator.onLine === false) ||
+        (targetUrl === GAME_CANONICAL_URL && navigator.onLine === false);
+    const sandboxBlocksPopups = Boolean(
+        canInspectFrameEl && frameEl && frameEl.hasAttribute('sandbox') &&
+        !(frameEl.sandbox && typeof frameEl.sandbox.contains === 'function' && frameEl.sandbox.contains('allow-popups'))
+    );
+    if (embedded && !opaqueOrigin && !isOfflineFile && !sandboxBlocksPopups) {
+        try {
+            const w = window.open(targetUrl, '_blank', 'noopener');
+            if (w) return;
+        } catch (e) {}
+    }
+    toast(
+        embedded
+            ? '⛶ Volledig scherm geblokkeerd in dit frame — open via ↗ nieuw tabblad'
+            : '⛶ Volledig scherm wordt niet ondersteund op dit apparaat',
+        'info'
+    );
+}
+
 function toggleFullscreen() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
-    else document.exitFullscreen && document.exitFullscreen().catch(() => {});
+    const { opaqueOrigin, embedded, canInspectFrameEl, frameEl } = getFrameEnv();
+    let frameBlocksFs = embedded && opaqueOrigin;
+    if (embedded && !frameBlocksFs) {
+        if (canInspectFrameEl && frameEl) {
+            const allowAttr = (frameEl.getAttribute('allow') || '').toLowerCase();
+            const hasAllowFs = frameEl.hasAttribute('allowfullscreen') ||
+                frameEl.hasAttribute('webkitallowfullscreen') ||
+                allowAttr.includes('fullscreen');
+            if (!hasAllowFs) frameBlocksFs = true;
+        }
+        try {
+            if (!frameBlocksFs && document.permissionsPolicy && typeof document.permissionsPolicy.allowsFeature === 'function') {
+                if (!document.permissionsPolicy.allowsFeature('fullscreen')) frameBlocksFs = true;
+            }
+        } catch (e) {}
+    }
+    if (frameBlocksFs) {
+        fullscreenFallback();
+        return;
+    }
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) {
+            try {
+                const ep = exitFn.call(document);
+                if (ep && typeof ep.catch === 'function') ep.catch(() => {});
+            } catch (e) {}
+        }
+        return;
+    }
+    const fsEnabled = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    const root = document.documentElement;
+    const reqFn = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!fsEnabled || !reqFn) {
+        fullscreenFallback();
+        return;
+    }
+    try {
+        const p = reqFn.call(root);
+        if (p && typeof p.catch === 'function') {
+            p.catch(() => fullscreenFallback());
+        }
+    } catch (e) {
+        fullscreenFallback();
+    }
 }
-function pickThemeQuick(id) { settings.theme = id; saveSettings(); Sound.init(); Sound.pickup(); showMenu(); }
+document.addEventListener('fullscreenchange', resizeWorld);
+document.addEventListener('webkitfullscreenchange', resizeWorld);
+
+function pickThemeQuick(id) {
+    settings.theme = id;
+    saveSettings();
+    Sound.init();
+    Sound.pickup();
+    showMenu();
+}
 
 function showMenu() {
-    G.running = false; G.paused = false; G.miniCheck = null;
-    $('mini-check').style.display = 'none';
+    G.running = false;
+    G.paused = false;
+    clearPlayerBusy();
+    closeMiniCheck();
     renderHud();
     initFloorForRun(true);
 
     showModal(`
-        <img src="assets/logo-rocva.svg" onerror="this.onerror=null;this.src=ROCVA_LOGO_URI" alt="ROC van Amsterdam" class="roc-logo-lg">
-        <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.14em;color:#ED1A3B;margin-bottom:2px">ROC van Amsterdam · Retail &amp; Ondernemerschap</div>
-        <h1 style="font-size:36px;font-weight:900;margin:0 0 4px;color:#36404D">⚡ Winkel Rush PRO</h1>
-        <p style="font-size:14px;font-weight:700;color:#52677F;margin:0 0 14px">Jij runt in je eentje de hele winkel! Tik om te rennen, neem leveringen aan, vul schappen, help klanten en reken razendsnel af.</p>
+        <img src="${ROCVA_LOGO_URI}" alt="ROC van Amsterdam" class="roc-logo-lg rocva-logo-menu">
+        <div style="font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:0.13em;color:var(--roc-red);margin-bottom:2px">ROC van Amsterdam · Retail &amp; Ondernemerschap</div>
+        <h1 style="font-size:clamp(24px,4.2vw,34px);font-weight:900;margin:0 0 4px;color:var(--roc-ink)">⚡ Winkel Rush PRO</h1>
+        <p style="font-size:13.5px;font-weight:700;color:var(--roc-slate);margin:0 0 11px">Jij runt in je eentje de hele winkel! Bestuur met <b>1-tik touch</b> of <b>WASD + Spatie + Shift-Dash</b>, vul schappen, help klanten en reken razendsnel af.</p>
 
-        <div style="background:#F4F5F7;border:1px solid #d5dce4;border-radius:16px;padding:10px;margin-bottom:14px">
-            <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#617993;margin-bottom:6px">Kies jouw winkelvloer:</div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-                <button class="chip-btn ${settings.theme === 'supermarkt' ? 'active' : ''}" onclick="pickThemeQuick('supermarkt')">🛒 Supermarkt</button>
-                <button class="chip-btn ${settings.theme === 'kleding' ? 'active' : ''}" onclick="pickThemeQuick('kleding')">👕 Kledingwinkel</button>
-                <button class="chip-btn ${settings.theme === 'snackbar' ? 'active' : ''}" onclick="pickThemeQuick('snackbar')">🍟 Food &amp; Snackbar</button>
+        <div style="background:var(--roc-surface);border:1px solid #d5dce4;border-radius:15px;padding:8px 10px;margin-bottom:11px">
+            <div style="font-size:10.5px;font-weight:900;text-transform:uppercase;color:var(--roc-soft);margin-bottom:5px">Kies jouw winkelvloer:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center">
+                <button type="button" class="chip-btn ${settings.theme === 'supermarkt' ? 'active' : ''}" onclick="pickThemeQuick('supermarkt')">🛒 Supermarkt</button>
+                <button type="button" class="chip-btn ${settings.theme === 'kleding' ? 'active' : ''}" onclick="pickThemeQuick('kleding')">👕 Kledingwinkel</button>
+                <button type="button" class="chip-btn ${settings.theme === 'snackbar' ? 'active' : ''}" onclick="pickThemeQuick('snackbar')">🍟 Food &amp; Snackbar</button>
             </div>
         </div>
 
         <div class="mode-cards">
-            <div class="mode-card" style="background:linear-gradient(135deg,#ED1A3B,#C10D1A)" onclick="startRun('career')">
-                <div style="font-size:32px;margin-bottom:4px">🏪</div>
-                <div style="font-size:19px;font-weight:900">Carrière (10 Dagen)</div>
-                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">Kies na elke dag een <b>winkel-upgrade</b> (sneakers, zelfscan, superscanner) t/m <b>Black Friday</b> in dag 10!</div>
-            </div>
-            <div class="mode-card" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="startRun('race')">
-                <div style="font-size:32px;margin-bottom:4px">⏱️</div>
-                <div style="font-size:19px;font-weight:900">Spitsuur Tijdrace</div>
-                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">${settings.raceTime} seconden pure actie! Hoe sneller je helpt, hoe hoger je fooi, Rush-bonus en dagomzet.</div>
-            </div>
-            <div class="mode-card" style="background:linear-gradient(135deg,#36404D,#1e293b)" onclick="startRun('endless')">
-                <div style="font-size:32px;margin-bottom:4px">♾️</div>
-                <div style="font-size:19px;font-weight:900">Survival Dienst</div>
-                <div style="font-size:13px;opacity:0.92;margin-top:4px;line-height:1.35">Het wordt elke minuut drukker op de vloer. Hoeveel klanten houd jij tevreden met ${settings.lives} ❤️?</div>
-            </div>
+            <button type="button" class="mode-card" style="background:linear-gradient(135deg,#ED1A3B,#C10D1A)" onclick="startRun('career')">
+                <div class="mode-card-icon">🏪</div>
+                <div class="mode-card-body">
+                    <div style="font-size:17.5px;font-weight:900">Carrière (10 Dagen)</div>
+                    <div style="font-size:12.5px;opacity:0.93;margin-top:3px;line-height:1.3">Kies na elke dag een <b>winkel-upgrade</b> (sneakers, zelfscan, superscanner) t/m <b>Black Friday</b> in dag 10!</div>
+                </div>
+            </button>
+            <button type="button" class="mode-card" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="startRun('race')">
+                <div class="mode-card-icon">⏱️</div>
+                <div class="mode-card-body">
+                    <div style="font-size:17.5px;font-weight:900">Spitsuur Tijdrace</div>
+                    <div style="font-size:12.5px;opacity:0.93;margin-top:3px;line-height:1.3">${settings.raceTime} seconden pure actie! Hoe sneller je helpt, hoe hoger je fooi, Rush-bonus en dagomzet.</div>
+                </div>
+            </button>
+            <button type="button" class="mode-card" style="background:linear-gradient(135deg,#36404D,#1e293b)" onclick="startRun('endless')">
+                <div class="mode-card-icon">♾️</div>
+                <div class="mode-card-body">
+                    <div style="font-size:17.5px;font-weight:900">Survival Dienst</div>
+                    <div style="font-size:12.5px;opacity:0.93;margin-top:3px;line-height:1.3">Het wordt elke minuut drukker op de vloer. Hoeveel klanten houd jij tevreden met ${settings.lives} ❤️?</div>
+                </div>
+            </button>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px">
-            <button class="btn btn-light" onclick="showGuide()">❓ Winkelgids</button>
-            <button class="btn btn-light" onclick="showScores('career')">🏆 Highscores</button>
-            <button class="btn btn-light" onclick="showSettings()">⚙️ Docent</button>
-            <a href="index.html" class="btn btn-light" style="text-decoration:none">🏠 Alle games</a>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px">
+            <button type="button" class="btn btn-light" onclick="showGuide()">❓ Winkelgids</button>
+            <button type="button" class="btn btn-light" onclick="showScores('career')">🏆 Highscores</button>
+            <button type="button" class="btn btn-light" onclick="showSettings()">⚙️ Docent</button>
+            ${portalLinkHtml('btn btn-light', '🏠 Alle games')}
         </div>
     `, 'menu');
 }
 
 function showDayUpgradeModal() {
-    const picks = UPGRADES.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const picks = shuffleArr(UPGRADES).slice(0, 3);
+    const revStr = Number.isInteger(G.revenue) ? '€ ' + G.revenue : '€ ' + G.revenue.toFixed(2).replace('.', ',');
     showModal(`
-        <div style="font-size:48px;line-height:1">🌟🌟🌟</div>
-        <div style="font-size:12px;font-weight:900;color:#059669;text-transform:uppercase;letter-spacing:0.1em;margin-top:6px">Dag ${G.day} succesvol afgesloten!</div>
-        <h2 style="font-size:30px;font-weight:900;margin:4px 0 6px">Omzet tot nu toe: € ${G.revenue} · Score: ${G.score}</h2>
-        <p style="color:#52677F;font-weight:700;margin:0 0 16px">Kies 1 gratis <b>Winkel-Upgrade</b> voor Dag ${G.day + 1}:</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px">
+        <div style="font-size:44px;line-height:1">🌟🌟🌟</div>
+        <div style="font-size:12px;font-weight:900;color:var(--ok);text-transform:uppercase;letter-spacing:0.1em;margin-top:6px">Dag ${G.day} succesvol afgesloten!</div>
+        <h2 style="font-size:clamp(22px,4vw,29px);font-weight:900;margin:4px 0 6px">Omzet tot nu toe: ${revStr} · Score: ${G.score}</h2>
+        <p style="color:var(--roc-slate);font-weight:700;margin:0 0 14px">Kies 1 gratis <b>Winkel-Upgrade</b> voor Dag ${G.day + 1}:</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px;margin-bottom:10px">
             ${picks.map(u => `
-                <div class="upg-card" onclick="pickUpgrade('${u.id}')">
-                    <div style="font-size:34px;margin-bottom:6px">${u.icon}</div>
-                    <div style="font-size:17px;font-weight:900;color:#36404D">${u.name} <span style="font-size:12px;color:#ED1A3B">(Lv.${G.upg[u.id] + 1})</span></div>
-                    <p style="font-size:13px;color:#52677F;margin:6px 0 0">${u.desc}</p>
-                </div>
+                <button type="button" class="upg-card" onclick="pickUpgrade('${u.id}')">
+                    <div style="font-size:32px;margin-bottom:5px">${u.icon}</div>
+                    <div style="font-size:16.5px;font-weight:900;color:var(--roc-ink)">${u.name} <span style="font-size:12px;color:var(--roc-red)">(Lv.${G.upg[u.id] + 1})</span></div>
+                    <p style="font-size:13px;color:var(--roc-slate);margin:5px 0 0">${u.desc}</p>
+                </button>
             `).join('')}
         </div>
     `, 'upgrade');
@@ -1526,128 +3326,222 @@ function pickUpgrade(id) {
 
 function showGuide() {
     showModal(`
-        <h2 style="font-size:28px;font-weight:900;margin:0 0 12px">❓ Hoe speel je Winkel Rush PRO?</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:16px">
-            <div class="info-card"><b>👆 1-Tik Touch Besturing:</b> Tik op een krat, schap, kassa, klant, vlek of koffiemachine en jouw poppetje rent er vanzelf naartoe! Tip: tik alvast op je 2e doel voor een snelle wachtrij!</div>
-            <div class="info-card"><b>🚚 Goederen & Vakkenvullen:</b> Neem op tijd kratten aan op het laadperron linksboven en tik op het bijbehorende schap. Tip: tik direct op een leeg schap om automatisch eerst de juiste krat op te halen!</div>
-            <div class="info-card"><b>⚡ Snelheid = Kassa!:</b> Help klanten terwijl hun geduld-cirkel nog <b>GROEN</b> is voor +20 Snelheidsbonus, €5 fooi én vulling van je <b>🔥 Super Rush-meter (2× punten)</b>!</div>
-            <div class="info-card"><b>🚨 Let op de Winkelvloer:</b> Geef advies bij <b>❓ Vraag</b>, dweil <b>💧 Vlekken</b> weg, tik <b>🕶️ Winkeldieven</b> aan vóór de uitgang en los <b>⚡ Kassa-checks</b> razendsnel op!</div>
+        <h2 style="font-size:clamp(20px,4.5vw,26px);font-weight:900;margin:0 0 12px;padding:0 36px">❓ Hoe speel je Winkel Rush PRO?</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px">
+            <div class="info-card"><b>👆 Touch &amp; ⌨️ Toetsenbord:</b> Tik op een station zodat je medewerker er slim omheen rent, óf loop met <b>WASD / Pijltjes</b>, gebruik <b>Spatie / E</b> voor acties (zoals koffie &amp; retourbak) en <b>Shift / ⚡ DASH</b> voor een sprint!</div>
+            <div class="info-card"><b>🚚 Goederen &amp; Vakkenvullen:</b> Neem op tijd kratten aan op het laadperron linksboven en vul de schappen bij. Elk schap heeft echte artikelprijzen die meetellen op de kassabon!</div>
+            <div class="info-card"><b>⚡ Snelheid = Kassa!:</b> Help klanten terwijl hun geduld-cirkel nog <b>GROEN</b> is voor +20 Snelheidsbonus, € 5 fooi én vulling van je <b>🔥 Super Rush-meter (2× punten)</b>!</div>
+            <div class="info-card"><b>🪪 Kassa-checks &amp; Veiligheid:</b> Geef advies bij <b>❓ Vraag</b>, dweil <b>💧 Vlekken</b> weg, pak <b>🕶️ Winkeldieven</b> vóór de uitgang en beantwoord <b>🪪 NIX18 / Afrond / UV-checks</b> (toets <b>1–3</b>) binnen de tijd!</div>
         </div>
-        <button class="btn btn-dark" style="width:100%" onclick="showMenu()">Terug naar menu</button>
+        <button type="button" class="btn btn-dark" style="width:100%" onclick="showMenu()">Terug naar menu</button>
     `, 'guide');
 }
 
 function showPause() {
     if (!G.running) return;
     showModal(`
-        <h2 style="font-size:30px;font-weight:900;margin:0 0 16px">⏸ Winkel gepauzeerd</h2>
+        <h2 style="font-size:clamp(21px,4.8vw,28px);font-weight:900;margin:0 0 16px;padding:0 36px">⏸ Winkel gepauzeerd</h2>
         <div style="display:flex;flex-direction:column;gap:10px;max-width:380px;margin:0 auto">
-            <button class="btn btn-roc" style="font-size:17px" onclick="resumeRun()">▶ Verder werken</button>
-            <button class="btn btn-light" onclick="startRun(G.mode)">↻ Opnieuw starten</button>
-            <button class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+            <button type="button" class="btn btn-roc" style="font-size:16.5px" onclick="resumeRun()">▶ Verder werken</button>
+            <button type="button" class="btn btn-light" onclick="startRun(G.mode)">↻ Opnieuw starten</button>
+            <button type="button" class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
         </div>`, 'pause');
 }
 
+function calcRunStars(reason) {
+    if (G.mode === 'career') {
+        if (reason === 'victory') return (G.missedCount <= 2 && G.checksWrong <= 1) ? 3 : 2;
+        return (G.day >= 5 || G.totalHelped >= 20) ? 2 : 1;
+    }
+    if (G.mode === 'race') {
+        const scale = (settings.raceTime || 150) / 150;
+        if ((G.totalHelped >= Math.round(12 * scale) || G.score >= Math.round(480 * scale)) && G.missedCount <= 1 && G.checksWrong <= 1) return 3;
+        if (G.totalHelped >= Math.round(6 * scale) || G.score >= Math.round(220 * scale)) return 2;
+        return 1;
+    }
+    if ((G.totalHelped >= 18 || G.score >= 700) && G.checksWrong <= 2) return 3;
+    if (G.totalHelped >= 8 || G.score >= 280) return 2;
+    return 1;
+}
+
+function didacticTipForRun() {
+    if (G.checksWrong > 0) {
+        return '💡 <b>Didactische tip:</b> Let bij kassacontroles scherp op NIX18 (geen geldig fysiek ID = niet verkopen), contant afronden op € 0,05 versus PIN exact, en UV-echtheidskenmerken.';
+    }
+    if (G.missedCount >= 3) {
+        return '💡 <b>Didactische tip:</b> Houd schappen tijdig gevuld en dweil vlekken direct weg zodat wachtende klanten in het gangpad en bij de kassa tevreden blijven.';
+    }
+    if (G.fastCount < Math.max(2, Math.floor(G.totalHelped * 0.35))) {
+        return '💡 <b>Didactische tip:</b> Gebruik Sprint-Dash (Shift / ⚡) en Espresso zodat je klanten helpt terwijl hun geduld-ring nog groen is voor maximale fooi!';
+    }
+    return '🌟 <b>Topprestatie!</b> Je combineerde overzicht op de winkelvloer, hoog werktempo én foutloze kassaprocedures.';
+}
+
 function endRun(reason) {
-    G.running = false; G.paused = false; G.miniCheck = null;
-    $('mini-check').style.display = 'none';
+    G.running = false;
+    G.paused = false;
+    clearPlayerBusy();
+    closeMiniCheck();
+    G.lastEndReason = reason;
+
+    const stars = calcRunStars(reason);
+    G.lastStars = stars;
+    updateRushProgress(reason);
     renderHud();
+
     if (reason === 'victory' || reason === 'time') Sound.victory(); else Sound.wrong();
 
     const title = reason === 'victory' ? '🏆 Black Friday Uitgespeeld! Echte Winkelmanager!'
         : reason === 'time' ? '⏱️ Spitsuur Afgelopen!'
         : '🏪 Dienst Beëindigd';
-    const lastName = localStorage.getItem('kassa-lastname') || '';
+    const starDisplay = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    const starRank = stars === 3 ? 'Uitstekende Dienst (3/3 Sterren)'
+        : stars === 2 ? 'Goede Dienst (2/3 Sterren)'
+        : 'Dienst Voltooid (1/3 Sterren)';
+    const revStr = Number.isInteger(G.revenue) ? '€ ' + G.revenue : '€ ' + G.revenue.toFixed(2).replace('.', ',');
+    const lastName = SafeStorage.get('kassa-lastname') || '';
     const sList = loadScores()[G.mode] || [];
-    const qual = G.score > 0 && (sList.length < 10 || G.score > sList[sList.length - 1].score);
+    const qual = (G.score > 0 || reason === 'victory') && (sList.length < 10 || G.score > sList[sList.length - 1].score);
 
     showModal(`
-        <h2 style="font-size:30px;font-weight:900;margin:0 0 6px">${title}</h2>
-        <p style="color:#52677F;font-weight:700;margin:0 0 14px">${curTheme().icon} ${curTheme().name}</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px">
-            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">SCORE</div><div style="font-size:24px;font-weight:900;color:#ED1A3B">${G.score}</div></div>
-            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">DAGOMZET</div><div style="font-size:24px;font-weight:900;color:#059669">€ ${G.revenue}</div></div>
-            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">KLANTEN</div><div style="font-size:24px;font-weight:900">${G.helped}</div></div>
-            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">⚡ SUPERSNEL</div><div style="font-size:24px;font-weight:900;color:#d97706">${G.fastCount}×</div></div>
-            <div class="info-card" style="text-align:center"><div style="font-size:10px;font-weight:900;color:#617993">BESTE COMBO</div><div style="font-size:24px;font-weight:900">x${G.bestCombo}</div></div>
+        <div data-testid="star-rating" aria-label="${stars} van 3 sterren" style="font-size:32px;line-height:1.1;letter-spacing:4px;margin-bottom:2px">${starDisplay}</div>
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.08em;color:${stars === 3 ? 'var(--ok)' : 'var(--roc-slate)'};margin-bottom:3px">${starRank}</div>
+        <h2 style="font-size:clamp(20px,3.8vw,27px);font-weight:900;margin:0 0 3px">${title}</h2>
+        <p style="color:var(--roc-slate);font-weight:700;font-size:13px;margin:0 0 10px">${curTheme().icon} ${curTheme().name}${G.mode === 'career' ? ' · Dag ' + G.day + '/10' : ''} · Eindscore: <b style="color:var(--roc-red)">${G.score} pt</b></p>
+
+        <div data-testid="didactic-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:9px">
+            <div class="info-card" style="text-align:center;padding:8px 9px">
+                <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:var(--roc-soft)">Geholpen klanten</div>
+                <div style="font-size:21px;font-weight:900;color:var(--roc-ink)">${G.totalHelped}</div>
+                <div style="font-size:11px;font-weight:700;color:var(--amber)">⚡ ${G.fastCount}× supersnel</div>
+            </div>
+            <div class="info-card" style="text-align:center;padding:8px 9px">
+                <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:var(--roc-soft)">Gemiste klanten</div>
+                <div style="font-size:21px;font-weight:900;color:${G.missedCount === 0 ? 'var(--ok)' : 'var(--err)'}">${G.missedCount}</div>
+                <div style="font-size:11px;font-weight:700;color:var(--roc-slate)">${G.missedCount === 0 ? 'Foutloos!' : 'Weggelopen / fout'}</div>
+            </div>
+            <div class="info-card" style="text-align:center;padding:8px 9px">
+                <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:var(--roc-soft)">Kassa-checks goed / fout</div>
+                <div style="font-size:21px;font-weight:900"><span style="color:var(--ok)">${G.checksOk}</span> <span style="color:#94a3b8;font-size:15px">/</span> <span style="color:${G.checksWrong ? 'var(--err)' : 'var(--roc-slate)'}">${G.checksWrong}</span></div>
+                <div style="font-size:11px;font-weight:700;color:var(--roc-slate)">${G.checksOk} goed · ${G.checksWrong} fout</div>
+            </div>
+            <div class="info-card" style="text-align:center;padding:8px 9px">
+                <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:var(--roc-soft)">Omzet</div>
+                <div style="font-size:21px;font-weight:900;color:var(--ok)">${revStr}</div>
+                <div style="font-size:11px;font-weight:700;color:var(--roc-slate)">Echte artikelprijzen + fooi</div>
+            </div>
+            <div class="info-card" style="text-align:center;padding:8px 9px">
+                <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:var(--roc-soft)">Hoogste combo</div>
+                <div style="font-size:21px;font-weight:900;color:var(--info-blue)">x${G.bestCombo}</div>
+                <div style="font-size:11px;font-weight:700;color:var(--roc-slate)">Score: ${G.score} pt</div>
+            </div>
         </div>
+
+        <div class="info-card" style="padding:8px 12px;font-size:12.5px;color:var(--roc-ink);margin-bottom:10px;background:#f8fafc">
+            ${didacticTipForRun()}
+        </div>
+
         ${qual ? `
-            <div id="hs-box" class="info-card" style="background:#fefce8;border-color:#fde047;margin-bottom:14px">
-                <div style="font-weight:900;color:#854d0e;margin-bottom:6px">🏆 Nieuwe Top-10 Score! Vul je naam in:</div>
+            <div id="hs-box" class="info-card" style="background:#fefce8;border-color:#fde047;padding:9px 12px;margin-bottom:10px">
+                <div style="font-weight:900;font-size:13px;color:#854d0e;margin-bottom:5px">🏆 Nieuwe Top-10 Score! Vul je naam in:</div>
                 <div style="display:flex;gap:8px">
-                    <input id="hs-name" type="text" maxlength="18" value="${esc(lastName)}" placeholder="Jouw naam" style="flex:1;padding:9px 12px;border:2px solid #eab308;border-radius:10px;font-weight:800;font-size:15px">
-                    <button class="btn btn-dark" onclick="saveRushScore()">Opslaan</button>
+                    <input id="hs-name" type="text" maxlength="18" value="${esc(lastName)}" placeholder="Jouw naam" style="flex:1;min-width:0;padding:8px 11px;border:2px solid #eab308;border-radius:10px;font-weight:800;font-size:14.5px">
+                    <button type="button" class="btn btn-dark" onclick="saveRushScore()">Opslaan</button>
                 </div>
             </div>` : ''}
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
-            <button class="btn btn-roc" onclick="startRun(G.mode)">↻ Opnieuw spelen</button>
-            <button class="btn btn-light" onclick="showScores(G.mode)">🏆 Highscores</button>
-            <button class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px">
+            <button type="button" class="btn btn-roc" onclick="startRun(G.mode)">↻ Opnieuw spelen</button>
+            <button type="button" class="btn btn-light" onclick="showScores(G.mode)">🏆 Highscores</button>
+            <button type="button" class="btn btn-light" onclick="showMenu()">Hoofdmenu</button>
+            ${portalLinkHtml('btn btn-light', '🏠 Alle games')}
         </div>`, 'end');
 }
 
 function saveRushScore() {
     const inp = $('hs-name'); if (!inp) return;
     const name = (inp.value.trim() || 'Winkelheld').slice(0, 18);
-    try { localStorage.setItem('kassa-lastname', name); } catch (e) {}
+    SafeStorage.set('kassa-lastname', name);
+    const isBossWin = (G.mode === 'career' && G.lastEndReason === 'victory' && G.day >= 10);
     const s = loadScores();
-    const entry = { name, score: G.score, rev: G.revenue, fast: G.fastCount, date: new Date().toLocaleDateString('nl-NL') };
+    const entry = {
+        name,
+        score: G.score,
+        day: G.day,
+        level: G.day,
+        boss: isBossWin,
+        rev: G.revenue,
+        fast: G.fastCount,
+        stars: G.lastStars || 1,
+        date: new Date().toLocaleDateString('nl-NL')
+    };
     s[G.mode].push(entry);
     s[G.mode].sort((a, b) => b.score - a.score);
     s[G.mode] = s[G.mode].slice(0, 10);
     saveScores(s);
+    updateRushProgress(G.lastEndReason);
     const idx = s[G.mode].indexOf(entry);
-    $('hs-box').innerHTML = '<div style="font-weight:900;color:#059669">✅ Opgeslagen op plek #' + (idx + 1) + '!</div>';
+    $('hs-box').innerHTML = '<div style="font-weight:900;color:var(--ok)">✅ Opgeslagen op plek #' + (idx + 1) + (isBossWin ? ' · 🏆 Black Friday Boss!' : '!') + '</div>';
 }
 
 function showScores(mode = 'career') {
     const list = loadScores()[mode] || [];
-    const tbl = !list.length ? '<p style="color:#617993;font-weight:700;padding:16px 0">Nog geen scores in deze modus.</p>'
+    const tbl = !list.length ? '<p style="color:var(--roc-soft);font-weight:700;padding:16px 0">Nog geen scores in deze modus.</p>'
         : '<table class="hs"><tr><th>#</th><th>Naam</th><th>Score</th><th>Omzet</th><th>⚡ Snel</th><th>Datum</th></tr>' +
-          list.map((e, i) => `<tr><td>${i < 3 ? ['🥇','🥈','🥉'][i] : i + 1}</td><td>${esc(e.name)}</td><td>${e.score}</td><td>€ ${e.rev}</td><td>${e.fast}×</td><td>${esc(e.date)}</td></tr>`).join('') + '</table>';
+          list.map((e, i) => `<tr><td>${i < 3 ? ['🥇','🥈','🥉'][i] : i + 1}</td><td>${esc(e.name)}${e.boss ? ' 🏆' : ''}</td><td>${e.score}</td><td>€ ${e.rev ?? 0}</td><td>${e.fast ?? 0}×</td><td>${esc(e.date || '')}</td></tr>`).join('') + '</table>';
     showModal(`
-        <h2 style="font-size:28px;font-weight:900;margin:0 0 12px">🏆 Highscores – Winkel Rush PRO</h2>
+        <h2 style="font-size:clamp(20px,4.5vw,26px);font-weight:900;margin:0 0 12px;padding:0 36px">🏆 Highscores – Winkel Rush PRO</h2>
         <div style="display:flex;gap:8px;margin-bottom:10px">
-            <button class="btn ${mode === 'career' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('career')">🏪 Carrière</button>
-            <button class="btn ${mode === 'race' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('race')">⏱️ Tijdrace</button>
-            <button class="btn ${mode === 'endless' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('endless')">♾️ Survival</button>
+            <button type="button" class="btn ${mode === 'career' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('career')">🏪 Carrière</button>
+            <button type="button" class="btn ${mode === 'race' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('race')">⏱️ Tijdrace</button>
+            <button type="button" class="btn ${mode === 'endless' ? 'btn-roc' : 'btn-light'}" style="flex:1" onclick="showScores('endless')">♾️ Survival</button>
         </div>
         ${tbl}
-        <button class="btn btn-dark" style="width:100%;margin-top:14px" onclick="showMenu()">Terug</button>`, 'scores');
+        <button type="button" class="btn btn-dark" style="width:100%;margin-top:14px" onclick="showMenu()">Terug</button>`, 'scores');
 }
 
 function showSettings() {
     const opt = (v, cur, l) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`;
     showModal(`
-        <h2 style="font-size:28px;font-weight:900;margin:0 0 12px">⚙️ Docentinstellingen – Winkel Rush</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;text-align:left">
-            <div><label style="font-size:11px;font-weight:900;color:#617993">DRUKTE / SNELHEID</label>
+        <h2 style="font-size:clamp(20px,4.5vw,26px);font-weight:900;margin:0 0 12px;padding:0 36px">⚙️ Docentinstellingen – Winkel Rush</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:11px;margin-bottom:12px;text-align:left">
+            <div><label for="s-pace" style="font-size:11px;font-weight:900;color:var(--roc-soft)">DRUKTE / SNELHEID</label>
                 <select id="s-pace" style="width:100%;padding:9px;border-radius:10px;border:2px solid #d5dce4;font-weight:700">
                     ${opt(0.75, settings.pace, 'Rustig (instap)')}
                     ${opt(1, settings.pace, 'Normaal')}
                     ${opt(1.3, settings.pace, 'Druk spitsuur')}
                 </select>
             </div>
-            <div><label style="font-size:11px;font-weight:900;color:#617993">START-HARTJES</label>
+            <div><label for="s-liv" style="font-size:11px;font-weight:900;color:var(--roc-soft)">START-HARTJES</label>
                 <select id="s-liv" style="width:100%;padding:9px;border-radius:10px;border:2px solid #d5dce4;font-weight:700">
                     ${[3,4,5,6].map(n => opt(n, settings.lives, n + ' ❤️')).join('')}
                 </select>
             </div>
-            <div><label style="font-size:11px;font-weight:900;color:#617993">TIJDRACE DUUR</label>
+            <div><label for="s-race" style="font-size:11px;font-weight:900;color:var(--roc-soft)">TIJDRACE DUUR</label>
                 <select id="s-race" style="width:100%;padding:9px;border-radius:10px;border:2px solid #d5dce4;font-weight:700">
                     ${[90,120,150,180,240].map(n => opt(n, settings.raceTime, n + ' sec')).join('')}
                 </select>
             </div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px">
+        <div style="display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:13px">
             <label class="chip-btn"><input type="checkbox" id="s-thief" ${settings.enableThief ? 'checked' : ''}> 🚨 Winkeldieven</label>
             <label class="chip-btn"><input type="checkbox" id="s-mini" ${settings.enableMiniCheck ? 'checked' : ''}> ⚡ Kassa-minichecks</label>
             <label class="chip-btn"><input type="checkbox" id="s-snd" ${settings.sound ? 'checked' : ''}> 🔊 Geluid</label>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
-            <button class="btn btn-roc" onclick="saveRushSettings()">💾 Opslaan</button>
-            <button class="btn btn-light" onclick="showMenu()">Annuleren</button>
-            <button class="btn btn-light" onclick="saveScores({career:[],race:[],endless:[]});this.textContent='✅ Gewist'">🗑️ Scores wissen</button>
+        <div class="info-card" style="border-color:#bfdbfe;background:#eff6ff;margin-bottom:13px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div>
+                    <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:var(--info-blue)">Canvas LMS · HTML-editor (&lt;/&gt;)</div>
+                    <div style="font-size:13px;font-weight:700;color:var(--roc-ink)">Kopieer kant-en-klare iframe-code (780px hoogte + fullscreen-fallback).</div>
+                </div>
+                <button type="button" class="btn" data-testid="copy-embed-btn" style="background:var(--info-blue);color:#fff" onclick="copyCanvasEmbed(this)">📋 Kopieer Canvas Embed</button>
+            </div>
+            <textarea id="embed-preview-box" aria-label="Canvas LMS embedcode" readonly rows="3" style="display:none;width:100%;margin-top:8px;padding:8px;border-radius:8px;border:1px solid #93c5fd;font-size:11.5px;font-family:monospace;background:#fff;color:#1e293b">${esc(CANVAS_EMBED_SNIPPET)}</textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px">
+            <button type="button" class="btn btn-roc" onclick="saveRushSettings()">💾 Opslaan</button>
+            <button type="button" class="btn btn-light" onclick="showMenu()">Annuleren</button>
+            <button type="button" class="btn btn-light" onclick="saveScores({career:[],race:[],endless:[]});SafeStorage.remove('kassa-rush-progress');this.textContent='✅ Gewist'">🗑️ Scores wissen</button>
         </div>`, 'settings');
 }
 
@@ -1661,27 +3555,94 @@ function saveRushSettings() {
         enableMiniCheck: $('s-mini').checked,
         sound: $('s-snd').checked
     };
-    saveSettings(); Sound.init(); showMenu();
+    saveSettings();
+    Sound.init();
+    showMenu();
 }
 
+function clearAllKeys() {
+    if (!G || !G.keys) return;
+    for (const k in G.keys) G.keys[k] = false;
+}
+
+window.addEventListener('blur', clearAllKeys);
+document.addEventListener('visibilitychange', () => {
+    clearAllKeys();
+    if (document.hidden && G.running && !G.paused) showPause();
+});
+
 window.addEventListener('keydown', e => {
-    G.keys[e.key] = true;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
     if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        clearAllKeys();
         if (G.running && G.paused && G.modalKind === 'pause') resumeRun();
         else if (G.running && !G.paused) showPause();
+        return;
+    }
+
+    if (!G.running || G.paused) return;
+    G.lastInputMode = 'key';
+
+    if (G.miniCheck) {
+        if (e.key === '1' || e.code === 'Digit1' || e.code === 'Numpad1') {
+            e.preventDefault(); resolveMiniCheck(0); return;
+        }
+        if (e.key === '2' || e.code === 'Digit2' || e.code === 'Numpad2') {
+            e.preventDefault(); resolveMiniCheck(1); return;
+        }
+        if (e.key === '3' || e.code === 'Digit3' || e.code === 'Numpad3') {
+            e.preventDefault(); resolveMiniCheck(2); return;
+        }
+        if (e.code === 'Space' || e.key === ' ') e.preventDefault();
+        return;
+    }
+
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) || e.code === 'Space') {
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+            document.activeElement.blur();
+        }
+    }
+
+    const k = (e.key && e.key.length === 1) ? e.key.toLowerCase() : e.key;
+    if (k) G.keys[k] = true;
+
+    if (!e.repeat) {
+        if (e.code === 'Space' || e.key === ' ' || e.key === 'e' || e.key === 'E') {
+            triggerExplicitInteract();
+        } else if (e.key === 'Shift') {
+            triggerDash();
+        }
     }
 });
-window.addEventListener('keyup', e => { G.keys[e.key] = false; });
+window.addEventListener('keyup', e => {
+    if (!e.key) return;
+    G.keys[e.key] = false;
+    if (e.key.length === 1) {
+        G.keys[e.key.toLowerCase()] = false;
+        G.keys[e.key.toUpperCase()] = false;
+    }
+});
 
 function loop(now) {
     if (!G.lastTime) G.lastTime = now;
     const dtMs = Math.min(50, now - G.lastTime);
     G.lastTime = now;
-    if (G.running && !G.paused) stepSim(dtMs);
-    drawWorld(dtMs / 16.667);
+    if (G.running && !G.paused) {
+        stepSim(dtMs);
+        drawWorld(dtMs / 16.667);
+        G.worldDirty = false;
+    } else if (G.worldDirty) {
+        drawWorld(0);
+        G.worldDirty = false;
+    }
     requestAnimationFrame(loop);
 }
 
+if ($('hud-logo')) $('hud-logo').src = ROCVA_LOGO_URI;
 resizeWorld();
 showMenu();
 requestAnimationFrame(loop);
